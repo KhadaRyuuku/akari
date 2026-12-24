@@ -191,3 +191,8 @@ Cada página tem `docs/screens/<pagina>-comparacao.png` (design × render do XAM
 - **Contexto:** o `irm | iex` só funciona com repositório e release públicos, e o histórico de desenvolvimento do `KhadaRyuuku/akari-optimizer` não deve ser público.
 - **Escolha:** o `akari-optimizer` continua privado, com o histórico do desenvolvimento. O público é o `KhadaRyuuku/akari`, que nasce com um único commit igual à `main`. O bootstrap, a checagem de atualização e os textos apontam para ele nos dois.
 - **Descartada:** tornar o repositório atual público, porque reescrever o histórico não apaga o que já está ligado a um PR.
+
+### D-033 · Trava da pasta do instalador em uma chamada só
+- **Contexto:** o `Set-Acl` grava o descritor inteiro. Trocar só o dono em uma segunda chamada devolvia as permissões herdadas, e o instalador recusava a própria pasta.
+- **Escolha:** dono e regras vão juntos, e uma recusa do Windows para a instalação com a mensagem na tela. Os testes que usam permissões de verdade rodam como administrador, o que o CI já faz; sem administrador eles são pulados.
+- **Descartada:** afrouxar a checagem da pasta, que é o que impede outro programa de trocar os arquivos que rodam como administrador.

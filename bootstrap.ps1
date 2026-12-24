@@ -141,7 +141,8 @@ function Test-AkariBootCache {
 function Get-AkariBootLockedAcl {
     <#
     .SYNOPSIS
-        Builds the ACL used for the trusted folders: no inheritance, admins/SYSTEM full, Users read.
+        Builds the ACL used for the trusted folders: owned by Administrators, no inheritance,
+        admins/SYSTEM full, Users read.
     #>
     [CmdletBinding()]
     param()
@@ -154,22 +155,36 @@ function Get-AkariBootLockedAcl {
         $sid = New-Object System.Security.Principal.SecurityIdentifier($spec[0])
         $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($sid, $spec[1], $inherit, $none, $allow)))
     }
+    $acl.SetOwner((New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')))
     return $acl
 }
 
 function Protect-AkariBootFolder {
     <#
     .SYNOPSIS
-        Applies the locked ACL (and tries to make Administrators the owner) to a folder.
+        Applies the locked ACL and the Administrators owner to a folder, in ONE Set-Acl.
+    .DESCRIPTION
+        Set-Acl writes the whole descriptor. A second call with an object that only has the owner
+        replaces the locked rules with the inherited ones, and the trust check then refuses the folder.
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param([Parameter(Mandatory)][string]$Path)
     if (-not $PSCmdlet.ShouldProcess($Path, 'lock ACL')) { return }
-    Set-Acl -LiteralPath $Path -AclObject (Get-AkariBootLockedAcl)
+    Set-Acl -LiteralPath $Path -AclObject (Get-AkariBootLockedAcl) -ErrorAction Stop
+}
+
+function Remove-AkariBootDownload {
+    <#
+    .SYNOPSIS
+        Deletes the downloaded zip and the temporary folder stage 1 made for it (only when empty).
+    #>
+    [CmdletBinding(SupportsShouldProcess)]
+    param([string]$ZipPath)
+    if (-not $ZipPath -or -not $PSCmdlet.ShouldProcess($ZipPath, 'delete')) { return }
     try {
-        $ownerOnly = New-Object System.Security.AccessControl.DirectorySecurity
-        $ownerOnly.SetOwner((New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')))
-        Set-Acl -LiteralPath $Path -AclObject $ownerOnly -ErrorAction Stop
+        [System.IO.File]::Delete($ZipPath)
+        $dir = Split-Path -Parent $ZipPath
+        if ((Split-Path -Leaf $dir) -match '^akari-boot-[0-9a-f]{32}\z') { [System.IO.Directory]::Delete($dir) }
     } catch {
         $null = $_
     }
@@ -304,12 +319,13 @@ function Invoke-AkariBootElevated {
                 }
             }
             if (-not (Test-AkariBootFolderTrust -Path $appDir)) { throw "the extracted folder '$appDir' is not administrators-only" }
-            Remove-Item -LiteralPath $ZipPath -Force -ErrorAction SilentlyContinue
+            Remove-AkariBootDownload -ZipPath $ZipPath
         }
         Invoke-AkariBootMain -Path (Join-Path $appDir 'src\main.ps1')
         return $true
     } catch {
         Write-AkariBootMessage "stage 2 failed: $($_.Exception.Message)" -IsError
+        Remove-AkariBootDownload -ZipPath $ZipPath
         return $false
     }
 }
@@ -443,7 +459,7 @@ function Get-AkariBootStageTwoCommand {
         [string]$DataRoot
     )
     $names = 'Write-AkariBootMessage', 'Get-AkariBootBytesHash', 'Test-AkariBootAclTrust', 'Test-AkariBootFolderTrust',
-    'Test-AkariBootCache', 'Get-AkariBootLockedAcl', 'Protect-AkariBootFolder', 'Resolve-AkariBootEntryPath',
+    'Test-AkariBootCache', 'Get-AkariBootLockedAcl', 'Protect-AkariBootFolder', 'Remove-AkariBootDownload', 'Resolve-AkariBootEntryPath',
     'Expand-AkariBootBuffer', 'Invoke-AkariBootMain', 'Invoke-AkariBootElevated'
     $text = New-Object System.Text.StringBuilder
     foreach ($n in $names) {
@@ -492,6 +508,7 @@ function Invoke-AkariBoot {
     $repo = 'KhadaRyuuku/akari'
     $oldProtocol = [Net.ServicePointManager]::SecurityProtocol
     $work = $null
+    $zipPath = ''
     $launched = $false
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -501,7 +518,6 @@ function Invoke-AkariBoot {
 
         $plan = Get-AkariBootRelease -StampVersion $StampVersion -StampSha256 $StampSha256 -Repo $repo -WorkDir $work
 
-        $zipPath = ''
         if (Test-AkariBootCache -DataRoot $DataRoot -Version $plan.Version -Sha256 $plan.Sha256) {
             Write-AkariBootMessage "version $($plan.Version) is already installed in a trusted folder."
         } else {
@@ -534,8 +550,8 @@ function Invoke-AkariBoot {
         return $false
     } finally {
         [Net.ServicePointManager]::SecurityProtocol = $oldProtocol
-        # after a successful launch stage 2 owns (and deletes) the downloaded zip
-        if (-not $launched -and $work -and (Test-Path -LiteralPath $work)) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
+        # after a successful launch stage 2 owns (and deletes) the downloaded zip and its folder
+        if ((-not $launched -or -not $zipPath) -and $work -and (Test-Path -LiteralPath $work)) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
     }
 }
 
@@ -545,7 +561,7 @@ if ($env:AKARI_BOOTSTRAP_NORUN -ne '1') {
     } finally {
         # leave nothing behind in the session of whoever pasted the command (exact names only)
         foreach ($AkariBootName in 'Write-AkariBootMessage', 'Get-AkariBootBytesHash', 'Test-AkariBootAclTrust', 'Test-AkariBootFolderTrust',
-            'Test-AkariBootCache', 'Get-AkariBootLockedAcl', 'Protect-AkariBootFolder', 'Resolve-AkariBootEntryPath',
+            'Test-AkariBootCache', 'Get-AkariBootLockedAcl', 'Protect-AkariBootFolder', 'Remove-AkariBootDownload', 'Resolve-AkariBootEntryPath',
             'Expand-AkariBootBuffer', 'Invoke-AkariBootMain', 'Invoke-AkariBootElevated', 'Get-AkariBootWebErrorText',
             'Save-AkariBootFile', 'Get-AkariBootHash', 'Get-AkariBootRelease', 'Get-AkariBootPowerShellPath',
             'Get-AkariBootStageTwoCommand', 'Invoke-AkariBoot') {

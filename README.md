@@ -7,8 +7,6 @@ Interface WPF em **PowerShell 5.1** (sem .exe), distribuída com um comando:
 irm https://github.com/KhadaRyuuku/akari/releases/latest/download/bootstrap.ps1 | iex
 ```
 
-> O comando acima passa a funcionar quando o primeiro release for publicado.
-
 ## O que tem
 
 - **Painel** com CPU, RAM e processos ao vivo e o comparativo *Antes × Depois* medido na sua máquina.

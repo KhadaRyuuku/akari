@@ -1,6 +1,11 @@
 ﻿#Requires -Version 5.1
-# Pester 5 - bootstrap.ps1 (no real network, no real process start, no elevation, no real ACL change:
-# everything is mocked and lives in TestDrive).
+# Pester 5 - bootstrap.ps1 (no real network, no real process start, no elevation: mocked, in TestDrive).
+# The last Describe changes real ACLs of folders in TestDrive and needs an elevated run, as in the CI.
+
+BeforeDiscovery {
+    $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+    $script:NotAdmin = -not ([System.Security.Principal.WindowsPrincipal]$identity).IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
+}
 
 BeforeAll {
     $script:RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -240,9 +245,11 @@ Describe 'Invoke-AkariBoot stage 1 (stamped)' {
         New-Item -ItemType Directory -Force -Path (Join-Path $dir 'src') | Out-Null
         [System.IO.File]::WriteAllText((Join-Path $dir 'src\main.ps1'), '# ok')
         [System.IO.File]::WriteAllText((Join-Path $dir '.akari-package.sha256'), $script:ZipSha)
+        $before = @(Get-ChildItem -LiteralPath ([System.IO.Path]::GetTempPath()) -Directory -Filter 'akari-boot-*' -ErrorAction SilentlyContinue).Count
         Invoke-AkariBoot -StampVersion '5.0.0' -StampSha256 $script:ZipSha -DataRoot $script:Data | Should -BeTrue
         Should -Invoke Invoke-WebRequest -Times 0 -Exactly
-        (ConvertFrom-TestEncoded $script:StartArgs) | Should -Not -Match '-ZipPath'
+        @(Get-ChildItem -LiteralPath ([System.IO.Path]::GetTempPath()) -Directory -Filter 'akari-boot-*' -ErrorAction SilentlyContinue).Count | Should -Be $before
+        (ConvertFrom-TestEncoded $script:StartArgs) | Should -Not -Match "-ZipPath '"
     }
 
     It 'a trusted cache with a different marker is not reused' {
@@ -406,6 +413,87 @@ Describe 'Invoke-AkariBootElevated stage 2' {
         Mock Test-AkariBootFolderTrust { $false }
         Invoke-AkariBootElevated -Version '5.0.0' -Sha256 $script:ZipSha -ZipPath $script:StageZip -DataRoot $script:Data | Should -BeFalse
         Should -Invoke Invoke-AkariBootMain -Times 0 -Exactly
+    }
+}
+
+Describe 'Protect-AkariBootFolder' {
+    It 'sets the rules and the owner in one Set-Acl (a second one would bring the inherited rules back)' {
+        $script:Acl = $null
+        Mock Set-Acl { $script:Acl = $AclObject }
+        Protect-AkariBootFolder -Path $TestDrive
+        Should -Invoke Set-Acl -Times 1 -Exactly
+        $script:Acl.AreAccessRulesProtected | Should -BeTrue
+        $script:Acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value | Should -BeExactly 'S-1-5-32-544'
+        @($script:Acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])).Count | Should -Be 3
+    }
+
+    It 'does not hide a refused ACL change' {
+        Mock Set-Acl { throw 'denied' }
+        { Protect-AkariBootFolder -Path $TestDrive } | Should -Throw '*denied*'
+    }
+}
+
+Describe 'Remove-AkariBootDownload' {
+    BeforeEach {
+        $script:Work = Join-Path $TestDrive ('akari-boot-' + [guid]::NewGuid().ToString('N'))
+        [void][System.IO.Directory]::CreateDirectory($script:Work)
+        $script:Download = Join-Path $script:Work 'akari-v5.zip'
+        [System.IO.File]::WriteAllText($script:Download, 'x')
+    }
+
+    It 'deletes the zip and the empty folder of stage 1' {
+        Remove-AkariBootDownload -ZipPath $script:Download
+        Test-Path -LiteralPath $script:Work | Should -BeFalse
+    }
+
+    It 'keeps the folder when it holds anything else' {
+        [System.IO.File]::WriteAllText((Join-Path $script:Work 'other.txt'), 'x')
+        Remove-AkariBootDownload -ZipPath $script:Download
+        Test-Path -LiteralPath $script:Download | Should -BeFalse
+        Test-Path -LiteralPath (Join-Path $script:Work 'other.txt') | Should -BeTrue
+    }
+
+    It 'never deletes a folder with another name, and accepts an empty path' {
+        $other = Join-Path $TestDrive ('keep-' + [guid]::NewGuid().ToString('N'))
+        [void][System.IO.Directory]::CreateDirectory($other)
+        [System.IO.File]::WriteAllText((Join-Path $other 'a.zip'), 'x')
+        Remove-AkariBootDownload -ZipPath (Join-Path $other 'a.zip')
+        Test-Path -LiteralPath $other | Should -BeTrue
+        { Remove-AkariBootDownload -ZipPath '' } | Should -Not -Throw
+    }
+}
+
+Describe 'Invoke-AkariBootElevated with real folder permissions (elevated run only)' -Skip:$NotAdmin {
+    BeforeEach {
+        Mock Write-AkariBootMessage {}
+        Mock Invoke-AkariBootMain {}
+        $script:Data = Join-Path $TestDrive ('real-' + [guid]::NewGuid().ToString('N'))
+        $script:Work = Join-Path $TestDrive ('akari-boot-' + [guid]::NewGuid().ToString('N'))
+        [void][System.IO.Directory]::CreateDirectory($script:Work)
+        $script:StageZip = Join-Path $script:Work 'akari-v5.zip'
+        Copy-Item -LiteralPath $script:Zip -Destination $script:StageZip
+    }
+
+    It 'installs on a PC that never had Akari, and the next run uses the installed copy' {
+        Invoke-AkariBootElevated -Version '5.0.0' -Sha256 $script:ZipSha -ZipPath $script:StageZip -DataRoot $script:Data | Should -BeTrue
+        foreach ($d in $script:Data, (Join-Path $script:Data 'app'), (Join-Path $script:Data 'app\5.0.0')) { Test-AkariBootFolderTrust -Path $d | Should -BeTrue }
+        Test-Path -LiteralPath $script:Work | Should -BeFalse
+        Test-AkariBootCache -DataRoot $script:Data -Version '5.0.0' -Sha256 $script:ZipSha | Should -BeTrue
+        Invoke-AkariBootElevated -Version '5.0.0' -Sha256 $script:ZipSha -DataRoot $script:Data | Should -BeTrue
+        Should -Invoke Invoke-AkariBootMain -Times 2 -Exactly
+        Should -Invoke Write-AkariBootMessage -Times 0 -Exactly -ParameterFilter { $IsError }
+    }
+
+    It 'locks folders that already exist and that the user can write to' {
+        $app = Join-Path $script:Data 'app'
+        [void][System.IO.Directory]::CreateDirectory($app)
+        $open = Get-Acl -LiteralPath $app
+        $rule = New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-545')), 'FullControl', 'ContainerInherit, ObjectInherit', 'None', 'Allow')
+        $open.AddAccessRule($rule)
+        Set-Acl -LiteralPath $app -AclObject $open
+        Test-AkariBootFolderTrust -Path $app | Should -BeFalse
+        Invoke-AkariBootElevated -Version '5.0.0' -Sha256 $script:ZipSha -ZipPath $script:StageZip -DataRoot $script:Data | Should -BeTrue
+        Test-AkariBootFolderTrust -Path $app | Should -BeTrue
     }
 }
 

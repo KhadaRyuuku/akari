@@ -84,6 +84,7 @@ O ponto de restauração é simulado nos lotes, porque a Sandbox não tem Prote�
 - **Ponto de restauração:** criado pelo app, aparece na lista e no Windows.
 - **Administrador:** o app abre elevado e o rodapé mostra "Administrador". Este PC eleva sem perguntar, então a janela do Windows e a recusa **não foram vistas**.
 - **NVIDIA:** o app baixou o Profile Inspector com o SHA256 conferido e importou o "Akari V2" sem abrir janela. Só mudaram os 2 ajustes que eram diferentes, e os 7 do perfil foram conferidos no driver. Restaurar o backup deixou o perfil idêntico ao original: 139 ajustes comparados, 0 diferentes.
+- **Instalação:** o segundo estágio do instalador rodou como administrador com um pacote gerado aqui. O app abriu em 2,3 s, as 8 páginas carregaram e nenhum ajuste do Windows mudou.
 - Reiniciar o PC com o preset aplicado não foi feito.
 
 ## Falhas achadas no QA e corrigidas
@@ -101,6 +102,8 @@ Na Sandbox, com o app mudando o Windows de verdade:
 
 No PC real:
 
+- **Grave:** o comando de instalação baixava o pacote e não abria o app, em qualquer PC. O instalador trancava a pasta e uma segunda chamada, que só trocava o dono, desfazia a trava; a checagem seguinte recusava a pasta. Os testes simulavam justamente a trava. Agora dono e permissões vão em uma chamada só, e dois testes instalam com permissões de verdade.
+- O instalador deixava uma pasta temporária para trás a cada uso.
 - **Grave:** desfazer "Ajustes da pilha TCP/IP" levava a rede ao padrão do Windows, e não ao que estava antes. Agora os 7 valores são guardados, e nada muda se não der para ler algum.
 - **Grave:** importar um perfil NVIDIA abria uma janela em inglês com "Replace" e "Merge", e "Replace" apaga os ajustes globais do dono do PC. Agora o app importa sem janela, mantém os outros ajustes e confere o resultado no driver. Restaurar um backup troca o perfil inteiro.
 - "Remover apps nativos" se confundia ao contar o que falhou e podia dizer que deu certo.

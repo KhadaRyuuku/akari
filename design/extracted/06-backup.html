@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<title>Backup e Restauração</title>
+<script src="f82ca1a0-cfe9-4fe9-b117-cdc1dd2d56f4"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#0B0B0C}*{box-sizing:border-box}
+.win{font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;color:#EDEDED;-webkit-font-smoothing:antialiased}.win button,.win input{font-family:inherit}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 48px),rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(24px)}
+.hv{transition:background-color .15s ease-out,border-color .15s ease-out}.hv:hover{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
+.num{font-family:'Segoe UI Variable Display','Segoe UI',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.02em}
+.mono{font-family:'Cascadia Mono','JetBrains Mono',Consolas,monospace}
+.b{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.nt{color:#B4B4B8;background:rgba(255,255,255,.07)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease-out}
+.p{background:#D9D9DC;color:#0E0E0F}.p:hover{background:#E8E8EA;color:#0E0E0F}.s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#EDEDED}.s:hover{background:rgba(255,255,255,.1);color:#EDEDED}
+.gh{background:transparent;color:#C9C9CC}.gh:hover{background:rgba(255,255,255,.06);color:#EDEDED}
+.ib{width:30px;height:30px;padding:0;border-radius:8px;border:1px solid transparent;background:transparent;color:#9A9A9E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.ib:hover{background:rgba(192,132,117,.12);color:#D6A092}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:#D9D9DC}a:hover{color:#fff}
+</style>
+</helmet>
+<div class="win" style="position: relative; width: 1100px; height: 700px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); background: radial-gradient(900px 520px at 10% -10%, #2A2A2F 0%, rgba(42,42,47,0) 70%), radial-gradient(700px 460px at 108% 108%, #1F1F22 0%, rgba(31,31,34,0) 70%), #0F0F10">
+  <dc-import name="TitleBar" hint-size="100%,40px"></dc-import>
+  <div style="display: flex; flex: 1; min-height: 0">
+    <dc-import name="Sidebar" active="backup" hint-size="220px,658px"></dc-import>
+    <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <div style="flex: 1; min-height: 0; padding: 18px 24px 14px; display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Backup e Restauração</h1>
+
+        <div style="flex: 1; min-height: 0; display: flex; gap: 16px">
+          <div style="width: 280px; flex: none; display: flex; flex-direction: column; gap: 12px">
+            <section class="glass" style="padding: 18px; display: flex; flex-direction: column; gap: 12px">
+              <svg class="ic" sc-camel-view-box="0 0 24 24" style="width: 28px; height: 28px; color: #D9D9DC" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.3-3.2 8-7.5 9.5-4.3-1.5-7.5-5.2-7.5-9.5V6z"></path><path d="M12 9v6M9 12h6"></path></svg>
+              <div>
+                <h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600">Ponto de restauração</h2>
+                <p style="margin: 4px 0 0; font-size: 12px; line-height: 17px; color: #9A9A9E">Salva o estado do sistema e um backup do registro antes de qualquer mudança.</p>
+              </div>
+              <button class="btn p" style="height: 44px; font-size: 14px; width: 100%">Criar ponto de restauração agora</button>
+              <button class="btn s" style="width: 100%">Só backup do registro</button>
+            </section>
+            <section class="glass" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: none">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: #9A9A9E"><span>Espaço reservado em C:</span><span><span class="num" style="font-size: 12px; color: #EDEDED">4,2</span> de 10 GB</span></div>
+              <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden"><div style="width: 42%; height: 100%; border-radius: 999px; background: #D9D9DC"></div></div>
+              <div style="font-size: 11px; line-height: 15px; color: #9A9A9E">O Windows apaga os pontos mais antigos quando esse limite enche.</div>
+            </section>
+          </div>
+
+          <section aria-label="Linha do tempo" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; gap: 6px">
+              <button aria-pressed="true" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #D9D9DC; background: #D9D9DC; color: #0E0E0F; font-size: 12px; font-weight: 600">Tudo</button>
+              <button aria-pressed="false" class="hv" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #C9C9CC; font-size: 12px">Pontos do sistema</button>
+              <button aria-pressed="false" class="hv" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #C9C9CC; font-size: 12px">Backups de registro</button>
+            </div>
+            <div style="position: relative; flex: 1; min-height: 0; overflow: hidden">
+              <div style="position: absolute; left: 7px; top: 30px; bottom: 0; width: 1px; background: rgba(255,255,255,0.1)"></div>
+              <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+                <div style="padding: 6px 0 6px 28px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #9A9A9E">{{g.day}}</div>
+                <sc-for list="{{g.items}}" as="e" hint-placeholder-count="2">
+                  <div style="position: relative; padding-left: 28px; margin-bottom: 8px">
+                    <span style="position: absolute; left: 2px; top: 20px; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #D9D9DC; background: {{e.dot}}"></span>
+                    <div class="glass hv" style="padding: 10px 10px 10px 14px; display: flex; align-items: center; gap: 12px; box-shadow: none">
+                      <span class="num" style="font-size: 13px; color: #9A9A9E; width: 40px">{{e.time}}</span>
+                      <div style="flex: 1; min-width: 0">
+                        <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{e.title}}</span><span class="b nt">{{e.kind}}</span></div>
+                        <div style="font-size: 12px; line-height: 16px; color: #9A9A9E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{e.meta}}</div>
+                      </div>
+                      <button class="btn s" style="height: 30px; font-size: 12px; padding: 0 12px">Restaurar</button>
+                      <button class="ib" aria-label="Excluir"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.1a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"></path></svg></button>
+                    </div>
+                  </div>
+                </sc-for>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer style="height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.025)">
+        <span style="font-size: 12px; color: #9A9A9E">5 itens · backups de registro em <span class="mono" style="color: #C9C9CC">%ProgramData%\Akari\backups</span></span>
+        <button class="btn gh"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M4 7.5V18a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18V9.5A1.5 1.5 0 0 0 18.5 8H12l-2-2.5H5.5A1.5 1.5 0 0 0 4 7z"></path></svg>Abrir pasta de backups</button>
+      </footer>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:700}}">
+class Component extends DCLogic {
+  renderVals() {
+    const P = 'Ponto do sistema', R = 'Registro';
+    const g = [
+      ['Hoje', [
+        ['10:42', 'Antes de aplicar 12 tweaks', P, 'Criado automaticamente pelo Akari', '#D9D9DC'],
+        ['10:42', 'Backup de 9 chaves', R, 'Power, Multimedia\\SystemProfile, GameConfigStore… · 312 KB', 'transparent']
+      ]],
+      ['13 de dezembro', [
+        ['21:10', 'Preset Gamer', P, '64 itens aplicados · 1 reinício', '#D9D9DC'],
+        ['21:10', 'Backup de 31 chaves', R, 'Preset Gamer · 1,2 MB', 'transparent']
+      ]],
+      ['8 de dezembro', [
+        ['19:03', 'Backup manual', R, 'HKCU completo · 48 MB', 'transparent']
+      ]]
+    ];
+    return { groups: g.map((d) => ({ day: d[0], items: d[1].map((e) => ({ time: e[0], title: e[1], kind: e[2], meta: e[3], dot: e[4] })) })) };
+  }
+}
+</script>
+
+
+</body></html>

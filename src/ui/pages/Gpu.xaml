@@ -1,0 +1,399 @@
+<!--
+  Akari Optimizer v5 - Gpu.xaml (dono: UI-Pages)
+  GPU: NVIDIA (card da placa, aviso de jogos, perfis .nip do pack, restaurar padrao do
+  driver, rodape exportar/importar) ou AMD (card, ajustes do driver, guia do Adrenalin)
+  ou estado vazio (Intel/nenhuma). O modo e os textos com numero vem de src/ui/pages/Gpu.ps1.
+  Medidas: design/extracted/04-nvidia.html (a parte AMD segue o mesmo vocabulario visual).
+-->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Gpu_Root"
+             Foreground="{StaticResource B.Text}" FontFamily="{StaticResource F.Text}" FontSize="13">
+  <UserControl.Resources>
+    <Style x:Key="Gpu.Card" TargetType="Border" BasedOn="{StaticResource Glass}">
+      <Setter Property="Padding" Value="16,14"/>
+    </Style>
+    <Style x:Key="Gpu.List" TargetType="Border" BasedOn="{StaticResource Glass.Flat}">
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <!-- Linha de lista: 14,16 com divisoria embaixo; a ultima linha (restaurar) nao tem -->
+    <Style x:Key="Gpu.Row" TargetType="Border">
+      <Setter Property="Padding" Value="16,14"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.Divider}"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style x:Key="Gpu.ProfileRow" TargetType="Border" BasedOn="{StaticResource Gpu.Row}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Ativo]}" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.CardSubtle}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Path=(ItemsControl.AlternationIndex), RelativeSource={RelativeSource TemplatedParent}}" Value="0">
+          <Setter Property="CornerRadius" Value="9,9,0,0"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Gpu.RowTitle" TargetType="TextBlock" BasedOn="{StaticResource T.CardTitle}">
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="Gpu.RowText" TargetType="TextBlock" BasedOn="{StaticResource T.Label}">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <!-- Chip chave: valor do perfil (kv do design) -->
+    <Style x:Key="Gpu.Kv" TargetType="Border">
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="Padding" Value="7,0"/>
+      <Setter Property="Margin" Value="0,0,6,6"/>
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="Background" Value="{StaticResource B.ChipBg}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.BorderSubtle}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="TextElement.FontSize" Value="11"/>
+      <Setter Property="TextElement.Foreground" Value="{StaticResource B.NeutralFg}"/>
+    </Style>
+    <Style x:Key="Gpu.RowButton" TargetType="Button" BasedOn="{StaticResource Btn.Primary}">
+      <Setter Property="Width" Value="96"/>
+      <Setter Property="Padding" Value="0"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Ativo]}" Value="True">
+          <Setter Property="Background" Value="#0FFFFFFF"/>
+          <Setter Property="BorderBrush" Value="{StaticResource B.Border}"/>
+          <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Gpu.SmallButton" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style x:Key="Gpu.SmallGhost" TargetType="Button" BasedOn="{StaticResource Btn.Ghost}">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style x:Key="Gpu.SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="LineHeight" Value="20"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <!-- Estado detectado do ajuste AMD: so aplicado/parcial mostram badge -->
+    <Style x:Key="Gpu.EstadoBadge" TargetType="Border" BasedOn="{StaticResource Badge}">
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Setter Property="Margin" Value="8,0,0,0"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Estado]}" Value="aplicado">
+          <Setter Property="Visibility" Value="Visible"/>
+          <Setter Property="Background" Value="{StaticResource B.RiskLowBg}"/>
+          <Setter Property="TextElement.Foreground" Value="{StaticResource B.RiskLowFg}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Estado]}" Value="parcial">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Estado]}" Value="detectando">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Gpu.Reinicio" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="8,0,0,0"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [RequerReinicio]}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel Margin="24,18,24,14">
+
+        <!-- ===== Cabecalho ===== -->
+        <TextBlock x:Name="Gpu_Titulo" Style="{StaticResource T.PageTitle}" Text="{DynamicResource gpu.titulo}"/>
+        <TextBlock x:Name="Gpu_Subtitulo" Style="{StaticResource T.Subtitle}" Margin="0,2,0,0"
+                   TextTrimming="CharacterEllipsis" Text="{DynamicResource comum.carregando}"/>
+
+        <!-- ===== Placa + aviso ===== -->
+        <Grid x:Name="Gpu_Topo" Margin="0,12,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+
+          <Border x:Name="Gpu_Cartao" Grid.Column="0" Style="{StaticResource Gpu.Card}" AutomationProperties.Name="{DynamicResource gpu.cartao.rotulo}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="44"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10" BorderThickness="1"
+                      BorderBrush="{StaticResource B.Border}" Background="{StaticResource B.ChipBg}" VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource T.Icon}" FontSize="20" HorizontalAlignment="Center"
+                           Foreground="{StaticResource B.Accent}" Text="&#xE950;"/>
+              </Border>
+              <StackPanel x:Name="Gpu_CartaoConteudo" Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock x:Name="Gpu_Nome" Style="{StaticResource T.Base}" FontSize="14" LineHeight="20" FontWeight="SemiBold"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  <Border Style="{StaticResource Badge.Low}" Margin="8,0,0,0">
+                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource gpu.detectada}"/>
+                  </Border>
+                </StackPanel>
+                <TextBlock x:Name="Gpu_Info" Style="{StaticResource T.Label}" LineHeight="17" TextTrimming="CharacterEllipsis"
+                           ToolTipService.ShowDuration="20000"/>
+              </StackPanel>
+              <StackPanel x:Name="Gpu_CartaoSkeleton" Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center"
+                          ToolTip="{DynamicResource comum.carregando}">
+                <Border Style="{StaticResource Skeleton}" Width="150" Height="14" HorizontalAlignment="Left" Margin="0,3,0,6"/>
+                <Border Style="{StaticResource Skeleton}" Width="220" Height="11" HorizontalAlignment="Left" Margin="0,0,0,3"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border x:Name="Gpu_Aviso" Grid.Column="2" Padding="14,12" CornerRadius="10" BorderThickness="1"
+                  BorderBrush="{StaticResource B.WarnBorder}" Background="{StaticResource B.WarnBg}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Style="{StaticResource T.Icon}" FontSize="17" VerticalAlignment="Top" Margin="0,1,12,0"
+                         Foreground="{StaticResource B.RiskMedFg}" Text="&#xE7BA;"/>
+              <StackPanel Grid.Column="1">
+                <TextBlock Style="{StaticResource T.CardTitle}" LineHeight="18" Foreground="{StaticResource B.WarnTitle}"
+                           Text="{DynamicResource gpu.aviso.titulo}"/>
+                <TextBlock Style="{StaticResource T.Label}" LineHeight="17" TextWrapping="Wrap" Foreground="{StaticResource B.WarnText}"
+                           Text="{DynamicResource gpu.aviso.texto}"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- ===== NVIDIA: perfis do pack ===== -->
+        <StackPanel x:Name="Gpu_Nvidia" Visibility="Collapsed">
+          <Grid Margin="0,12,0,0">
+            <TextBlock x:Name="Gpu_PerfisResumo" Style="{StaticResource T.Label}"/>
+            <TextBlock x:Name="Gpu_PerfilAtivo" Style="{StaticResource T.Label}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"
+                       Text="{DynamicResource gpu.perfis.nenhumAtivo}"/>
+          </Grid>
+          <Border Style="{StaticResource Gpu.List}" Margin="0,12,0,0" AutomationProperties.Name="{DynamicResource gpu.perfis.rotulo}">
+            <StackPanel>
+              <ItemsControl x:Name="Gpu_Perfis" Focusable="False" AlternationCount="1000">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Gpu.ProfileRow}">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Gpu.RowTitle}" Text="{Binding [Nome]}"/>
+                            <Border Style="{StaticResource Badge}" Margin="8,0,0,0" Visibility="{Binding [Ativo], Converter={StaticResource Cv.BoolToVisibility}}">
+                              <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="6" Height="6" Fill="{StaticResource B.Accent}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock VerticalAlignment="Center" Text="{DynamicResource gpu.perfil.ativo}"/>
+                              </StackPanel>
+                            </Border>
+                            <TextBlock Style="{StaticResource T.Mono}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{StaticResource B.TextSecondary}" Text="{Binding [Arquivo]}"/>
+                          </StackPanel>
+                          <TextBlock Style="{StaticResource Gpu.RowText}" Margin="0,6,0,0" Text="{Binding [Descricao]}" ToolTip="{Binding [Descricao]}"/>
+                          <ItemsControl Margin="0,6,0,-6" Focusable="False" ItemsSource="{Binding [Chips]}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <WrapPanel/>
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate>
+                                <Border Style="{StaticResource Gpu.Kv}">
+                                  <TextBlock VerticalAlignment="Center" Text="{Binding}"/>
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource Badge.Risk}" Margin="16,0,0,0">
+                          <TextBlock VerticalAlignment="Center" Text="{Binding [RiscoRotulo]}"/>
+                        </Border>
+                        <Button Grid.Column="2" Uid="importar" Style="{StaticResource Gpu.RowButton}" Margin="16,0,0,0"
+                                VerticalAlignment="Center" Content="{Binding [BotaoRotulo]}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock x:Name="Gpu_PerfisVazio" Style="{StaticResource T.Label}" Margin="16,14" Visibility="Collapsed"
+                         Text="{DynamicResource gpu.perfis.vazio}"/>
+              <Border Style="{StaticResource Gpu.Row}" BorderThickness="0">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Gpu.RowTitle}" Text="{DynamicResource gpu.restaurar.titulo}"/>
+                    <TextBlock Style="{StaticResource Gpu.RowText}" Text="{DynamicResource gpu.restaurar.texto}"/>
+                  </StackPanel>
+                  <Button x:Name="Gpu_Restaurar" Grid.Column="1" Style="{StaticResource Btn.Ghost}" Width="96" Padding="0" Margin="16,0,0,0"
+                          VerticalAlignment="Center" Content="{DynamicResource gpu.restaurar.botao}"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== AMD: ajustes do driver + guia do Adrenalin ===== -->
+        <StackPanel x:Name="Gpu_Amd" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Gpu.SectionTitle}" Margin="0,16,0,0" Text="{DynamicResource gpu.amd.ajustes.titulo}"/>
+          <TextBlock Style="{StaticResource T.Label}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{DynamicResource gpu.amd.ajustes.texto}"/>
+          <Border Style="{StaticResource Gpu.List}" Margin="0,10,0,0" AutomationProperties.Name="{DynamicResource gpu.amd.ajustes.titulo}">
+            <StackPanel>
+              <ItemsControl x:Name="Gpu_AmdAjustes" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Gpu.Row}">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Gpu.RowTitle}" Text="{Binding [Nome]}"/>
+                            <Border Style="{StaticResource Gpu.EstadoBadge}" ToolTip="{Binding [EstadoDica]}">
+                              <TextBlock VerticalAlignment="Center" Text="{Binding [EstadoRotulo]}"/>
+                            </Border>
+                            <TextBlock Style="{StaticResource Gpu.Reinicio}" Text="&#xE72C;" ToolTip="{DynamicResource tweaks.linha.reinicio}"/>
+                          </StackPanel>
+                          <TextBlock Style="{StaticResource Gpu.RowText}" Margin="0,4,0,0" Text="{Binding [Descricao]}" ToolTip="{Binding [Descricao]}"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource Badge.Risk}" Margin="16,0,0,0">
+                          <TextBlock VerticalAlignment="Center" Text="{Binding [RiscoRotulo]}"/>
+                        </Border>
+                        <Button Grid.Column="2" Uid="desfazer" Style="{StaticResource Btn.Ghost}" Width="96" Padding="0" Margin="16,0,0,0"
+                                VerticalAlignment="Center" IsEnabled="{Binding [Reversivel]}" Content="{DynamicResource gpu.amd.desfazer}"/>
+                        <Button Grid.Column="3" Uid="aplicar" Style="{StaticResource Btn.Primary}" Width="96" Padding="0" Margin="8,0,0,0"
+                                VerticalAlignment="Center" Content="{DynamicResource gpu.amd.aplicar}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock x:Name="Gpu_AmdSemAjustes" Style="{StaticResource T.Label}" Margin="16,14" Visibility="Collapsed"
+                         Text="{DynamicResource gpu.amd.semAjustes}"/>
+            </StackPanel>
+          </Border>
+
+          <Grid Margin="0,18,0,0">
+            <TextBlock Style="{StaticResource Gpu.SectionTitle}" Text="{DynamicResource gpu.amd.guia.titulo}"/>
+            <TextBlock x:Name="Gpu_GuiaProgresso" Style="{StaticResource T.Label}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          </Grid>
+          <TextBlock Style="{StaticResource T.Label}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{DynamicResource gpu.amd.guia.texto}"/>
+          <ItemsControl x:Name="Gpu_Guia" Margin="0,10,0,0" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Gpu.List}" Margin="0,0,0,12">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource T.Label}" Margin="16,12,16,4" FontWeight="SemiBold" Text="{Binding [Secao]}"/>
+                    <ItemsControl Focusable="False" ItemsSource="{Binding [Itens]}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Border Padding="16,8" BorderThickness="0,1,0,0" BorderBrush="{StaticResource B.Divider}">
+                            <Grid>
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                              </Grid.ColumnDefinitions>
+                              <CheckBox Grid.Column="0" Style="{StaticResource Check}" VerticalAlignment="Top" Margin="0,1,10,0"
+                                        IsChecked="{Binding [Feito], Mode=TwoWay}" AutomationProperties.Name="{Binding [Titulo]}"/>
+                              <StackPanel Grid.Column="1">
+                                <WrapPanel>
+                                  <TextBlock Style="{StaticResource Gpu.RowTitle}" Margin="0,0,8,0" Text="{Binding [Titulo]}"/>
+                                  <Border Style="{StaticResource Gpu.Kv}" Margin="0">
+                                    <TextBlock VerticalAlignment="Center" Text="{Binding [Valor]}"/>
+                                  </Border>
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource T.Label}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding [Porque]}"/>
+                              </StackPanel>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- ===== Intel / nenhuma ===== -->
+        <StackPanel x:Name="Gpu_Vazio" Margin="0,72,0,0" HorizontalAlignment="Center" MaxWidth="420" Visibility="Collapsed">
+          <Border Width="48" Height="48" CornerRadius="12" BorderThickness="1" HorizontalAlignment="Center"
+                  BorderBrush="{StaticResource B.Border}" Background="{StaticResource B.ChipBg}">
+            <TextBlock Style="{StaticResource T.Icon}" FontSize="22" HorizontalAlignment="Center"
+                       Foreground="{StaticResource B.TextSecondary}" Text="&#xE950;"/>
+          </Border>
+          <TextBlock Style="{StaticResource T.CardTitle}" FontSize="15" Margin="0,14,0,0" HorizontalAlignment="Center"
+                     Text="{DynamicResource gpu.nenhuma.titulo}"/>
+          <TextBlock Style="{StaticResource T.Label}" Margin="0,6,0,0" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="{DynamicResource gpu.nenhuma.texto}"/>
+          <Button x:Name="Gpu_AbrirTweaks" Style="{StaticResource Gpu.SmallButton}" Margin="0,14,0,0" HorizontalAlignment="Center"
+                  Content="{DynamicResource gpu.nenhuma.botao}"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ===== Rodape ===== -->
+    <Border x:Name="Gpu_Rodape" Grid.Row="1" Height="60" Background="{StaticResource B.Footer}" BorderBrush="{StaticResource B.Divider}"
+            BorderThickness="0,1,0,0" Padding="24,0" Visibility="Collapsed">
+      <Grid>
+        <Grid x:Name="Gpu_RodapeNvidia">
+          <TextBlock Style="{StaticResource T.Label}" VerticalAlignment="Center" Text="{DynamicResource gpu.rodape.backup}"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button x:Name="Gpu_Exportar" Style="{StaticResource Btn.Ghost}" AutomationProperties.Name="{DynamicResource gpu.rodape.exportar}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource T.Icon}" Text="&#xE898;" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource gpu.rodape.exportar}"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Gpu_ImportarArquivo" Style="{StaticResource Btn.Secondary}" Margin="8,0,0,0" AutomationProperties.Name="{DynamicResource gpu.rodape.importarArquivo}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource T.Icon}" Text="&#xED25;"/>
+                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource gpu.rodape.importarArquivo}"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Grid x:Name="Gpu_RodapeAmd" Visibility="Collapsed">
+          <TextBlock x:Name="Gpu_RodapeGuia" Style="{StaticResource T.Label}" VerticalAlignment="Center"/>
+          <Button x:Name="Gpu_AbrirAdrenalin" Style="{StaticResource Btn.Secondary}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                  Visibility="Collapsed" AutomationProperties.Name="{DynamicResource gpu.amd.abrirAdrenalin}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource T.Icon}" Text="&#xE8A7;"/>
+              <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource gpu.amd.abrirAdrenalin}"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

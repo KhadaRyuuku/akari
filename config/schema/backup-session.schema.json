@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/backup-session.schema.json",
+  "title": "Akari Optimizer v5 - %ProgramData%\\Akari\\backups\\<id>\\session.json",
+  "description": "Uma sessão de backup por operação. Guarda o estado ANTERIOR de cada valor/serviço tocado (o desfazer depende disto) e a lista de .reg exportados (recuperação manual). Valores no mesmo formato do manifesto: DWord/QWord número, String/ExpandString texto, MultiString array, Binary hex 'aa,bb'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "id", "data", "tipo", "itens", "regExports"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "id": {
+      "description": "Igual ao nome da pasta: yyyy-MM-dd_HHmm; em colisão yyyy-MM-dd_HHmmss; ainda em colisão, sufixo -2, -3...",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}_\\d{4}(\\d{2})?(-\\d+)?$"
+    },
+    "data": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}" },
+    "tipo": {
+      "description": "aplicacao = antes de aplicar tweaks; desfazer = antes de desfazer; restauracao = antes de restaurar outra sessão; manual = 'Só backup do registro'; gpu = perfil NVIDIA antes de importar.",
+      "enum": ["aplicacao", "desfazer", "restauracao", "manual", "gpu"]
+    },
+    "preset": { "enum": ["seguro", "gamer", "extremo", null] },
+    "origem": { "enum": ["painel", "tweaks", "apps", "gpu", "scripts", "backup"] },
+    "historicoId": { "type": ["string", "null"], "pattern": "^\\d{8}-\\d{6}(-\\d+)?$" },
+    "pontoRestauracao": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["sequencia", "descricao"],
+      "properties": {
+        "sequencia": { "type": "integer", "minimum": 0 },
+        "descricao": { "type": "string", "maxLength": 256 }
+      }
+    },
+    "itens": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/item" }
+    },
+    "regExports": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/regExport" }
+    },
+    "nip": {
+      "description": "Arquivo .nip exportado (tipo gpu), relativo à pasta da sessão.",
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9._-]+\\.nip$"
+    },
+    "perfilImportado": {
+      "description": "tipo gpu: id do perfil do pack ou nome do .nip que ia ser importado.",
+      "type": ["string", "null"],
+      "maxLength": 200
+    }
+  },
+  "definitions": {
+    "registryType": { "enum": ["DWord", "QWord", "String", "ExpandString", "MultiString", "Binary", "Unknown", "None"] },
+    "valorRegistro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "name", "chaveExistia", "existia"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^(HKLM|HKCU):\\\\" },
+        "name": { "type": "string", "maxLength": 255 },
+        "chaveExistia": { "type": "boolean" },
+        "existia": { "type": "boolean" },
+        "type": { "$ref": "#/definitions/registryType" },
+        "value": {}
+      },
+      "if": { "required": ["existia"], "properties": { "existia": { "const": true } } },
+      "then": { "required": ["type", "value"] }
+    },
+    "estadoServico": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nome", "existia"],
+      "properties": {
+        "nome": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+        "existia": { "type": "boolean" },
+        "startup": { "enum": ["Disabled", "Manual", "Automatic", "AutomaticDelayed"] },
+        "rodando": { "type": "boolean" }
+      },
+      "if": { "required": ["existia"], "properties": { "existia": { "const": true } } },
+      "then": { "required": ["startup", "rodando"] }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tipo"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "tipo": { "enum": ["registry", "regfile", "ps1", "bat", "service"] },
+        "acao": { "enum": ["aplicar", "desfazer", "restaurar"] },
+        "opcaoAnterior": {
+          "description": "Tweaks com opcoes: id que o detect devolvia antes de aplicar.",
+          "type": ["string", "null"]
+        },
+        "registry": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/valorRegistro" }
+        },
+        "servicos": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/estadoServico" }
+        }
+      }
+    },
+    "regExport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chave", "arquivo"],
+      "properties": {
+        "chave": { "type": "string", "pattern": "^(HKLM|HKCU)\\\\" },
+        "arquivo": { "type": "string", "pattern": "^[0-9]{3}\\.reg$" }
+      }
+    }
+  }
+}

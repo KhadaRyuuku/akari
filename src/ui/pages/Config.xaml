@@ -1,0 +1,464 @@
+<!--
+  Akari Optimizer v5 - Config.xaml (dono: UI-Pages)
+  Configuracoes: duas colunas de cards Glass (Aparencia, Seguranca | Atualizacoes, Sobre, Dados).
+  Aparencia: tema (Claro desabilitado, "em breve", DECISIONS Q6), intensidade do vidro (aplica ao
+  vivo pelo Backdrop) e idioma (recarrega a interface). Seguranca: 3 toggles do settings.json.
+  Atualizacoes: toggle + versao, estado e Checar agora / Atualizar. Sobre: logo, texto, Discord,
+  GitHub, creditos e licenca. Dados: pasta de dados, logs e o Profile Inspector (so leitura).
+  Sem rodape (ARCHITECTURE 22.6). So layout e bindings: valores, estados e eventos em
+  src/ui/pages/Config.ps1. Medidas: design/extracted/08-config.html.
+-->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Config_Root"
+             Foreground="{StaticResource B.Text}" FontFamily="{StaticResource F.Text}" FontSize="13">
+  <UserControl.Resources>
+    <!-- Titulo do card (h2): 13 px semibold, linha 18, padding 12/16 -->
+    <Style x:Key="Config.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource T.CardTitle}">
+      <Setter Property="Margin" Value="16,12"/>
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    </Style>
+    <!-- Linha do card (.it): divisor .06 em cima, padding 12/16 -->
+    <Style x:Key="Config.Row" TargetType="Border">
+      <Setter Property="BorderBrush" Value="{StaticResource B.Divider}"/>
+      <Setter Property="BorderThickness" Value="0,1,0,0"/>
+      <Setter Property="Padding" Value="16,12"/>
+    </Style>
+    <!-- Linha compacta (card Dados) -->
+    <Style x:Key="Config.RowCompact" TargetType="Border" BasedOn="{StaticResource Config.Row}">
+      <Setter Property="Padding" Value="16,10"/>
+    </Style>
+    <!-- Rotulo (.lb) 13/18 e texto de apoio (.sub) 12/16 -->
+    <Style x:Key="Config.Label" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    </Style>
+    <Style x:Key="Config.Sub" TargetType="TextBlock" BasedOn="{StaticResource T.Label}">
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Config.Mono" TargetType="TextBlock" BasedOn="{StaticResource T.Mono}">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Botao secundario do design (.btn.s): 32 px, padding 0 12, 12 px semibold -->
+    <Style x:Key="Config.Btn" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+
+    <!-- Segmento do tema: ligado = fundo accent e texto escuro (design), 26 px, padding 0 12 -->
+    <Style x:Key="Config.Segment" TargetType="RadioButton" BasedOn="{StaticResource Segment}">
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Bd" CornerRadius="6" Padding="{TemplateBinding Padding}" Background="Transparent">
+              <ContentPresenter x:Name="Cp" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.Accent}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.SegmentOn}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Cp" Property="Opacity" Value="0.6"/>
+                <Setter Property="Cursor" Value="Arrow"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter Property="Foreground" Value="{StaticResource B.OnAccent}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Seletor de idioma (select do design): 32 px, cantos 8, fundo solido, 13 px -->
+    <Style x:Key="Config.Select" TargetType="ComboBox">
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="MinWidth" Value="142"/>
+      <Setter Property="FontFamily" Value="{StaticResource F.Text}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid x:Name="Host">
+              <Border x:Name="Bd" CornerRadius="{StaticResource R.Control}" BorderThickness="1" BorderBrush="{StaticResource B.Border}"
+                      Background="{StaticResource B.DialogBase}" SnapsToDevicePixels="True">
+                <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="{StaticResource F.Icons}" FontSize="10" Margin="0,0,10,0"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource B.Text}"/>
+              </Border>
+              <ToggleButton Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent"/>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Margin="14,0,30,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
+                     IsOpen="{TemplateBinding IsDropDownOpen}">
+                <Border Margin="0,4,0,0" Padding="4" CornerRadius="{StaticResource R.Control}" BorderThickness="1"
+                        BorderBrush="{StaticResource B.Border}" Background="{StaticResource B.DialogBase}"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                  <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Host" Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="ItemTemplate">
+        <Setter.Value>
+          <DataTemplate>
+            <TextBlock Text="{Binding [Nome]}"/>
+          </DataTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource B.TextMuted}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding [Nome]}"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                  <Border x:Name="Bd" Padding="8,6" CornerRadius="4" Background="Transparent">
+                    <ContentPresenter/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsHighlighted" Value="True">
+                      <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.NeutralBg}"/>
+                      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+
+  <ScrollViewer x:Name="Config_Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <Grid Margin="{StaticResource P.Page}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <TextBlock Grid.Row="0" Style="{StaticResource T.PageTitle}" LineStackingStrategy="BlockLineHeight" Text="{DynamicResource config.titulo}"/>
+
+      <Grid Grid.Row="1" Margin="0,12,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="12"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Coluna esquerda ===== -->
+        <StackPanel Grid.Column="0">
+          <!-- Aparencia -->
+          <Border Style="{StaticResource Glass}" Padding="0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Config.CardTitle}" Text="{DynamicResource config.aparencia.titulo}"/>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Config.Label}" Text="{DynamicResource config.tema.rotulo}"/>
+                    <TextBlock Style="{StaticResource Config.Sub}" Text="{DynamicResource config.tema.texto}"/>
+                  </StackPanel>
+                  <Border Grid.Column="1" Style="{StaticResource Segment.Host}" VerticalAlignment="Center"
+                          AutomationProperties.Name="{DynamicResource config.tema.rotulo}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="Config_TemaEscuro" Style="{StaticResource Config.Segment}" GroupName="ConfigTema"
+                                   IsChecked="True" Content="{DynamicResource config.tema.escuro}"/>
+                      <RadioButton x:Name="Config_TemaClaro" Style="{StaticResource Config.Segment}" GroupName="ConfigTema" Margin="0"
+                                   IsEnabled="False" Content="{DynamicResource config.tema.claro}"
+                                   ToolTip="{DynamicResource config.tema.claro.dica}" ToolTipService.ShowOnDisabled="True"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <!-- Slider de 180 px (design) que encolhe em janela estreita, pro rotulo caber inteiro -->
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="136"/>
+                    <ColumnDefinition Width="1.6*" MaxWidth="226"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBlock Style="{StaticResource Config.Label}" Text="{DynamicResource config.vidro.rotulo}"/>
+                    <TextBlock Style="{StaticResource Config.Sub}" Text="{DynamicResource config.vidro.texto}"/>
+                  </StackPanel>
+                  <Grid Grid.Column="1" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="Config_Vidro" Style="{StaticResource Slider.Neutral}" VerticalAlignment="Center"
+                            Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                            AutomationProperties.Name="{DynamicResource config.vidro.rotulo}"/>
+                    <TextBlock x:Name="Config_VidroValor" Grid.Column="1" Style="{StaticResource T.Mono}" Width="34" Margin="12,0,0,0"
+                               TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource B.TextMuted}"/>
+                  </Grid>
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Config.Label}" Text="{DynamicResource config.idioma.rotulo}"/>
+                    <TextBlock Style="{StaticResource Config.Sub}" Text="{DynamicResource config.idioma.texto}"/>
+                  </StackPanel>
+                  <ComboBox x:Name="Config_Idioma" Grid.Column="1" Style="{StaticResource Config.Select}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{DynamicResource config.idioma.rotulo}"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Seguranca -->
+          <Border Style="{StaticResource Glass}" Padding="0" Margin="0,12,0,0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Config.CardTitle}" Text="{DynamicResource config.seguranca.titulo}"/>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Config.Label}" Text="{DynamicResource config.seguranca.ponto.rotulo}"/>
+                    <TextBlock Style="{StaticResource Config.Sub}" Text="{DynamicResource config.seguranca.ponto.texto}"/>
+                  </StackPanel>
+                  <CheckBox x:Name="Config_Ponto" Grid.Column="1" Style="{StaticResource Toggle}"
+                            AutomationProperties.Name="{DynamicResource config.seguranca.ponto.rotulo}"/>
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Config.Label}" Text="{DynamicResource config.seguranca.backup.rotulo}"/>
+                    <TextBlock Style="{StaticResource Config.Sub}" Text="{DynamicResource config.seguranca.backup.texto}"/>
+                  </StackPanel>
+                  <CheckBox x:Name="Config_Backup" Grid.Column="1" Style="{StaticResource Toggle}"
+                            AutomationProperties.Name="{DynamicResource config.seguranca.backup.rotulo}"/>
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Config.Label}" Text="{DynamicResource config.seguranca.riscoAlto.rotulo}"/>
+                    <TextBlock Style="{StaticResource Config.Sub}" Text="{DynamicResource config.seguranca.riscoAlto.texto}"/>
+                  </StackPanel>
+                  <CheckBox x:Name="Config_RiscoAlto" Grid.Column="1" Style="{StaticResource Toggle}"
+                            AutomationProperties.Name="{DynamicResource config.seguranca.riscoAlto.rotulo}"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ===== Coluna direita ===== -->
+        <StackPanel Grid.Column="2">
+          <!-- Atualizacoes -->
+          <Border Style="{StaticResource Glass}" Padding="0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Config.CardTitle}" Text="{DynamicResource config.atualizacoes.titulo}"/>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Config.Label}" Text="{DynamicResource config.atualizacoes.checar.rotulo}"/>
+                    <TextBlock Style="{StaticResource Config.Sub}" Text="{DynamicResource config.atualizacoes.checar.texto}"/>
+                  </StackPanel>
+                  <CheckBox x:Name="Config_ChecarAtualizacoes" Grid.Column="1" Style="{StaticResource Toggle}"
+                            AutomationProperties.Name="{DynamicResource config.atualizacoes.checar.rotulo}"/>
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock x:Name="Config_VersaoRotulo" Style="{StaticResource Config.Label}"/>
+                    <TextBlock x:Name="Config_VersaoTexto" Style="{StaticResource Config.Sub}"/>
+                  </StackPanel>
+                  <Button x:Name="Config_Checar" Grid.Column="1" Style="{StaticResource Config.Btn}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text, ElementName=Config_ChecarTexto}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="Config_ChecarIcone" Style="{StaticResource T.Icon}" FontSize="14" Text="&#xE72C;"/>
+                      <TextBlock x:Name="Config_ChecarTexto" Margin="8,0,0,0" VerticalAlignment="Center"
+                                 Text="{DynamicResource config.versao.checar}"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Sobre -->
+          <Border Style="{StaticResource Glass}" Padding="0" Margin="0,12,0,0">
+            <StackPanel>
+              <Grid>
+                <TextBlock Style="{StaticResource Config.CardTitle}" Text="{DynamicResource config.sobre.titulo}"/>
+                <TextBlock Style="{StaticResource Config.Mono}" HorizontalAlignment="Right" Margin="0,0,16,0" Text="{DynamicResource config.sobre.licenca}"/>
+              </Grid>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Width="44" Height="44" CornerRadius="{StaticResource R.Card}" BorderThickness="1"
+                          BorderBrush="{StaticResource B.Border}" Background="{StaticResource B.NeutralBg}" VerticalAlignment="Center">
+                    <Viewbox Width="24" Height="24">
+                      <Canvas Width="24" Height="24">
+                        <Path Data="M12,3 L20.5,20 L3.5,20 Z M8.2,13.5 L15.8,13.5" Stroke="{StaticResource B.Accent}"
+                              StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                      </Canvas>
+                    </Viewbox>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Config.Label}" FontWeight="SemiBold" Text="{DynamicResource config.sobre.nome}"/>
+                    <TextBlock Style="{StaticResource Config.Sub}" Text="{DynamicResource config.sobre.texto}"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource Config.Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Button x:Name="Config_Discord" Grid.Column="0" Style="{StaticResource Config.Btn}" AutomationProperties.Name="{DynamicResource config.sobre.discord}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource T.Icon}" FontSize="14" Text="&#xE8BD;"/>
+                      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource config.sobre.discord}"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="Config_GitHub" Grid.Column="1" Style="{StaticResource Config.Btn}" Margin="8,0,0,0" AutomationProperties.Name="{DynamicResource config.sobre.github}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource T.Icon}" FontSize="9" FontWeight="Bold" Text="&#xE76B;&#xE76C;"/>
+                      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource config.sobre.github}"/>
+                    </StackPanel>
+                  </Button>
+                  <TextBlock x:Name="Config_GitHubTexto" Grid.Column="2" Style="{StaticResource Config.Mono}" Margin="12,0,8,0"
+                             TextTrimming="CharacterEllipsis"/>
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource Config.Row}">
+                <TextBlock Style="{StaticResource Config.Sub}" LineHeight="18" Text="{DynamicResource config.sobre.creditos}"/>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <!-- Dados (pasta de dados, logs, Profile Inspector) -->
+          <Border Style="{StaticResource Glass}" Padding="0" Margin="0,12,0,0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Config.CardTitle}" Text="{DynamicResource config.dados.titulo}"/>
+
+              <Border Style="{StaticResource Config.RowCompact}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Style="{StaticResource Config.Label}" Text="{DynamicResource config.dados.pasta.rotulo}"/>
+                    <TextBlock x:Name="Config_PastaTexto" Style="{StaticResource Config.Mono}" LineHeight="16"
+                               LineStackingStrategy="BlockLineHeight" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="Config_AbrirPasta" Style="{StaticResource Btn.Icon}" Content="&#xED25;"
+                            ToolTip="{DynamicResource config.dados.abrir}" AutomationProperties.Name="{DynamicResource config.dados.abrir}"/>
+                    <Button x:Name="Config_AbrirLogs" Style="{StaticResource Btn.Icon}" Content="&#xE756;" Margin="4,0,0,0"
+                            ToolTip="{DynamicResource log.abrirPasta}" AutomationProperties.Name="{DynamicResource log.abrirPasta}"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Border Style="{StaticResource Config.RowCompact}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Style="{StaticResource Config.Label}" VerticalAlignment="Center"
+                             Text="{DynamicResource config.dados.inspector.rotulo}"/>
+                  <TextBlock x:Name="Config_InspectorTexto" Grid.Column="1" Style="{StaticResource Config.Mono}" Margin="16,0,0,0"
+                             HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

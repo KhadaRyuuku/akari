@@ -1,0 +1,413 @@
+<!--
+  Akari Optimizer v5 - Apps.xaml (dono: UI-Pages)
+  Catalogo de apps (config/apps.json): cabecalho com resumo e busca, chips de categoria,
+  card "Ferramentas externas" (so na categoria Ferramentas), grade de cards e rodape
+  (selecionados, Desinstalar, Atualizar todos, Instalar selecionados).
+  So layout e bindings: textos com numero, estados e eventos em src/ui/pages/Apps.ps1.
+  Acoes dos cards via Uid + um AddHandler na lista (ARCHITECTURE 22.6).
+  Medidas: design/extracted/03-apps.html.
+-->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Apps_Root"
+             Foreground="{StaticResource B.Text}" FontFamily="{StaticResource F.Text}" FontSize="13">
+  <UserControl.Resources>
+    <!-- Brushes locais derivados dos tokens do tema (borda .55 do card selecionado, borda .3 do check, fundo .06 do monograma) -->
+    <SolidColorBrush x:Key="Apps.SelectedBorder" Color="{StaticResource C.Accent}" Opacity="0.55"/>
+    <SolidColorBrush x:Key="Apps.CheckBorder" Color="{StaticResource C.Text}" Opacity="0.3"/>
+    <SolidColorBrush x:Key="Apps.MonoBg" Color="{StaticResource C.Text}" Opacity="0.06"/>
+
+    <!-- Chip de categoria: 30 px, peso 500, fundo .04 (design) -->
+    <Style x:Key="Apps.Chip" TargetType="RadioButton">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="FontFamily" Value="{StaticResource F.Text}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextMuted}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Bd" CornerRadius="15" Padding="{TemplateBinding Padding}"
+                    Background="{StaticResource B.ChipBg}" BorderBrush="{StaticResource B.Border}" BorderThickness="1">
+              <ContentPresenter VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.NeutralBg}"/>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.Accent}"/>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+                <Setter Property="Foreground" Value="{StaticResource B.OnAccent}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Card de app = Button (Uid="selecionar"): vidro, hover, borda clara quando selecionado -->
+    <Style x:Key="Apps.Card" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <!-- Leitor de tela: estado da selecao (ItemStatus) e status do app (HelpText) -->
+      <Setter Property="AutomationProperties.ItemStatus" Value="{DynamicResource apps.card.naoSelecionado}"/>
+      <Setter Property="AutomationProperties.HelpText" Value="{Binding [StatusRotulo]}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{DynamicResource B.GlassCard}" BorderBrush="{StaticResource B.Border}" BorderThickness="1"
+                    CornerRadius="{StaticResource R.Card}" Padding="14" SnapsToDevicePixels="True">
+              <Border.Effect>
+                <DropShadowEffect Color="Black" Opacity="0.28" BlurRadius="24" ShadowDepth="8" Direction="270" RenderingBias="Performance"/>
+              </Border.Effect>
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource B.GlassHover}"/>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+              </Trigger>
+              <DataTrigger Binding="{Binding [Selecionado]}" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Apps.SelectedBorder}"/>
+              </DataTrigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Selecionavel]}" Value="False">
+          <Setter Property="Cursor" Value="Arrow"/>
+          <Setter Property="AutomationProperties.ItemStatus" Value="{DynamicResource apps.card.naoSelecionavel}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Selecionado]}" Value="True">
+          <Setter Property="AutomationProperties.ItemStatus" Value="{DynamicResource apps.card.selecionado}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Check visual do card (o clique e do card inteiro) -->
+    <Style x:Key="Apps.Check" TargetType="Border">
+      <Setter Property="Width" Value="18"/>
+      <Setter Property="Height" Value="18"/>
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Apps.CheckBorder}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Style.Triggers>
+        <DataTrigger Binding="{Binding [Selecionado]}" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.Accent}"/>
+          <Setter Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Selecionavel]}" Value="False">
+          <Setter Property="Visibility" Value="Collapsed"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Apps.CheckMark" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{StaticResource B.OnAccent}"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Selecionado]}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Badge de status: Instalado (verde + check), Atualizacao (amarelo + seta), demais neutros -->
+    <Style x:Key="Apps.Badge" TargetType="Border" BasedOn="{StaticResource Badge}">
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Status]}" Value="instalado">
+          <Setter Property="Background" Value="{StaticResource B.RiskLowBg}"/>
+          <Setter Property="TextElement.Foreground" Value="{StaticResource B.RiskLowFg}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Status]}" Value="atualizacao">
+          <Setter Property="Background" Value="{StaticResource B.RiskMedBg}"/>
+          <Setter Property="TextElement.Foreground" Value="{StaticResource B.RiskMedFg}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Status]}" Value="site">
+          <Setter Property="Visibility" Value="Collapsed"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Status]}" Value="verificando">
+          <Setter Property="Visibility" Value="Collapsed"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Apps.BadgeIcon" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource F.Icons}"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="0,0,5,0"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Status]}" Value="instalado">
+          <Setter Property="Text" Value="&#xE73E;"/>
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Status]}" Value="atualizacao">
+          <Setter Property="Text" Value="&#xE74A;"/>
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Apps.StatusSkeleton" TargetType="Border" BasedOn="{StaticResource Skeleton}">
+      <Setter Property="Width" Value="72"/>
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Status]}" Value="verificando">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <!-- "Abrir site oficial" no lugar do badge (apps so com link, ex.: EXM) -->
+    <Style x:Key="Apps.SiteButton" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}">
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Status]}" Value="site">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Apps.SmallButton" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style x:Key="Apps.EmptyTitle" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Apps.EmptyText" TargetType="TextBlock" BasedOn="{StaticResource T.Subtitle}">
+      <Setter Property="Margin" Value="0,6,0,14"/>
+      <Setter Property="MaxWidth" Value="420"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="TextAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="60"/>
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0" Margin="24,18,24,0">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- ===== Cabecalho: titulo + resumo, busca ===== -->
+      <Grid Grid.Row="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
+          <TextBlock Style="{StaticResource T.PageTitle}" Text="{DynamicResource apps.titulo}" VerticalAlignment="Bottom"/>
+          <TextBlock x:Name="Apps_Resumo" Style="{StaticResource T.Label}" Margin="12,0,0,4" VerticalAlignment="Bottom"
+                     TextTrimming="CharacterEllipsis" Text="{DynamicResource apps.resumo.verificando}"/>
+        </StackPanel>
+        <TextBox x:Name="Apps_Busca" Grid.Column="1" Style="{StaticResource SearchBox}" Width="260" Height="34" Margin="16,0,0,0"
+                 VerticalAlignment="Center" Tag="{DynamicResource apps.busca.placeholder}"
+                 AutomationProperties.Name="{DynamicResource apps.busca.rotulo}"/>
+      </Grid>
+
+      <!-- ===== Chips de categoria ===== -->
+      <ItemsControl x:Name="Apps_Chips" Grid.Row="1" Margin="0,12,0,0" Focusable="False"
+                    AutomationProperties.Name="{DynamicResource apps.categorias.rotulo}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal"/>
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <RadioButton Uid="categoria" Style="{StaticResource Apps.Chip}" GroupName="appsCategoria"
+                         Content="{Binding [Nome]}" IsChecked="{Binding [Selecionado], Mode=OneWay}"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- ===== Conteudo ===== -->
+      <Grid x:Name="Apps_Conteudo" Grid.Row="2" Margin="0,12,0,0">
+        <ScrollViewer x:Name="Apps_Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <StackPanel Margin="0,0,0,14">
+            <!-- Ferramentas externas (categoria Ferramentas): WinUtil + apps so com link -->
+            <Border x:Name="Apps_Externos" Style="{StaticResource Glass}" Padding="16,14" Margin="0,0,0,12" Visibility="Collapsed">
+              <StackPanel>
+                <TextBlock Style="{StaticResource T.CardTitle}" Text="{DynamicResource apps.externos.titulo}"/>
+                <ItemsControl x:Name="Apps_ExternosLista" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                          <TextBlock Style="{StaticResource T.Base}" FontWeight="SemiBold" Text="{Binding [Nome]}" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Style="{StaticResource T.Label}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{Binding [Texto]}"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Uid="abrir" Style="{StaticResource Apps.SmallButton}" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding [Botao]}">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource T.Icon}" FontSize="13" Text="&#xE8A7;"/>
+                            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding [Botao]}"/>
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+
+            <!-- Grade de cards: 4 colunas (3 abaixo de 760 px; Tag = colunas, PS) -->
+            <ItemsControl x:Name="Apps_Grade" Margin="-6" Focusable="False" Tag="4">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemContainerStyle>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="Margin" Value="6"/>
+                </Style>
+              </ItemsControl.ItemContainerStyle>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Uid="selecionar" Style="{StaticResource Apps.Card}" ToolTip="{Binding [Nota]}"
+                          AutomationProperties.Name="{Binding [Nome]}">
+                    <Grid>
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                      </Grid.RowDefinitions>
+                      <Grid Grid.Row="0">
+                        <Border Width="36" Height="36" CornerRadius="{StaticResource R.Control}" HorizontalAlignment="Left"
+                                BorderThickness="1" BorderBrush="{StaticResource B.Border}" Background="{StaticResource Apps.MonoBg}">
+                          <TextBlock Text="{Binding [Monograma]}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource B.Accent}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border Style="{StaticResource Apps.Check}">
+                          <TextBlock Style="{StaticResource Apps.CheckMark}" Text="&#xE73E;"/>
+                        </Border>
+                      </Grid>
+                      <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                        <TextBlock Text="{Binding [Nome]}" FontSize="13" LineHeight="18" LineStackingStrategy="BlockLineHeight" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding [Id]}" FontFamily="{StaticResource F.Mono}" FontSize="11" LineHeight="16" LineStackingStrategy="BlockLineHeight"
+                                   Foreground="{StaticResource B.TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                      <Grid Grid.Row="2" Margin="0,10,0,0" Height="20">
+                        <TextBlock Text="{Binding [CategoriaNome]}" FontSize="11" Foreground="{StaticResource B.TextSecondary}"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <Border Style="{StaticResource Apps.Badge}" ToolTip="{Binding [StatusDica]}">
+                          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Apps.BadgeIcon}"/>
+                            <TextBlock Text="{Binding [StatusRotulo]}" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Apps.StatusSkeleton}"/>
+                        <Button Uid="site" Style="{StaticResource Apps.SiteButton}" ToolTip="{Binding [Site]}" AutomationProperties.Name="{DynamicResource apps.site.abrir}">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource T.Icon}" FontSize="11" Text="&#xE8A7;"/>
+                            <TextBlock Margin="5,0,0,0" VerticalAlignment="Center" Text="{DynamicResource apps.site.abrir}"/>
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Busca sem resultado -->
+        <StackPanel x:Name="Apps_Vazio" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,0,0,40">
+          <TextBlock Style="{StaticResource T.Icon}" FontSize="28" Text="&#xE721;" Foreground="{StaticResource B.TextSecondary}" HorizontalAlignment="Center"/>
+          <TextBlock Style="{StaticResource Apps.EmptyTitle}" Margin="0,12,0,0" Text="{DynamicResource apps.vazio.titulo}"/>
+          <TextBlock Style="{StaticResource Apps.EmptyText}" Text="{DynamicResource apps.vazio.texto}"/>
+          <Button x:Name="Apps_LimparFiltros" Style="{StaticResource Apps.SmallButton}" HorizontalAlignment="Center"
+                  Content="{DynamicResource comum.limparFiltros}"/>
+        </StackPanel>
+
+        <!-- Sem winget -->
+        <StackPanel x:Name="Apps_SemWinget" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,0,0,40">
+          <TextBlock Style="{StaticResource T.Icon}" FontSize="28" Text="&#xE7BA;" Foreground="{StaticResource B.RiskMedFg}" HorizontalAlignment="Center"/>
+          <TextBlock Style="{StaticResource Apps.EmptyTitle}" Margin="0,12,0,0" Text="{DynamicResource apps.semWinget.titulo}"/>
+          <TextBlock Style="{StaticResource Apps.EmptyText}" Text="{DynamicResource apps.semWinget.texto}"/>
+          <Button x:Name="Apps_InstalarWinget" Style="{StaticResource Btn.Primary}" HorizontalAlignment="Center" AutomationProperties.Name="{DynamicResource apps.semWinget.botao}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource T.Icon}" Text="&#xE896;"/>
+              <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource apps.semWinget.botao}"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <!-- ===== Rodape ===== -->
+    <Border Grid.Row="1" Background="{StaticResource B.Footer}" BorderBrush="{StaticResource B.Divider}" BorderThickness="0,1,0,0" Padding="24,0">
+      <Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock x:Name="Apps_RodapeContagem" Style="{StaticResource T.Base}" FontFamily="{StaticResource F.Display}" FontWeight="SemiBold"
+                     Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
+          <TextBlock x:Name="Apps_RodapeSelecionados" Style="{StaticResource T.Base}" Foreground="{StaticResource B.TextMuted}" Margin="8,0,0,0"
+                     VerticalAlignment="Center" Text="{DynamicResource apps.rodape.selecionados.n}"/>
+          <TextBlock Style="{StaticResource T.Base}" Foreground="{StaticResource B.TextDisabled}" Margin="3,0,0,0" VerticalAlignment="Center" Text="{DynamicResource comum.separador}"/>
+          <TextBlock x:Name="Apps_RodapeResumo" Style="{StaticResource T.Base}" Foreground="{StaticResource B.TextSecondary}" Margin="3,0,0,0"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="Apps_Desinstalar" Style="{StaticResource Btn.Danger}" Content="{DynamicResource apps.rodape.desinstalar}"/>
+          <Button x:Name="Apps_AtualizarTodos" Style="{StaticResource Btn.Secondary}" Margin="8,0,0,0" AutomationProperties.Name="{DynamicResource apps.rodape.atualizarTodos}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource T.Icon}" FontSize="14" Text="&#xE72C;"/>
+              <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource apps.rodape.atualizarTodos}"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="Apps_Instalar" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0" AutomationProperties.Name="{DynamicResource apps.rodape.instalar}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource T.Icon}" FontSize="14" Text="&#xE896;"/>
+              <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource apps.rodape.instalar}"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

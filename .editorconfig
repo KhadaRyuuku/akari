@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.ps1]
+# PowerShell 5.1 le .ps1 sem BOM como ANSI: todo .ps1 tem BOM e so ASCII
+charset = utf-8-bom
+
+[*.{xaml,json,yml,html}]
+indent_size = 2
+
+[*.yml]
+end_of_line = lf
+
+[*.md]
+trim_trailing_whitespace = false

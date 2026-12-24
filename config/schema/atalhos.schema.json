@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/atalhos.schema.json",
+  "title": "Akari Optimizer v5 - config/atalhos.json",
+  "description": "Seção 'Atalhos do Windows' da tela Scripts (grade de botões de vidro). tipo=uri abre ms-settings:/windowsdefender: com Start-Process. tipo=comando abre um executável do sistema pelo nome (sem caminho, sem metacaracteres de shell). icone = código hexadecimal de um glifo da Segoe Fluent Icons.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "atalhos"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "atalhos": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/atalho" }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "i18nKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]*(\\.[a-zA-Z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "requisitos": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "ramMinGB": { "type": "integer", "minimum": 1, "maximum": 1024 },
+        "edicao": { "enum": ["Pro", "Home"] },
+        "gpu": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["nvidia", "amd", "intel"] }
+        },
+        "cpuHibrida": { "type": "boolean" },
+        "buildMin": { "type": "integer", "minimum": 10240 },
+        "notebook": { "type": "boolean" }
+      }
+    },
+    "atalho": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome", "icone", "alvo", "tipo"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "nome": { "$ref": "#/definitions/i18nKey" },
+        "icone": { "type": "string", "pattern": "^[0-9A-F]{4}$" },
+        "alvo": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tipo": { "enum": ["uri", "comando"] },
+        "argumentos": { "type": "string", "pattern": "^[A-Za-z0-9 ./:_-]+$", "maxLength": 120 },
+        "requisitos": { "$ref": "#/definitions/requisitos" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "uri" } } },
+          "then": {
+            "properties": {
+              "alvo": { "pattern": "^(ms-settings:[a-z0-9-]*|windowsdefender:)$" },
+              "argumentos": false
+            }
+          }
+        },
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "comando" } } },
+          "then": {
+            "properties": {
+              "alvo": { "pattern": "^[A-Za-z0-9._-]+\\.(exe|msc|cpl)$" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/gpu.schema.json",
+  "title": "Akari Optimizer v5 - config/gpu.json",
+  "description": "Tela GPU. nvidia.perfis = perfis .nip importados pelo NVIDIA Profile Inspector (arquivo relativo a assets/). amd.tweaks = ids de tweaks.json mostrados na tela GPU quando a placa é AMD (continuam aplicados pelo Engine). amd.guia = checklist manual do Adrenalin (estado salvo em settings.json, gpu.amdGuiaFeitos).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "nvidia", "amd"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "nvidia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["perfis"],
+      "properties": {
+        "perfis": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/perfil" }
+        }
+      }
+    },
+    "amd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tweaks", "guia"],
+      "properties": {
+        "tweaks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/id" }
+        },
+        "guia": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/guiaItem" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "i18nKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]*(\\.[a-zA-Z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "perfil": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome", "descricao", "arquivo", "risco", "resumo"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "nome": { "$ref": "#/definitions/i18nKey" },
+        "descricao": { "$ref": "#/definitions/i18nKey" },
+        "arquivo": { "type": "string", "pattern": "^nvidia/[a-z0-9][a-z0-9._-]*\\.nip$" },
+        "risco": { "enum": ["baixo", "medio", "alto"] },
+        "resumo": {
+          "description": "Chips do card (ex.: 'Baixa latência: Ligado'): uma chave i18n por chip.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/i18nKey" }
+        }
+      }
+    },
+    "guiaItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "secao", "titulo", "valor", "porque"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "secao": { "$ref": "#/definitions/i18nKey" },
+        "titulo": { "$ref": "#/definitions/i18nKey" },
+        "valor": { "$ref": "#/definitions/i18nKey" },
+        "porque": { "$ref": "#/definitions/i18nKey" }
+      }
+    }
+  }
+}

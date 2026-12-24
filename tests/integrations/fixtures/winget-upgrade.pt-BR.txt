@@ -1,0 +1,12 @@
+   -
+   \
+   |
+   /
+
+Nome                                                   ID                        Versão  Disponível Origem
+-----------------------------------------------------------------------------------------------------------
+7-Zip 24.08 (x64)                                      7zip.7zip                 24.08   24.09      winget 
+Microsoft Visual C++ v14 Redistributable (x86) - 14.40 Microsoft.VCRedist.2015+… 14.40.1 14.42.0    winget 
+Navegador Exemplo                                      Northwind.Browser         120.0   121.0      winget 
+3 atualizações disponíveis.
+1 pacote tem números de versão que não podem ser determinados. Use --include-unknown para ver todos os resultados.

@@ -1,0 +1,19 @@
+# Copia local do pack V2 (binarios de terceiros, .msi de 36 MB) - nunca vai pro repo
+legacy/
+
+# Saidas de build e teste
+dist/
+*.log
+TestResults/
+coverage*.xml
+testResults*.xml
+
+# Editor / SO
+.vs/
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
+
+# Config local do Claude Code
+.claude/settings.local.json

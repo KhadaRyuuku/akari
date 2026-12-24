@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<title>Configurações</title>
+<script src="559b2c62-4941-4012-88d7-d787a5b2b55f"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#0B0B0C}*{box-sizing:border-box}
+.win{font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;color:#EDEDED;-webkit-font-smoothing:antialiased}.win button,.win input,.win select{font-family:inherit}
+.card{border:1px solid rgba(255,255,255,.1);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(24px);transition:background-color .15s ease-out}
+.it{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.06)}
+.mono{font-family:'Cascadia Mono','JetBrains Mono',Consolas,monospace}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid transparent;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease-out}
+.s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#EDEDED}.s:hover{background:rgba(255,255,255,.1);color:#EDEDED}.gh{background:transparent;color:#C9C9CC}.gh:hover{background:rgba(255,255,255,.06);color:#EDEDED}
+.tgl{width:36px;height:20px;border-radius:999px;position:relative;flex:none;padding:0;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.04);cursor:pointer;transition:background-color .18s ease-out}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#A6A6AA;transition:left .2s cubic-bezier(.34,1.4,.64,1)}.tgl.on{background:#D9D9DC;border-color:#D9D9DC}.tgl.on::after{left:19px;background:#0E0E0F}
+.rg{-webkit-appearance:none;appearance:none;width:180px;height:4px;border-radius:999px;background:rgba(255,255,255,.12);outline:none}.rg::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#D9D9DC;border:3px solid #1A1A1C;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h2{margin:0;padding:12px 16px;font-size:13px;line-height:18px;font-weight:600}
+.lb{font-size:13px;line-height:18px}.sub{font-size:12px;line-height:16px;color:#9A9A9E}
+a{color:#D9D9DC}a:hover{color:#fff}
+</style>
+</helmet>
+<div class="win" style="position: relative; width: 1100px; height: 700px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); background: radial-gradient(900px 520px at 10% -10%, #2A2A2F 0%, rgba(42,42,47,0) 70%), radial-gradient(700px 460px at 108% 108%, #1F1F22 0%, rgba(31,31,34,0) 70%), #0F0F10">
+  <dc-import name="TitleBar" hint-size="100%,40px"></dc-import>
+  <div style="display: flex; flex: 1; min-height: 0">
+    <dc-import name="Sidebar" active="config" hint-size="220px,658px"></dc-import>
+    <main style="flex: 1; min-width: 0; padding: 18px 24px; display: flex; flex-direction: column; gap: 12px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Configurações</h1>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <section class="card" style="background: {{glassBg}}">
+            <h2>Aparência</h2>
+            <div class="it">
+              <div><div class="lb">Tema</div><div class="sub">Escuro é o padrão do Akari</div></div>
+              <div role="group" aria-label="Tema" style="display: flex; padding: 3px; gap: 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03)">
+                <button aria-pressed="{{dark}}" sc-camel-on-click="{{setDark}}" style="height: 26px; padding: 0 12px; border-radius: 6px; border: 0; background: {{darkBg}}; color: {{darkFg}}; font-size: 12px; font-weight: 600; cursor: pointer">Escuro</button>
+                <button aria-pressed="{{light}}" sc-camel-on-click="{{setLight}}" style="height: 26px; padding: 0 12px; border-radius: 6px; border: 0; background: {{lightBg}}; color: {{lightFg}}; font-size: 12px; font-weight: 600; cursor: pointer">Claro</button>
+              </div>
+            </div>
+            <div class="it">
+              <div><div class="lb">Intensidade do vidro</div><div class="sub">0 desliga o blur e usa cor sólida</div></div>
+              <div style="display: flex; align-items: center; gap: 12px"><input class="rg" type="range" min="0" max="100" value="{{glass}}" sc-camel-on-change="{{setGlass}}" aria-label="Intensidade do vidro"><span class="mono" style="width: 34px; text-align: right; font-size: 12px; color: #C9C9CC">{{glass}}%</span></div>
+            </div>
+            <div class="it">
+              <div><div class="lb">Idioma</div><div class="sub">Reinicia a interface ao trocar</div></div>
+              <sc-raw-select aria-label="Idioma" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: #1A1A1C; color: #EDEDED; font-size: 13px"><option>Português (Brasil)</option><option>English</option></sc-raw-select>
+            </div>
+          </section>
+          <section class="card" style="background: {{glassBg}}">
+            <h2>Segurança</h2>
+            <sc-for list="{{safety}}" as="o" hint-placeholder-count="3">
+              <div class="it">
+                <div><div class="lb">{{o.label}}</div><div class="sub">{{o.sub}}</div></div>
+                <sc-if value="{{o.on}}" hint-placeholder-val="{{true}}"><button class="tgl on" role="switch" aria-checked="true" aria-label="{{o.label}}" sc-camel-on-click="{{o.flip}}"></button></sc-if>
+                <sc-if value="{{o.off}}" hint-placeholder-val="{{false}}"><button class="tgl" role="switch" aria-checked="false" aria-label="{{o.label}}" sc-camel-on-click="{{o.flip}}"></button></sc-if>
+              </div>
+            </sc-for>
+          </section>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <section class="card" style="background: {{glassBg}}">
+            <h2>Atualizações</h2>
+            <div class="it">
+              <div><div class="lb">Checar atualizações ao abrir</div><div class="sub">Busca a última versão no GitHub</div></div>
+              <sc-if value="{{upd}}" hint-placeholder-val="{{true}}"><button class="tgl on" role="switch" aria-checked="true" aria-label="Checar atualizações ao abrir" sc-camel-on-click="{{flipUpd}}"></button></sc-if>
+              <sc-if value="{{noUpd}}" hint-placeholder-val="{{false}}"><button class="tgl" role="switch" aria-checked="false" aria-label="Checar atualizações ao abrir" sc-camel-on-click="{{flipUpd}}"></button></sc-if>
+            </div>
+            <div class="it">
+              <div><div class="lb">Versão 5.0.0</div><div class="sub">Canal estável · você está na versão mais recente</div></div>
+              <button class="btn s"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"></path></svg>Checar agora</button>
+            </div>
+          </section>
+          <section class="card" style="background: {{glassBg}}">
+            <h2>Sobre</h2>
+            <div class="it" style="justify-content: flex-start; gap: 14px">
+              <div style="width: 44px; height: 44px; flex: none; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="#D9D9DC" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20.5 20H3.5z"></path><path d="M8.2 13.5h7.6"></path></svg></div>
+              <div><div class="lb" style="font-weight: 600">Akari Optimizer</div><div class="sub">Pack de otimização pra Windows 10 e 11, feito pra comunidade Akari.</div></div>
+            </div>
+            <div class="it" style="justify-content: flex-start; gap: 8px">
+              <a href="https://discord.gg/" class="btn s"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"></path></svg>Discord</a>
+              <a href="https://github.com/KhadaRyuuku" class="btn s"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M8 8 4 12l4 4M16 8l4 4-4 4"></path></svg>GitHub</a>
+              <span class="mono" style="font-size: 11px; color: #9A9A9E; margin-left: 4px">github.com/KhadaRyuuku</span>
+            </div>
+            <div class="it" style="display: block">
+              <div class="sub" style="line-height: 18px">Inspirado no WinUtil, do Chris Titus. Perfis da GPU via NVIDIA Profile Inspector, de Orbmu2k. Apps instalados pelo winget.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:700}}">
+const SAFE = [
+  ['rp', 'Ponto de restauração antes de aplicar', 'Recomendado. Leva de 5 a 15 segundos'],
+  ['rb', 'Backup do registro a cada aplicação', 'Salva um .reg com os valores anteriores'],
+  ['hi', 'Confirmar itens de risco alto', 'Pede uma segunda confirmação pro Extremo']
+];
+class Component extends DCLogic {
+  state = { theme: 'dark', glass: 60, upd: true, safe: { rp: true, rb: true, hi: true } };
+  renderVals() {
+    const s = this.state;
+    const g = s.glass;
+    const dark = s.theme === 'dark';
+    const on = '#D9D9DC', fgOn = '#0E0E0F';
+    return {
+      glass: g,
+      setGlass: (e) => this.setState({ glass: Number(e.target.value) }),
+      glassBg: g === 0 ? '#1A1A1C' : 'linear-gradient(180deg, rgba(255,255,255,' + (g / 1000).toFixed(3) + '), rgba(255,255,255,0) 48px), rgba(255,255,255,' + (0.02 + g / 100 * 0.05).toFixed(3) + ')',
+      dark, light: !dark,
+      darkBg: dark ? on : 'transparent', darkFg: dark ? fgOn : '#9A9A9E',
+      lightBg: dark ? 'transparent' : on, lightFg: dark ? '#9A9A9E' : fgOn,
+      setDark: () => this.setState({ theme: 'dark' }),
+      setLight: () => this.setState({ theme: 'light' }),
+      upd: s.upd, noUpd: !s.upd,
+      flipUpd: () => this.setState({ upd: !this.state.upd }),
+      safety: SAFE.map((x) => ({ label: x[1], sub: x[2], on: !!s.safe[x[0]], off: !s.safe[x[0]], flip: () => this.setState({ safe: Object.assign({}, this.state.safe, { [x[0]]: !this.state.safe[x[0]] }) }) }))
+    };
+  }
+}
+</script>
+
+
+</body></html>

@@ -1,0 +1,27 @@
+<!--
+  Windows Sandbox: abre o Akari Optimizer v5 deste repositorio dentro da Sandbox.
+  Nada do que for aplicado la dentro chega neste PC: ao fechar a janela, tudo some.
+
+  Precisa do recurso "Area Restrita do Windows" ligado (Windows Pro, pede reinicio).
+  Se o repositorio nao estiver em C:\akari, troque o HostFolder
+  ou use o Start-AkariSandbox.ps1, que acha a pasta sozinho e tambem testa os presets.
+
+  Rode o Start-AkariSandbox.ps1 pelo menos uma vez antes de abrir este arquivo: em um PC com
+  .NET 4.8.1, e ele que separa a DLL que falta na Sandbox. Se nada abrir, veja o logon.log na
+  area de trabalho de dentro da Sandbox.
+-->
+<Configuration>
+  <VGpu>Enable</VGpu>
+  <Networking>Enable</Networking>
+  <MemoryInMB>4096</MemoryInMB>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\akari</HostFolder>
+      <SandboxFolder>C:\Akari\repo</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>cmd.exe /c C:\Akari\repo\tests\sandbox\Logon.cmd App</Command>
+  </LogonCommand>
+</Configuration>

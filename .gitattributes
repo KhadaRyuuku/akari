@@ -1,0 +1,22 @@
+* text=auto
+
+*.ps1   text eol=crlf
+*.psm1  text eol=crlf
+*.psd1  text eol=crlf
+*.xaml  text eol=crlf
+*.json  text eol=crlf
+*.md    text eol=crlf
+*.reg   text eol=crlf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.wsb   text eol=crlf
+*.yml   text eol=lf
+*.html  text eol=lf
+
+*.exe   binary
+*.dll   binary
+*.nip   binary
+*.zip   binary
+*.pdf   binary
+*.png   binary
+*.ico   binary

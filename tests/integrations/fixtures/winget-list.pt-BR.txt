@@ -1,0 +1,17 @@
+   -
+   \
+   |
+   /
+
+  ██████████▒▒▒▒▒▒  1.00 MB / 2.00 MB
+Nome                                                   ID                                              Versão  Disponível Origem
+----------------------------------------------------------------------------------------------------------------------------------
+7-Zip 24.08 (x64)                                      7zip.7zip                                       24.08   24.09      winget  
+Contoso Editor                                         Contoso.Editor                                  3.2.1              winget  
+Fabrikam Game Launcher                                 ARP\Machine\X64\Fabrikam Game 123               Unknown                    
+Calculadora Exemplo                                    MSIX\Contoso.Calculator_1.0.0.0_x64__abcdefghjk 1.0.0.0                    
+Microsoft Visual C++ v14 Redistributable (x86) - 14.40 Microsoft.VCRedist.2015+…                       14.40.1 14.42.0    winget  
+示例应用 Pro                                           Northwind.Sample                                2.0                winget  
+Navegador Exemplo                                      Northwind.Browser                               120.0   121.0      winget  
+Loja Exemplo                                           9NBLGGH0TEST                                    1.2                msstore 
+Mídia Exemplo                                          Contoso.Media                                   5.0                winget  

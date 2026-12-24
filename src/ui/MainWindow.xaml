@@ -1,0 +1,173 @@
+<!--
+  Akari Optimizer v5 - MainWindow.xaml (dono: UI-Shell)
+  Moldura da janela: barra de titulo (40 px), sidebar (220 <-> 56 px), banners,
+  host da pagina, overlay dos dialogos e toast. So layout e bindings: eventos,
+  textos com numero e estados sao ligados em src/ui/Shell.ps1.
+  Medidas: design/extracted/component-titlebar.html, component-sidebar.html, 01-painel.html.
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource app.nomeCompleto}"
+        Width="1100" Height="700" MinWidth="900" MinHeight="600"
+        WindowStyle="None" ResizeMode="CanResize" AllowsTransparency="False"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource B.WindowFallback}"
+        Foreground="{StaticResource B.Text}"
+        FontFamily="{StaticResource F.Text}" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="-1"
+                  CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+
+  <Grid x:Name="Main_Root">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="40"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- ============ BARRA DE TITULO ============ -->
+    <Grid x:Name="Main_TitleBar" Grid.Row="0" Background="Transparent">
+      <Border BorderBrush="{StaticResource B.Divider}" BorderThickness="0,0,0,1"/>
+      <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+        <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+          <Canvas Width="24" Height="24">
+            <Path Data="M12,3 L20.5,20 L3.5,20 Z M8.2,13.5 L15.8,13.5" Stroke="{StaticResource B.Accent}"
+                  StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+          </Canvas>
+        </Viewbox>
+        <TextBlock Margin="10,0,0,0" Style="{StaticResource T.Base}" FontWeight="SemiBold" VerticalAlignment="Center"
+                   Text="{DynamicResource app.nome}"/>
+        <TextBlock Margin="10,0,0,0" Style="{StaticResource T.Label}" VerticalAlignment="Center"
+                   Text="{DynamicResource app.produto}"/>
+        <Border Margin="10,0,0,0" Style="{StaticResource Tag}">
+          <TextBlock x:Name="Main_TitleVersion" FontFamily="{StaticResource F.Text}" VerticalAlignment="Center"/>
+        </Border>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+        <Button x:Name="Main_BtnMinimize" Style="{StaticResource Btn.Caption}" Content="&#xE921;"
+                WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{DynamicResource titlebar.minimizar}"
+                AutomationProperties.Name="{DynamicResource titlebar.minimizar}"/>
+        <Button x:Name="Main_BtnMaximize" Style="{StaticResource Btn.Caption}" Content="&#xE922;"
+                WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{DynamicResource titlebar.maximizar}"
+                AutomationProperties.Name="{DynamicResource titlebar.maximizar}"/>
+        <Button x:Name="Main_BtnClose" Style="{StaticResource Btn.CaptionClose}" Content="&#xE8BB;"
+                WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{DynamicResource titlebar.fechar}"
+                AutomationProperties.Name="{DynamicResource titlebar.fechar}"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- ============ CORPO ============ -->
+    <Grid x:Name="Main_Body" Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- Sidebar: 220 px aberta, 56 px recolhida (Set-AkariSidebarCollapsed anima Width e Padding) -->
+      <Border x:Name="Main_Sidebar" Grid.Column="0" Width="{StaticResource S.Sidebar}" Padding="10"
+              Background="{StaticResource B.SidebarBg}" BorderBrush="{StaticResource B.Divider}" BorderThickness="0,0,1,0"
+              ClipToBounds="True" AutomationProperties.Name="{DynamicResource nav.rotulo}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <Button x:Name="Main_BtnSidebar" Grid.Row="0" Style="{StaticResource Btn.Icon}" Width="44" Height="34"
+                  HorizontalAlignment="Left" Margin="0,0,0,10" FontSize="16" Foreground="{StaticResource B.TextSecondary}"
+                  Content="&#xE8A0;" ToolTip="{DynamicResource nav.recolher}" AutomationProperties.Name="{DynamicResource nav.recolher}"/>
+
+          <StackPanel Grid.Row="1">
+            <RadioButton x:Name="Main_NavPainel" Uid="Painel" Style="{StaticResource NavItem}"
+                         Tag="&#xE80F;" Content="{DynamicResource nav.inicio}" ToolTip="{DynamicResource nav.inicio}" ToolTipService.IsEnabled="False"/>
+            <RadioButton x:Name="Main_NavTweaks" Uid="Tweaks" Style="{StaticResource NavItem}"
+                         Tag="&#xE9E9;" Content="{DynamicResource nav.tweaks}" ToolTip="{DynamicResource nav.tweaks}" ToolTipService.IsEnabled="False"/>
+            <RadioButton x:Name="Main_NavApps" Uid="Apps" Style="{StaticResource NavItem}"
+                         Tag="&#xECA5;" Content="{DynamicResource nav.apps}" ToolTip="{DynamicResource nav.apps}" ToolTipService.IsEnabled="False"/>
+            <RadioButton x:Name="Main_NavGpu" Uid="Gpu" Style="{StaticResource NavItem}"
+                         Tag="&#xE950;" Content="{DynamicResource nav.gpu}" ToolTip="{DynamicResource nav.gpu}" ToolTipService.IsEnabled="False"/>
+            <RadioButton x:Name="Main_NavScripts" Uid="Scripts" Style="{StaticResource NavItem}"
+                         Tag="&#xE943;" Content="{DynamicResource nav.scripts}" ToolTip="{DynamicResource nav.scripts}" ToolTipService.IsEnabled="False"/>
+            <RadioButton x:Name="Main_NavBackup" Uid="Backup" Style="{StaticResource NavItem}"
+                         Tag="&#xE81C;" Content="{DynamicResource nav.backup}" ToolTip="{DynamicResource nav.backup}" ToolTipService.IsEnabled="False"/>
+            <RadioButton x:Name="Main_NavLog" Uid="Log" Style="{StaticResource NavItem}"
+                         Tag="&#xE756;" Content="{DynamicResource nav.log}" ToolTip="{DynamicResource nav.log}" ToolTipService.IsEnabled="False"/>
+          </StackPanel>
+
+          <RadioButton x:Name="Main_NavConfig" Grid.Row="3" Uid="Config" Style="{StaticResource NavItem}" Margin="0"
+                       Tag="&#xE713;" Content="{DynamicResource nav.config}" ToolTip="{DynamicResource nav.config}" ToolTipService.IsEnabled="False"/>
+
+          <!-- Cartao "Administrador · v5.0.0 · canal estavel"; recolhida = so o escudo -->
+          <Border x:Name="Main_AdminCard" Grid.Row="4" Margin="0,10,0,0" Padding="12,10" CornerRadius="{StaticResource R.Card}"
+                  Background="{StaticResource B.CardSubtle}" BorderBrush="{StaticResource B.BorderSubtle}" BorderThickness="1"
+                  ToolTip="{DynamicResource sidebar.admin.dica}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock x:Name="Main_AdminIcon" Grid.Column="0" Style="{StaticResource T.Icon}" Text="&#xEA18;"
+                         Foreground="{StaticResource B.RiskLowFg}"/>
+              <StackPanel x:Name="Main_AdminText" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="Main_AdminTitle" Style="{StaticResource T.Base}" FontSize="12" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" Text="{DynamicResource sidebar.admin.titulo}"/>
+                <TextBlock x:Name="Main_AdminVersion" Style="{StaticResource T.Caption}" Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- Conteudo: banners no topo e a pagina atual -->
+      <Grid x:Name="Main_Content" Grid.Column="1">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel x:Name="Main_BannerHost" Grid.Row="0">
+          <Border x:Name="Main_DryRunBanner" Style="{StaticResource Banner.Warn}" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Style="{StaticResource T.Icon}" FontSize="14" Text="&#xE7BA;" Foreground="{StaticResource B.RiskMedFg}"/>
+              <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource banner.simulacao.texto}"/>
+            </StackPanel>
+          </Border>
+          <Border x:Name="Main_UpdateBanner" Style="{StaticResource Banner}" Visibility="Collapsed">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Style="{StaticResource T.Icon}" FontSize="14" Text="&#xE896;" Foreground="{StaticResource B.Accent}"/>
+              <TextBlock x:Name="Main_UpdateText" Grid.Column="1" Margin="10,0,12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                         Foreground="{StaticResource B.Text}"/>
+              <Button x:Name="Main_UpdateView" Grid.Column="2" Style="{StaticResource Btn.Secondary}" Height="28" Padding="12,0" FontSize="12"
+                      Content="{DynamicResource banner.atualizacao.ver}"/>
+              <Button x:Name="Main_UpdateClose" Grid.Column="3" Style="{StaticResource Btn.Icon}" Width="28" Height="28" Margin="6,0,0,0" FontSize="10"
+                      Content="&#xE8BB;" ToolTip="{DynamicResource banner.atualizacao.fechar}" AutomationProperties.Name="{DynamicResource banner.atualizacao.fechar}"/>
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <ContentControl x:Name="Main_PageHost" Grid.Row="1" Focusable="False"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+
+        <Border x:Name="Main_ToastHost" Grid.Row="1" Style="{StaticResource Toast}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                Margin="0,0,0,72" Visibility="Collapsed" IsHitTestVisible="False">
+          <TextBlock x:Name="Main_ToastText"/>
+        </Border>
+      </Grid>
+
+      <!-- Overlay dos dialogos: cobre sidebar e conteudo (nao a barra de titulo) -->
+      <Grid x:Name="Main_OverlayHost" Grid.Column="0" Grid.ColumnSpan="2" Background="{StaticResource B.Overlay}"
+            Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle"/>
+    </Grid>
+  </Grid>
+</Window>

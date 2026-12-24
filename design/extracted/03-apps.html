@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<title>Apps</title>
+<script src="dbaf8194-e655-45da-a63f-322e89be8e87"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#0B0B0C}*{box-sizing:border-box}
+.win{font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;color:#EDEDED;-webkit-font-smoothing:antialiased}.win button,.win input{font-family:inherit}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 48px),rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(24px)}
+.hv{transition:background-color .15s ease-out,border-color .15s ease-out}.hv:hover{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
+.num{font-family:'Segoe UI Variable Display','Segoe UI',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.02em}
+.mono{font-family:'Cascadia Mono','JetBrains Mono',Consolas,monospace}
+.b{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.lo{color:#A3B8A0;background:rgba(143,165,140,.14)}.md{color:#CFBA92;background:rgba(191,166,122,.14)}.hi{color:#D6A092;background:rgba(192,132,117,.16)}.nt{color:#B4B4B8;background:rgba(255,255,255,.07)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease-out}
+.p{background:#D9D9DC;color:#0E0E0F}.p:hover{background:#E8E8EA;color:#0E0E0F}.s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#EDEDED}.s:hover{background:rgba(255,255,255,.1);color:#EDEDED}
+.gh{background:transparent;color:#C9C9CC}.gh:hover{background:rgba(255,255,255,.06);color:#EDEDED}.dg{background:rgba(192,132,117,.12);border-color:rgba(192,132,117,.3);color:#D6A092}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:#D9D9DC}a:hover{color:#fff}
+</style>
+</helmet>
+<div class="win" style="position: relative; width: 1100px; height: 700px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); background: radial-gradient(900px 520px at 10% -10%, #2A2A2F 0%, rgba(42,42,47,0) 70%), radial-gradient(700px 460px at 108% 108%, #1F1F22 0%, rgba(31,31,34,0) 70%), #0F0F10">
+  <dc-import name="TitleBar" hint-size="100%,40px"></dc-import>
+  <div style="display: flex; flex: 1; min-height: 0">
+    <dc-import name="Sidebar" active="apps" hint-size="220px,658px"></dc-import>
+    <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <div style="flex: 1; min-height: 0; padding: 18px 24px 14px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div style="display: flex; align-items: baseline; gap: 12px">
+            <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Apps</h1>
+            <span style="font-size: 12px; color: #9A9A9E">via winget · 12 no catálogo · 2 atualizações</span>
+          </div>
+          <label style="position: relative; display: flex; align-items: center">
+            <svg class="ic" sc-camel-view-box="0 0 24 24" style="position: absolute; left: 10px; color: #9A9A9E" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
+            <input type="search" aria-label="Buscar app" placeholder="Buscar app ou ID do winget…" style="width: 260px; height: 34px; padding: 0 12px 0 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #EDEDED; font-size: 13px; outline: none">
+          </label>
+        </div>
+
+        <div role="tablist" aria-label="Categorias" style="display: flex; gap: 6px">
+          <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+            <sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button role="tab" aria-selected="true" sc-camel-on-click="{{c.pick}}" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #D9D9DC; background: #D9D9DC; color: #0E0E0F; font-size: 12px; font-weight: 600; cursor: pointer">{{c.label}}</button></sc-if>
+            <sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button role="tab" aria-selected="false" sc-camel-on-click="{{c.pick}}" class="hv" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #C9C9CC; font-size: 12px; font-weight: 500; cursor: pointer">{{c.label}}</button></sc-if>
+          </sc-for>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-content: start">
+          <sc-for list="{{apps}}" as="a" hint-placeholder-count="12">
+            <div class="glass hv" style="position: relative; padding: 14px; display: flex; flex-direction: column; gap: 10px; border-color: {{a.border}}; cursor: pointer" sc-camel-on-click="{{a.flip}}">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between">
+                <div style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #D9D9DC">{{a.mono}}</div>
+                <sc-if value="{{a.sel}}" hint-placeholder-val="{{false}}"><span role="checkbox" aria-checked="true" aria-label="Selecionar {{a.n}}" style="width: 18px; height: 18px; border-radius: 4px; background: #D9D9DC; display: flex; align-items: center; justify-content: center"><svg class="ic" sc-camel-view-box="0 0 24 24" style="width: 12px; height: 12px; color: #0E0E0F; stroke-width: 2.5" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></sc-if>
+                <sc-if value="{{a.unsel}}" hint-placeholder-val="{{true}}"><span role="checkbox" aria-checked="false" aria-label="Selecionar {{a.n}}" style="width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3)"></span></sc-if>
+              </div>
+              <div style="min-width: 0">
+                <div style="font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.n}}</div>
+                <div class="mono" style="font-size: 11px; line-height: 16px; color: #9A9A9E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.id}}</div>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between">
+                <span style="font-size: 11px; color: #9A9A9E">{{a.cat}}</span>
+                <sc-if value="{{a.inst}}" hint-placeholder-val="{{false}}"><span class="b lo"><svg class="ic" sc-camel-view-box="0 0 24 24" style="width: 12px; height: 12px" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>Instalado</span></sc-if>
+                <sc-if value="{{a.avail}}" hint-placeholder-val="{{true}}"><span class="b nt">Disponível</span></sc-if>
+                <sc-if value="{{a.upd}}" hint-placeholder-val="{{false}}"><span class="b md"><svg class="ic" sc-camel-view-box="0 0 24 24" style="width: 12px; height: 12px" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>Atualização</span></sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <footer style="height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.025)">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9C9CC">
+          <span class="num" style="font-size: 13px; color: #EDEDED">{{selN}}</span>selecionados
+          <span style="color: #5C5C60">·</span>
+          <span style="color: #9A9A9E">{{toInstall}} pra instalar, {{installedSel}} já instalados</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button class="btn dg">Desinstalar</button>
+          <button class="btn s"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"></path></svg>Atualizar todos</button>
+          <button class="btn p"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19.5h14"></path></svg>Instalar selecionados</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:700}}">
+const A = [
+  ['brave','Brave','Brave.Brave','Navegadores','inst'],
+  ['firefox','Firefox','Mozilla.Firefox','Navegadores','avail'],
+  ['steam','Steam','Valve.Steam','Jogos','inst'],
+  ['epic','Epic Games Launcher','EpicGames.EpicGamesLauncher','Jogos','avail'],
+  ['discord','Discord','Discord.Discord','Utilitários','upd'],
+  ['vscode','Visual Studio Code','Microsoft.VisualStudioCode','Dev','upd'],
+  ['git','Git','Git.Git','Dev','inst'],
+  ['wt','Windows Terminal','Microsoft.WindowsTerminal','Dev','inst'],
+  ['7zip','7-Zip','7zip.7zip','Utilitários','avail'],
+  ['everything','Everything','voidtools.Everything','Utilitários','avail'],
+  ['obs','OBS Studio','OBSProject.OBSStudio','Mídia','inst'],
+  ['vlc','VLC','VideoLAN.VLC','Mídia','avail']
+];
+const CATS = ['Todos','Navegadores','Jogos','Dev','Utilitários','Mídia'];
+class Component extends DCLogic {
+  state = { cat: 'Todos', sel: { firefox: 1, '7zip': 1, everything: 1 } };
+  renderVals() {
+    const s = this.state;
+    const sel = s.sel || {};
+    const list = A.filter((x) => s.cat === 'Todos' || x[3] === s.cat);
+    const picked = A.filter((x) => sel[x[0]]);
+    return {
+      cats: CATS.map((c) => ({ label: c, on: s.cat === c, off: s.cat !== c, pick: () => this.setState({ cat: c }) })),
+      apps: list.map((x) => {
+        const on = !!sel[x[0]];
+        return {
+          n: x[1], id: x[2], cat: x[3], mono: x[1].replace(/[^A-Za-z0-9]/g, '').slice(0, 2),
+          inst: x[4] === 'inst', avail: x[4] === 'avail', upd: x[4] === 'upd',
+          sel: on, unsel: !on,
+          border: on ? 'rgba(217,217,220,0.55)' : 'rgba(255,255,255,0.1)',
+          flip: () => this.setState({ sel: Object.assign({}, this.state.sel, { [x[0]]: this.state.sel[x[0]] ? 0 : 1 }) })
+        };
+      }),
+      selN: picked.length,
+      toInstall: picked.filter((x) => x[4] === 'avail').length,
+      installedSel: picked.filter((x) => x[4] !== 'avail').length
+    };
+  }
+}
+</script>
+
+
+</body></html>

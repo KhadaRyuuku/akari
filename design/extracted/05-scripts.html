@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<title>Scripts</title>
+<script src="f118cae7-578c-4ec8-809d-1ed9bf339f82"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#0B0B0C}*{box-sizing:border-box}
+.win{font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;color:#EDEDED;-webkit-font-smoothing:antialiased}.win button,.win input{font-family:inherit}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 48px),rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(24px)}
+.hv{transition:background-color .15s ease-out,border-color .15s ease-out}.hv:hover{background-color:rgba(255,255,255,.06)}
+.mono{font-family:'Cascadia Mono','JetBrains Mono',Consolas,monospace}
+.b{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.lo{color:#A3B8A0;background:rgba(143,165,140,.14)}.md{color:#CFBA92;background:rgba(191,166,122,.14)}.hi{color:#D6A092;background:rgba(192,132,117,.16)}.nt{color:#B4B4B8;background:rgba(255,255,255,.07)}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;font-size:11px;color:#9A9A9E;border:1px solid rgba(255,255,255,.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease-out}
+.p{background:#D9D9DC;color:#0E0E0F}.p:hover{background:#E8E8EA;color:#0E0E0F}.s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#EDEDED}.s:hover{background:rgba(255,255,255,.1);color:#EDEDED}
+.gh{background:transparent;color:#C9C9CC}.gh:hover{background:rgba(255,255,255,.06);color:#EDEDED}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sc::-webkit-scrollbar{width:8px;height:8px}.sc::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}.sc::-webkit-scrollbar-track{background:transparent}
+a{color:#D9D9DC}a:hover{color:#fff}
+</style>
+</helmet>
+<div class="win" style="position: relative; width: 1100px; height: 700px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); background: radial-gradient(900px 520px at 10% -10%, #2A2A2F 0%, rgba(42,42,47,0) 70%), radial-gradient(700px 460px at 108% 108%, #1F1F22 0%, rgba(31,31,34,0) 70%), #0F0F10">
+  <dc-import name="TitleBar" hint-size="100%,40px"></dc-import>
+  <div style="display: flex; flex: 1; min-height: 0">
+    <dc-import name="Sidebar" active="scripts" hint-size="220px,658px"></dc-import>
+    <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <div style="flex: 1; min-height: 0; padding: 18px 24px 14px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: baseline; gap: 12px">
+          <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Scripts</h1>
+          <span style="font-size: 12px; color: #9A9A9E">Scripts avulsos do pack. Leia antes de executar.</span>
+        </div>
+
+        <div style="flex: 1; min-height: 0; display: flex; gap: 12px">
+          <div role="listbox" aria-label="Scripts" style="width: 300px; flex: none; display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{list}}" as="it" hint-placeholder-count="5">
+              <sc-if value="{{it.on}}" hint-placeholder-val="{{false}}">
+                <button role="option" aria-selected="true" sc-camel-on-click="{{it.pick}}" class="glass" style="text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; color: #EDEDED; cursor: pointer; border-color: rgba(217,217,220,0.4); background-color: rgba(255,255,255,0.08); box-shadow: none">
+                  <span style="display: flex; justify-content: space-between; align-items: center; width: 100%"><span class="mono" style="font-size: 12px; font-weight: 500">{{it.file}}</span><span class="b {{it.r}}">{{it.rl}}</span></span>
+                  <span style="font-size: 12px; line-height: 16px; color: #A6A6AA">{{it.desc}}</span>
+                </button>
+              </sc-if>
+              <sc-if value="{{it.off}}" hint-placeholder-val="{{true}}">
+                <button role="option" aria-selected="false" sc-camel-on-click="{{it.pick}}" class="hv" style="text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; color: #EDEDED; cursor: pointer; border-radius: 10px; border: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.025)">
+                  <span style="display: flex; justify-content: space-between; align-items: center; width: 100%"><span class="mono" style="font-size: 12px; font-weight: 500">{{it.file}}</span><span class="b {{it.r}}">{{it.rl}}</span></span>
+                  <span style="font-size: 12px; line-height: 16px; color: #9A9A9E">{{it.desc}}</span>
+                </button>
+              </sc-if>
+            </sc-for>
+          </div>
+
+          <section aria-label="Conteúdo do script" style="flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(10,10,11,0.72); overflow: hidden">
+            <div style="height: 42px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 14px; border-bottom: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.03)">
+              <div style="display: flex; align-items: center; gap: 8px"><span class="mono" style="font-size: 12px">{{cur.file}}</span><span class="tag mono">{{cur.t}}</span><span style="font-size: 11px; color: #9A9A9E">somente leitura · {{cur.lines}} linhas</span></div>
+              <button class="btn gh" style="height: 28px; padding: 0 10px; font-size: 12px"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"></rect><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"></path></svg>Copiar</button>
+            </div>
+            <div class="sc mono" style="flex: 1; min-height: 0; overflow: auto; padding: 12px 0; font-size: 12px; line-height: 20px">
+              <sc-for list="{{code}}" as="l" hint-placeholder-count="12">
+                <div style="display: flex; white-space: pre"><span style="width: 44px; flex: none; text-align: right; padding-right: 14px; color: #6E6E74; user-select: none">{{l.n}}</span><span style="color: {{l.c}}; font-style: {{l.fs}}">{{l.t}}</span></div>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer style="height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.025)">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #9A9A9E"><span class="mono" style="color: #EDEDED">{{cur.file}}</span><span class="b {{cur.r}}">Risco {{cur.rlLower}}</span><span>{{cur.note}}</span></div>
+        <div style="display: flex; gap: 8px">
+          <button class="btn gh"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M4 7.5V18a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18V9.5A1.5 1.5 0 0 0 18.5 8H12l-2-2.5H5.5A1.5 1.5 0 0 0 4 7z"></path></svg>Abrir pasta</button>
+          <a href="Flow-Progress.dc.html" class="btn p"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"></path></svg>Executar</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:700}}">
+const RL = { lo: 'Baixo', md: 'Médio', hi: 'Alto' };
+const S = [
+  { id: 'temp', file: 'limpar-temp.bat', t: 'bat', r: 'lo', desc: 'Apaga temporários do usuário, do Windows e o cache de miniaturas.', note: 'Sem reinício · não reversível', code: [
+    '@echo off', ':: Akari Optimizer — limpeza de temporários', 'setlocal', '', 'echo Limpando %TEMP%...', 'del /f /s /q "%TEMP%\\*" >nul 2>&1', 'for /d %%D in ("%TEMP%\\*") do rd /s /q "%%D"', '', 'echo Limpando %SystemRoot%\\Temp...', 'del /f /s /q "%SystemRoot%\\Temp\\*" >nul 2>&1', '', ':: Cache de miniaturas do Explorer', 'taskkill /f /im explorer.exe >nul', 'del /f /q "%LocalAppData%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"', 'start explorer.exe', '', 'echo Concluído.', 'endlocal', 'exit /b 0' ] },
+  { id: 'rede', file: 'reset-rede.bat', t: 'bat', r: 'md', desc: 'Reseta Winsock, pilha TCP/IP e cache DNS. Use quando a rede travar.', note: 'Exige reinício', code: [
+    '@echo off', ':: Akari Optimizer — reset de rede', '', 'netsh winsock reset', 'netsh int ip reset', 'ipconfig /release', 'ipconfig /renew', 'ipconfig /flushdns', '', 'echo Reinicie o PC pra concluir.', 'exit /b 0' ] },
+  { id: 'bloat', file: 'remover-bloatware.ps1', t: 'ps1', r: 'md', desc: 'Remove apps pré-instalados da Store (Clipchamp, Notícias, Dicas…).', note: 'Reinstaláveis pela Microsoft Store', code: [
+    '# Akari Optimizer — remoção de apps pré-instalados', '$apps = @(', '  "Clipchamp.Clipchamp",', '  "Microsoft.BingNews",', '  "Microsoft.Getstarted",', '  "Microsoft.MicrosoftSolitaireCollection",', '  "Microsoft.WindowsFeedbackHub"', ')', '', 'foreach ($a in $apps) {', '  Get-AppxPackage -Name $a -AllUsers |', '    Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue', '  Write-Host "Removido: $a"', '}' ] },
+  { id: 'xbox', file: 'desativar-servicos-xbox.ps1', t: 'ps1', r: 'hi', desc: 'Desativa os serviços do Xbox. Quebra o Game Pass e o login Xbox.', note: 'Desfazer: definir os serviços como Manual', code: [
+    '# Akari Optimizer — serviços do Xbox', '# ATENÇÃO: Game Pass e jogos com login Xbox param de funcionar', '$svc = "XblAuthManager","XblGameSave","XboxNetApiSvc","XboxGipSvc"', '', 'foreach ($s in $svc) {', '  Stop-Service $s -Force -ErrorAction SilentlyContinue', '  Set-Service $s -StartupType Disabled', '  Write-Host "Desativado: $s"', '}' ] },
+  { id: 'nvcache', file: 'limpar-cache-shaders.bat', t: 'bat', r: 'lo', desc: 'Limpa os caches de shader do DirectX e da NVIDIA.', note: 'Primeira abertura dos jogos fica mais lenta', code: [
+    '@echo off', ':: Akari Optimizer — caches de shader', '', 'rd /s /q "%LocalAppData%\\D3DSCache" 2>nul', 'rd /s /q "%LocalAppData%\\NVIDIA\\DXCache" 2>nul', 'rd /s /q "%LocalAppData%\\NVIDIA\\GLCache" 2>nul', '', 'echo Caches de shader limpos.', 'exit /b 0' ] }
+];
+class Component extends DCLogic {
+  state = { cur: 'temp' };
+  renderVals() {
+    const cur = S.find((x) => x.id === this.state.cur) || S[0];
+    const color = (t) => {
+      const s = t.trim();
+      if (s.startsWith('::') || s.startsWith('#')) return ['#8A8A90', 'italic'];
+      if (/^(@echo|echo|Write-Host)/.test(s)) return ['#B4B4B8', 'normal'];
+      if (/^(del|rd|for|foreach|netsh|ipconfig|taskkill|start|Get-|Stop-|Set-|exit|setlocal|endlocal|\$)/.test(s)) return ['#E6E6E8', 'normal'];
+      return ['#C9C9CC', 'normal'];
+    };
+    return {
+      list: S.map((x) => ({ file: x.file, desc: x.desc, r: x.r, rl: RL[x.r], on: x.id === cur.id, off: x.id !== cur.id, pick: () => this.setState({ cur: x.id }) })),
+      cur: { file: cur.file, t: cur.t, r: cur.r, rlLower: RL[cur.r].toLowerCase(), note: cur.note, lines: cur.code.length },
+      code: cur.code.map((t, i) => { const c = color(t); return { n: i + 1, t: t || ' ', c: c[0], fs: c[1] }; })
+    };
+  }
+}
+</script>
+
+
+</body></html>

@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/history.schema.json",
+  "title": "Akari Optimizer v5 - %ProgramData%\\Akari\\history.json",
+  "description": "Histórico de operações (uma entrada por fluxo concluído, inclusive parcial ou cancelado se algo mudou). Alimenta o subtítulo do Painel, a meta da linha do tempo do Backup, o estado de tweaks bat sem detect e o rótulo de preset do Antes x Depois. Mais recente por último; Add-AkariHistoryEntry mantém no máximo 500 entradas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "entradas"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "entradas": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/entrada" }
+    }
+  },
+  "definitions": {
+    "dataIso": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "enum": ["ok", "pulado", "erro"] },
+        "requerReinicio": { "type": "boolean" },
+        "opcao": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "mensagem": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "entrada": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "data", "acao", "origem", "itens", "resumo", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^\\d{8}-\\d{6}(-\\d+)?$" },
+        "data": { "$ref": "#/definitions/dataIso" },
+        "acao": {
+          "enum": ["aplicar", "desfazer", "restaurar", "apps-instalar", "apps-atualizar", "apps-desinstalar", "script", "gpu-importar"]
+        },
+        "preset": { "enum": ["seguro", "gamer", "extremo", null] },
+        "origem": { "enum": ["painel", "tweaks", "apps", "gpu", "scripts", "backup"] },
+        "status": { "enum": ["sucesso", "parcial", "erro", "cancelado"] },
+        "itens": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/item" }
+        },
+        "resumo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ok", "pulado", "erro", "requerReinicio"],
+          "properties": {
+            "ok": { "type": "integer", "minimum": 0 },
+            "pulado": { "type": "integer", "minimum": 0 },
+            "erro": { "type": "integer", "minimum": 0 },
+            "requerReinicio": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "sessaoBackup": {
+          "description": "Nome da pasta em backups\\ desta operação (null se nada foi salvo).",
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}_\\d{4}(\\d{2})?(-\\d+)?$"
+        },
+        "pontoRestauracao": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["sequencia", "descricao"],
+          "properties": {
+            "sequencia": { "type": "integer", "minimum": 0 },
+            "descricao": { "type": "string", "maxLength": 256 }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/settings.schema.json",
+  "title": "Akari Optimizer v5 - %ProgramData%\\Akari\\settings.json",
+  "description": "Configurações do usuário. Campo ausente = valor padrão (Get-AkariDefaultSettings). Gravado por Save-AkariSettings de forma atômica.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "idioma": { "enum": ["pt-BR", "en"], "default": "pt-BR" },
+    "tema": {
+      "description": "Só 'escuro' na v5 (DECISIONS Q6).",
+      "enum": ["escuro"],
+      "default": "escuro"
+    },
+    "vidro": {
+      "description": "Intensidade do vidro, 0 a 100. 0 = cards sólidos e backdrop desligado.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 60
+    },
+    "pontoRestauracao": {
+      "description": "Criar ponto de restauração antes de aplicar (valor inicial do checkbox no ConfirmApply).",
+      "type": "boolean",
+      "default": true
+    },
+    "backupRegistro": {
+      "description": "Exportar .reg das chaves afetadas a cada aplicação. Os valores anteriores em session.json são SEMPRE salvos (o desfazer depende deles).",
+      "type": "boolean",
+      "default": true
+    },
+    "confirmarRiscoAlto": {
+      "description": "Segunda confirmação quando há item de risco alto marcado.",
+      "type": "boolean",
+      "default": true
+    },
+    "checarAtualizacoes": { "type": "boolean", "default": true },
+    "sidebarRecolhida": {
+      "description": "Preferência manual. Abaixo de 1000 px de largura a sidebar recolhe sozinha sem mudar esta preferência.",
+      "type": "boolean",
+      "default": false
+    },
+    "logRolarAuto": { "type": "boolean", "default": true },
+    "janela": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "largura": { "type": "number", "minimum": 900 },
+        "altura": { "type": "number", "minimum": 600 },
+        "maximizada": { "type": "boolean" }
+      }
+    },
+    "gpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amdGuiaFeitos": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        },
+        "nvidiaPerfilAtivo": {
+          "description": "Último perfil importado com sucesso: do pack (id do perfil) ou um .nip do PC (id arquivo + nome). O Profile Inspector não informa o perfil ativo.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "data"],
+          "properties": {
+            "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+            "nome": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "^[^\\\\/\\u0000-\\u001f]+$", "description": "Nome do arquivo .nip importado do PC (só com id arquivo)." },
+            "data": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}" }
+          }
+        }
+      }
+    }
+  }
+}

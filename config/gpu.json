@@ -1,0 +1,51 @@
+{
+  "$schema": "./schema/gpu.schema.json",
+  "versao": 1,
+  "nvidia": {
+    "perfis": [
+      {
+        "id": "akari-v2",
+        "nome": "nip.akari-v2.nome",
+        "descricao": "nip.akari-v2.desc",
+        "arquivo": "nvidia/akari-v2.nip",
+        "risco": "baixo",
+        "resumo": [
+          "nip.akari-v2.chip.1",
+          "nip.akari-v2.chip.2",
+          "nip.akari-v2.chip.3",
+          "nip.akari-v2.chip.4",
+          "nip.akari-v2.chip.5",
+          "nip.akari-v2.chip.6",
+          "nip.akari-v2.chip.7"
+        ]
+      }
+    ]
+  },
+  "amd": {
+    "tweaks": [ "amd-ulps-off" ],
+    "guia": [
+      { "id": "amd-anti-lag", "secao": "guia.secao.global", "titulo": "guia.amd-anti-lag.titulo", "valor": "guia.amd-anti-lag.valor", "porque": "guia.amd-anti-lag.porque" },
+      { "id": "amd-chill", "secao": "guia.secao.global", "titulo": "guia.amd-chill.titulo", "valor": "guia.amd-chill.valor", "porque": "guia.amd-chill.porque" },
+      { "id": "amd-boost", "secao": "guia.secao.global", "titulo": "guia.amd-boost.titulo", "valor": "guia.amd-boost.valor", "porque": "guia.amd-boost.porque" },
+      { "id": "amd-enhanced-sync", "secao": "guia.secao.global", "titulo": "guia.amd-enhanced-sync.titulo", "valor": "guia.amd-enhanced-sync.valor", "porque": "guia.amd-enhanced-sync.porque" },
+      { "id": "amd-aguardar-vsync", "secao": "guia.secao.global", "titulo": "guia.amd-aguardar-vsync.titulo", "valor": "guia.amd-aguardar-vsync.valor", "porque": "guia.amd-aguardar-vsync.porque" },
+      { "id": "amd-otimizacao-superficie", "secao": "guia.secao.global", "titulo": "guia.amd-otimizacao-superficie.titulo", "valor": "guia.amd-otimizacao-superficie.valor", "porque": "guia.amd-otimizacao-superficie.porque" },
+      { "id": "amd-tesselacao", "secao": "guia.secao.global", "titulo": "guia.amd-tesselacao.titulo", "valor": "guia.amd-tesselacao.valor", "porque": "guia.amd-tesselacao.porque" },
+      { "id": "amd-filtragem-textura", "secao": "guia.secao.global", "titulo": "guia.amd-filtragem-textura.titulo", "valor": "guia.amd-filtragem-textura.valor", "porque": "guia.amd-filtragem-textura.porque" },
+      { "id": "amd-opengl-triple-buffering", "secao": "guia.secao.global", "titulo": "guia.amd-opengl-triple-buffering.titulo", "valor": "guia.amd-opengl-triple-buffering.valor", "porque": "guia.amd-opengl-triple-buffering.porque" },
+      { "id": "amd-cache-shader", "secao": "guia.secao.global", "titulo": "guia.amd-cache-shader.titulo", "valor": "guia.amd-cache-shader.valor", "porque": "guia.amd-cache-shader.porque" },
+      { "id": "amd-freesync", "secao": "guia.secao.freesync", "titulo": "guia.amd-freesync.titulo", "valor": "guia.amd-freesync.valor", "porque": "guia.amd-freesync.porque" },
+      { "id": "amd-vsync-driver", "secao": "guia.secao.freesync", "titulo": "guia.amd-vsync-driver.titulo", "valor": "guia.amd-vsync-driver.valor", "porque": "guia.amd-vsync-driver.porque" },
+      { "id": "amd-vsync-jogo", "secao": "guia.secao.freesync", "titulo": "guia.amd-vsync-jogo.titulo", "valor": "guia.amd-vsync-jogo.valor", "porque": "guia.amd-vsync-jogo.porque" },
+      { "id": "amd-limite-fps", "secao": "guia.secao.freesync", "titulo": "guia.amd-limite-fps.titulo", "valor": "guia.amd-limite-fps.valor", "porque": "guia.amd-limite-fps.porque" },
+      { "id": "amd-fsr-nativo", "secao": "guia.secao.fsr", "titulo": "guia.amd-fsr-nativo.titulo", "valor": "guia.amd-fsr-nativo.valor", "porque": "guia.amd-fsr-nativo.porque" },
+      { "id": "amd-rsr", "secao": "guia.secao.fsr", "titulo": "guia.amd-rsr.titulo", "valor": "guia.amd-rsr.valor", "porque": "guia.amd-rsr.porque" },
+      { "id": "amd-nitidez", "secao": "guia.secao.fsr", "titulo": "guia.amd-nitidez.titulo", "valor": "guia.amd-nitidez.valor", "porque": "guia.amd-nitidez.porque" },
+      { "id": "amd-ddu", "secao": "guia.secao.driver", "titulo": "guia.amd-ddu.titulo", "valor": "guia.amd-ddu.valor", "porque": "guia.amd-ddu.porque" },
+      { "id": "amd-driver-oficial", "secao": "guia.secao.driver", "titulo": "guia.amd-driver-oficial.titulo", "valor": "guia.amd-driver-oficial.valor", "porque": "guia.amd-driver-oficial.porque" },
+      { "id": "amd-resizable-bar", "secao": "guia.secao.hardware", "titulo": "guia.amd-resizable-bar.titulo", "valor": "guia.amd-resizable-bar.valor", "porque": "guia.amd-resizable-bar.porque" },
+      { "id": "amd-expo-xmp", "secao": "guia.secao.hardware", "titulo": "guia.amd-expo-xmp.titulo", "valor": "guia.amd-expo-xmp.valor", "porque": "guia.amd-expo-xmp.porque" },
+      { "id": "amd-curve-optimizer", "secao": "guia.secao.hardware", "titulo": "guia.amd-curve-optimizer.titulo", "valor": "guia.amd-curve-optimizer.valor", "porque": "guia.amd-curve-optimizer.porque" }
+    ]
+  }
+}

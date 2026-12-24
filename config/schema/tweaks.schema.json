@@ -1,0 +1,288 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/tweaks.schema.json",
+  "title": "Akari Optimizer v5 - config/tweaks.json",
+  "description": "Manifesto dos tweaks. Um item = um toggle = uma intenção. Textos são chaves i18n (i18n/<lang>.manifest.json). Caminhos de arquivo são relativos a assets/. Contrato completo em docs/ARCHITECTURE.md, seção 'Manifesto'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "tweaks"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "tweaks": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/tweak" }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "i18nKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]*(\\.[a-zA-Z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "risco": { "enum": ["baixo", "medio", "alto"] },
+    "categoria": {
+      "description": "Lista fechada, na ordem dos chips da tela Tweaks. Nome exibido: chave i18n categoria.tweak.<id>.",
+      "enum": ["desempenho", "jogos", "entrada", "privacidade", "rede", "energia", "visual", "servicos", "politicas", "apps", "limpeza"]
+    },
+    "tweakAsset": {
+      "type": "string",
+      "pattern": "^tweaks/[a-z0-9][a-z0-9._-]*\\.(ps1|bat|cmd|reg)$"
+    },
+    "requisitos": {
+      "description": "Item que não atende fica oculto da lista e dos presets (ver docs/ARCHITECTURE.md, 'Requisitos').",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "ramMinGB": { "type": "integer", "minimum": 1, "maximum": 1024 },
+        "edicao": { "enum": ["Pro", "Home"] },
+        "gpu": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["nvidia", "amd", "intel"] }
+        },
+        "cpuHibrida": { "type": "boolean" },
+        "buildMin": { "type": "integer", "minimum": 10240 },
+        "notebook": { "type": "boolean" }
+      }
+    },
+    "registryPath": {
+      "type": "string",
+      "pattern": "^(HKLM|HKCU):\\\\[^\\\\]+(\\\\[^\\\\]+)*$",
+      "maxLength": 400
+    },
+    "registryType": { "enum": ["DWord", "QWord", "String", "ExpandString", "MultiString", "Binary"] },
+    "valueDWord": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "valueQWord": {
+      "anyOf": [
+        { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        { "type": "string", "pattern": "^0x[0-9a-fA-F]{1,16}$" }
+      ]
+    },
+    "valueString": { "type": "string", "maxLength": 4096 },
+    "valueMultiString": { "type": "array", "items": { "type": "string" } },
+    "valueBinary": { "type": "string", "pattern": "^([0-9a-fA-F]{2}(,[0-9a-fA-F]{2})*)?$" },
+    "padrao": {
+      "description": "Valor de fábrica do Windows. Usado no desfazer quando não existe backup. {\"value\": v} (type opcional; sem type vale o da entrada) ou {\"ausente\": true} (de fábrica o valor não existe: desfazer remove).",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value"],
+          "properties": {
+            "value": {},
+            "type": { "$ref": "#/definitions/registryType" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ausente"],
+          "properties": {
+            "ausente": { "const": true }
+          }
+        }
+      ]
+    },
+    "registryEntry": {
+      "description": "Grava um valor ({path,name,type,value,padrao}) ou remove um valor ({path,name,remover:true,padrao}).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "name", "padrao"],
+      "properties": {
+        "path": { "$ref": "#/definitions/registryPath" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "type": { "$ref": "#/definitions/registryType" },
+        "value": {},
+        "remover": { "const": true },
+        "padrao": { "$ref": "#/definitions/padrao" }
+      },
+      "oneOf": [
+        {
+          "required": ["type", "value"],
+          "properties": { "remover": false }
+        },
+        {
+          "required": ["remover"],
+          "properties": {
+            "type": false,
+            "value": false,
+            "padrao": {
+              "anyOf": [
+                { "required": ["ausente"] },
+                { "required": ["value", "type"] }
+              ]
+            }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "DWord" } } },
+          "then": { "properties": { "value": { "$ref": "#/definitions/valueDWord" } } }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "QWord" } } },
+          "then": { "properties": { "value": { "$ref": "#/definitions/valueQWord" } } }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "enum": ["String", "ExpandString"] } } },
+          "then": { "properties": { "value": { "$ref": "#/definitions/valueString" } } }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "MultiString" } } },
+          "then": { "properties": { "value": { "$ref": "#/definitions/valueMultiString" } } }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "Binary" } } },
+          "then": { "properties": { "value": { "$ref": "#/definitions/valueBinary" } } }
+        }
+      ]
+    },
+    "startup": { "enum": ["Disabled", "Manual", "Automatic", "AutomaticDelayed"] },
+    "servico": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nome", "startup", "padrao"],
+      "properties": {
+        "nome": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$", "maxLength": 256 },
+        "startup": { "$ref": "#/definitions/startup" },
+        "padrao": { "$ref": "#/definitions/startup" },
+        "parar": { "type": "boolean" }
+      }
+    },
+    "opcao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "nome": { "$ref": "#/definitions/i18nKey" }
+      }
+    },
+    "tweak": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome", "descricao", "oQueMuda", "comoDesfazer", "categoria", "tipo", "risco", "reiniciar", "reversivel"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "nome": { "$ref": "#/definitions/i18nKey" },
+        "descricao": { "$ref": "#/definitions/i18nKey" },
+        "oQueMuda": { "$ref": "#/definitions/i18nKey" },
+        "comoDesfazer": { "$ref": "#/definitions/i18nKey" },
+        "categoria": { "$ref": "#/definitions/categoria" },
+        "tipo": { "enum": ["registry", "regfile", "ps1", "bat", "service"] },
+        "risco": { "$ref": "#/definitions/risco" },
+        "reiniciar": { "type": "boolean" },
+        "reversivel": { "type": "boolean" },
+        "experimental": {
+          "description": "Teste A/B (sufixo _TESTE no pack). Nunca entra nos presets seguro/gamer.",
+          "type": "boolean"
+        },
+        "avancado": {
+          "description": "Fora do fluxo automático do otimizar-tudo.ps1 (MSI Mode, Core unparking, FSO, Nagle, serviços agressivos, remoção de apps). Nunca entra nos presets seguro/gamer.",
+          "type": "boolean"
+        },
+        "requisitos": { "$ref": "#/definitions/requisitos" },
+        "origem": {
+          "description": "Rastreabilidade da migração: arquivo do pack V2 de onde o item saiu (informativo).",
+          "type": "string",
+          "maxLength": 200
+        },
+        "registry": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/registryEntry" }
+        },
+        "arquivo": { "$ref": "#/definitions/tweakAsset" },
+        "aplicar": { "$ref": "#/definitions/tweakAsset" },
+        "desfazer": { "$ref": "#/definitions/tweakAsset" },
+        "detect": { "$ref": "#/definitions/tweakAsset" },
+        "servicos": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/servico" }
+        },
+        "opcoes": {
+          "description": "Seletor na UI (ex.: DNS). O aplicar recebe -Opcao <id>; o detect devolve o id ativo ou 'nenhuma'.",
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/definitions/opcao" }
+        },
+        "timeoutSeg": { "type": "integer", "minimum": 10, "maximum": 7200 }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "registry" } } },
+          "then": {
+            "required": ["registry"],
+            "properties": {
+              "arquivo": false, "aplicar": false, "desfazer": false, "detect": false,
+              "servicos": false, "opcoes": false, "timeoutSeg": false
+            }
+          }
+        },
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "regfile" } } },
+          "then": {
+            "required": ["arquivo"],
+            "properties": {
+              "arquivo": { "pattern": "\\.reg$" },
+              "desfazer": { "pattern": "\\.reg$" },
+              "detect": { "pattern": "\\.ps1$" },
+              "registry": false, "aplicar": false, "servicos": false, "opcoes": false, "timeoutSeg": false
+            }
+          }
+        },
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "ps1" } } },
+          "then": {
+            "required": ["aplicar"],
+            "properties": {
+              "aplicar": { "pattern": "\\.ps1$" },
+              "desfazer": { "pattern": "\\.ps1$" },
+              "detect": { "pattern": "\\.ps1$" },
+              "registry": false, "arquivo": false, "servicos": false
+            }
+          }
+        },
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "bat" } } },
+          "then": {
+            "required": ["aplicar"],
+            "properties": {
+              "aplicar": { "pattern": "\\.(bat|cmd)$" },
+              "desfazer": { "pattern": "\\.(bat|cmd)$" },
+              "detect": { "pattern": "\\.ps1$" },
+              "registry": false, "arquivo": false, "servicos": false, "opcoes": false
+            }
+          }
+        },
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "service" } } },
+          "then": {
+            "required": ["servicos"],
+            "properties": {
+              "registry": false, "arquivo": false, "aplicar": false, "desfazer": false,
+              "detect": false, "opcoes": false, "timeoutSeg": false
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["tipo", "reversivel"],
+            "properties": { "tipo": { "enum": ["ps1", "bat"] }, "reversivel": { "const": true } }
+          },
+          "then": { "required": ["desfazer"] }
+        }
+      ]
+    }
+  }
+}

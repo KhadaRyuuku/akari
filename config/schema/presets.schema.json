@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/presets.schema.json",
+  "title": "Akari Optimizer v5 - config/presets.json",
+  "description": "Presets do Painel. É a ÚNICA fonte de verdade de quais tweaks entram em cada preset (tweaks.json não tem campo presets). Itens de risco alto, experimental, avancado ou com opcoes nunca entram em seguro/gamer; itens com opcoes não entram em nenhum preset (checado em tests/Manifest.Tests.ps1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "presets"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "presets": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "$ref": "#/definitions/preset" }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "i18nKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]*(\\.[a-zA-Z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome", "descricao", "risco", "revisar", "itens"],
+      "properties": {
+        "id": { "enum": ["seguro", "gamer", "extremo"] },
+        "nome": { "$ref": "#/definitions/i18nKey" },
+        "descricao": { "$ref": "#/definitions/i18nKey" },
+        "risco": { "enum": ["baixo", "medio", "alto"] },
+        "revisar": {
+          "description": "true = o botão do card diz 'Revisar' e o ConfirmApply abre em modo revisão (itens de risco alto desmarcados). Obrigatório true no extremo.",
+          "type": "boolean"
+        },
+        "destaque": {
+          "description": "Card com borda mais clara (o Gamer no design).",
+          "type": "boolean"
+        },
+        "itens": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/definitions/id" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["id"], "properties": { "id": { "const": "extremo" } } },
+          "then": { "properties": { "revisar": { "const": true } } }
+        }
+      ]
+    }
+  }
+}

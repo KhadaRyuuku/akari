@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tweaks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0C}*{box-sizing:border-box}
+.win{font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;color:#EDEDED;-webkit-font-smoothing:antialiased}.win button,.win input{font-family:inherit}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 48px),rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(24px)}
+.hv{transition:background-color .15s ease-out,border-color .15s ease-out}.hv:hover{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}.row{transition:background-color .15s ease-out}.row:hover{background-color:rgba(255,255,255,.04)}
+.num{font-family:'Segoe UI Variable Display','Segoe UI',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.02em}
+.mono{font-family:'Cascadia Mono','JetBrains Mono',Consolas,monospace}
+.b{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.lo{color:#A3B8A0;background:rgba(143,165,140,.14)}.md{color:#CFBA92;background:rgba(191,166,122,.14)}.hi{color:#D6A092;background:rgba(192,132,117,.16)}.nt{color:#B4B4B8;background:rgba(255,255,255,.07)}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;font-size:11px;color:#9A9A9E;border:1px solid rgba(255,255,255,.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease-out}
+.p{background:#D9D9DC;color:#0E0E0F}.p:hover{background:#E8E8EA;color:#0E0E0F}.s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#EDEDED}.s:hover{background:rgba(255,255,255,.1);color:#EDEDED}
+.gh{background:transparent;color:#C9C9CC}.gh:hover{background:rgba(255,255,255,.06);color:#EDEDED}.dg{background:rgba(192,132,117,.12);border-color:rgba(192,132,117,.3);color:#D6A092}
+.tgl{width:36px;height:20px;border-radius:999px;position:relative;flex:none;padding:0;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.04);cursor:pointer;transition:background-color .18s ease-out}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#A6A6AA;transition:left .2s cubic-bezier(.34,1.4,.64,1)}.tgl.on{background:#D9D9DC;border-color:#D9D9DC}.tgl.on::after{left:19px;background:#0E0E0F}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sc::-webkit-scrollbar{width:8px}.sc::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}.sc::-webkit-scrollbar-track{background:transparent}
+a{color:#D9D9DC}a:hover{color:#fff}
+</style>
+</helmet>
+<div class="win" style="position: relative; width: {{winW}}px; height: {{winH}}px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); background: radial-gradient(900px 520px at 10% -10%, #2A2A2F 0%, rgba(42,42,47,0) 70%), radial-gradient(700px 460px at 108% 108%, #1F1F22 0%, rgba(31,31,34,0) 70%), #0F0F10">
+  <dc-import name="TitleBar" hint-size="100%,40px"></dc-import>
+  <div style="display: flex; flex: 1; min-height: 0">
+    <dc-import name="Sidebar" active="tweaks" collapsed="{{compact}}" height="{{sideH}}" hint-size="220px,658px"></dc-import>
+    <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <div style="flex: 1; min-height: 0; padding: 18px 24px 14px; display: flex; flex-direction: column; gap: 12px">
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Tweaks</h1>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <label style="position: relative; display: flex; align-items: center">
+              <svg class="ic" viewBox="0 0 24 24" style="position: absolute; left: 10px; color: #9A9A9E" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
+              <input type="search" aria-label="Buscar tweak" placeholder="Buscar tweak…" value="{{q}}" onChange="{{onQ}}" style="width: {{searchW}}px; height: 34px; padding: 0 12px 0 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #EDEDED; font-size: 13px; outline: none">
+            </label>
+            <div role="group" aria-label="Filtrar por risco" style="display: flex; height: 34px; padding: 3px; gap: 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03)">
+              <sc-for list="{{risks}}" as="r" hint-placeholder-count="4">
+                <sc-if value="{{r.on}}" hint-placeholder-val="{{false}}"><button aria-pressed="true" onClick="{{r.pick}}" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 0; background: rgba(255,255,255,0.12); color: #EDEDED; font-size: 12px; font-weight: 600; cursor: pointer">{{r.label}}</button></sc-if>
+                <sc-if value="{{r.off}}" hint-placeholder-val="{{true}}"><button aria-pressed="false" onClick="{{r.pick}}" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; color: #9A9A9E; font-size: 12px; font-weight: 500; cursor: pointer">{{r.label}}</button></sc-if>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div role="tablist" aria-label="Categorias" style="display: flex; gap: 6px; flex-wrap: nowrap; overflow: hidden">
+          <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+            <sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><button role="tab" aria-selected="true" onClick="{{c.pick}}" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #D9D9DC; background: #D9D9DC; color: #0E0E0F; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer">{{c.label}}<span style="font-size: 11px; opacity: .6">{{c.n}}</span></button></sc-if>
+            <sc-if value="{{c.off}}" hint-placeholder-val="{{true}}"><button role="tab" aria-selected="false" onClick="{{c.pick}}" class="hv" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #C9C9CC; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer">{{c.label}}<span style="font-size: 11px; color: #9A9A9E">{{c.n}}</span></button></sc-if>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; line-height: 16px; color: #9A9A9E">
+          <span>{{catLabel}} · {{shownN}} itens · {{catSel}} selecionados</span>
+          <button onClick="{{toggleCat}}" style="display: flex; align-items: center; gap: 8px; background: transparent; border: 0; color: #C9C9CC; font-size: 12px; font-weight: 500; cursor: pointer; padding: 0">
+            <sc-if value="{{allOn}}" hint-placeholder-val="{{false}}"><span style="width: 16px; height: 16px; border-radius: 4px; background: #D9D9DC; display: flex; align-items: center; justify-content: center"><svg class="ic" viewBox="0 0 24 24" style="width: 12px; height: 12px; color: #0E0E0F; stroke-width: 2.5" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></sc-if>
+            <sc-if value="{{someOn}}" hint-placeholder-val="{{true}}"><span style="width: 16px; height: 16px; border-radius: 4px; background: #D9D9DC; display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 2px; border-radius: 1px; background: #0E0E0F"></span></span></sc-if>
+            <sc-if value="{{noneOn}}" hint-placeholder-val="{{false}}"><span style="width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3)"></span></sc-if>
+            Selecionar categoria inteira
+          </button>
+        </div>
+
+        <div class="glass sc" role="list" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0; box-shadow: none">
+          <sc-for list="{{rows}}" as="t" hint-placeholder-count="6">
+            <div role="listitem" class="row" style="border-bottom: 1px solid rgba(255,255,255,0.06); background: {{t.bg}}">
+              <div style="display: flex; align-items: center; gap: 14px; padding: 0 12px 0 16px; height: 54px">
+                <sc-if value="{{t.sel}}" hint-placeholder-val="{{true}}"><button class="tgl on" role="switch" aria-checked="true" aria-label="{{t.n}}" onClick="{{t.flip}}"></button></sc-if>
+                <sc-if value="{{t.unsel}}" hint-placeholder-val="{{false}}"><button class="tgl" role="switch" aria-checked="false" aria-label="{{t.n}}" onClick="{{t.flip}}"></button></sc-if>
+                <div style="flex: 1; min-width: 0">
+                  <div style="font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.n}}</div>
+                  <div style="font-size: 12px; line-height: 16px; color: #9A9A9E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.d}}</div>
+                </div>
+                <span style="width: 36px; display: flex; justify-content: flex-end"><span class="tag mono">{{t.t}}</span></span>
+                <span style="width: 18px; display: flex; justify-content: center; color: #9A9A9E">
+                  <sc-if value="{{t.rb}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" role="img" aria-label="Requer reinício"><title>Requer reinício</title><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"></path></svg></sc-if>
+                </span>
+                <span style="width: 60px; display: flex; justify-content: flex-end"><span class="b {{t.r}}">{{t.rl}}</span></span>
+                <button aria-label="Detalhes" aria-expanded="{{t.open}}" onClick="{{t.info}}" style="width: 28px; height: 28px; border-radius: 6px; border: 1px solid {{t.infoBorder}}; background: {{t.infoBg}}; color: #C9C9CC; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8h.01"></path></svg></button>
+              </div>
+              <sc-if value="{{t.open}}" hint-placeholder-val="{{false}}">
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 16px 14px 66px">
+                  <div>
+                    <div style="font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #9A9A9E; margin-bottom: 4px">O que muda</div>
+                    <div class="mono" style="font-size: 12px; line-height: 18px; color: #C9C9CC">{{t.w}}</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #9A9A9E; margin-bottom: 4px">Como desfazer</div>
+                    <div class="mono" style="font-size: 12px; line-height: 18px; color: #C9C9CC">{{t.u}}</div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+            <div style="padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+              <svg class="ic" viewBox="0 0 24 24" style="width: 28px; height: 28px; color: #9A9A9E" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
+              <div style="font-size: 14px; font-weight: 600">Nada encontrado</div>
+              <div style="font-size: 12px; color: #9A9A9E">Nenhum tweak bate com a busca e o filtro de risco atuais.</div>
+              <button onClick="{{clear}}" class="btn s" style="margin-top: 6px; height: 30px; font-size: 12px">Limpar filtros</button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <footer style="height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.025)">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9C9CC">
+          <span class="num" style="font-size: 13px; color: #EDEDED">{{selN}}</span>selecionados
+          <span style="color: #5C5C60">·</span>
+          <svg class="ic" viewBox="0 0 24 24" style="color: #9A9A9E" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"></path></svg>
+          <span class="num" style="font-size: 13px; color: #EDEDED">{{rbN}}</span>exigem reinício
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button class="btn s">Desfazer selecionados</button>
+          <a href="Flow-Confirm.dc.html" class="btn p">Aplicar<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"compact":{"editor":"boolean","default":false},"$preview":{"width":1100,"height":700}}'>
+const CATS = [['desempenho','Desempenho'],['jogos','Jogos'],['privacidade','Privacidade'],['rede','Rede'],['energia','Energia'],['visual','Visual'],['servicos','Serviços'],['limpeza','Limpeza']];
+const RL = { lo: 'Baixo', md: 'Médio', hi: 'Alto' };
+const T = [
+  ['d1','desempenho','Plano de energia Desempenho Máximo','Ativa o plano oculto Ultimate Performance como padrão','ps1','lo',0,'powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 e ativa o novo plano','powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e (Equilibrado)'],
+  ['d2','desempenho','Prioridade de CPU e GPU para jogos','Sobe a prioridade do MMCSS na tarefa Games','reg','lo',0,'HKLM\\…\\Multimedia\\SystemProfile\\Tasks\\Games → Priority 2→6, Scheduling Category = High','Priority = 2 e Scheduling Category = Medium (backup do valor anterior)'],
+  ['d3','desempenho','Reduzir SystemResponsiveness','MMCSS reserva 10% da CPU pra fundo, em vez de 20%','reg','lo',0,'HKLM\\…\\Multimedia\\SystemProfile → SystemResponsiveness 20→10','SystemResponsiveness = 20'],
+  ['d4','desempenho','Desativar Power Throttling','Impede o Windows de limitar processos em segundo plano','reg','lo',1,'HKLM\\SYSTEM\\…\\Control\\Power\\PowerThrottling → PowerThrottlingOff = 1','Apaga o valor PowerThrottlingOff'],
+  ['d5','desempenho','Ajustar timers de boot','Remove useplatformclock e desliga o dynamic tick','bat','md',1,'bcdedit /deletevalue useplatformclock · bcdedit /set disabledynamictick yes','bcdedit /deletevalue disabledynamictick'],
+  ['d6','desempenho','Desativar Core Parking','Mantém todos os núcleos ativos no plano atual','ps1','md',0,'powercfg: CPMINCORES = 100% no plano ativo (AC)','Restaura o valor do plano a partir do backup'],
+  ['d7','desempenho','Desativar mitigações Spectre/Meltdown','Ganho de CPU em troca de segurança do sistema','reg','hi',1,'HKLM\\…\\Session Manager\\Memory Management → FeatureSettingsOverride = 3, Mask = 3','Apaga FeatureSettingsOverride e FeatureSettingsOverrideMask'],
+  ['g1','jogos','Desativar gravação em segundo plano','Desliga o Game DVR e a captura do Xbox Game Bar','reg','lo',0,'HKCU\\System\\GameConfigStore → GameDVR_Enabled = 0 · política AllowGameDVR = 0','GameDVR_Enabled = 1 e remove a política'],
+  ['g2','jogos','Desativar otimizações de tela cheia','Força tela cheia exclusiva nos jogos compatíveis','reg','lo',0,'HKCU\\System\\GameConfigStore → GameDVR_FSEBehaviorMode = 2','GameDVR_FSEBehaviorMode = 0'],
+  ['g3','jogos','Agendamento de GPU por hardware','Liga o HAGS (exige driver WDDM 2.7+)','reg','md',1,'HKLM\\SYSTEM\\…\\Control\\GraphicsDrivers → HwSchMode = 2','HwSchMode = 1'],
+  ['g4','jogos','Desativar aceleração do mouse','Movimento 1:1, sem “Aumentar precisão do ponteiro”','reg','lo',0,'HKCU\\Control Panel\\Mouse → MouseSpeed 0, MouseThreshold1 0, MouseThreshold2 0','MouseSpeed 1, MouseThreshold1 6, MouseThreshold2 10'],
+  ['p1','privacidade','Telemetria no mínimo','Reduz a coleta de dados de diagnóstico','reg','lo',0,'HKLM\\SOFTWARE\\Policies\\…\\DataCollection → AllowTelemetry = 0','Remove a política AllowTelemetry'],
+  ['p2','privacidade','Desativar ID de publicidade','Apps deixam de usar um ID pra anúncios','reg','lo',0,'HKCU\\…\\AdvertisingInfo → Enabled = 0','Enabled = 1'],
+  ['p3','privacidade','Tirar o Bing da busca do Iniciar','Busca do menu Iniciar fica só local','reg','lo',0,'HKCU\\Software\\Policies\\…\\Explorer → DisableSearchBoxSuggestions = 1','Apaga DisableSearchBoxSuggestions'],
+  ['p4','privacidade','Desativar o Recall','Remove o recurso opcional de capturas do Windows','ps1','md',1,'DISM /Online /Disable-Feature /FeatureName:Recall','DISM /Online /Enable-Feature /FeatureName:Recall'],
+  ['n1','rede','Desativar algoritmo de Nagle','Envia pacotes pequenos na hora, sem agrupar','ps1','md',0,'Interfaces\\{GUID ativo} → TcpAckFrequency = 1, TCPNoDelay = 1','Apaga os dois valores da interface'],
+  ['n2','rede','Remover limite de throughput de rede','NetworkThrottlingIndex sem limite','reg','lo',0,'…\\Multimedia\\SystemProfile → NetworkThrottlingIndex = 0xFFFFFFFF','NetworkThrottlingIndex = 10'],
+  ['n3','rede','DNS Cloudflare 1.1.1.1','Troca o DNS do adaptador ativo','ps1','lo',0,'Set-DnsClientServerAddress -ServerAddresses 1.1.1.1,1.0.0.1','Set-DnsClientServerAddress -ResetServerAddresses (volta pro DHCP)'],
+  ['e1','energia','Desativar hibernação','Libera o hiberfil.sys e desliga a Inicialização rápida','bat','lo',0,'powercfg /hibernate off','powercfg /hibernate on'],
+  ['e2','energia','Desativar suspensão seletiva USB','Evita que mouse e headset “durmam”','ps1','lo',0,'powercfg: USB selective suspend = Desativado (AC/DC)','Volta para Ativado'],
+  ['v1','visual','Efeitos visuais para desempenho','Desliga sombras, animações e suavizações','reg','lo',0,'HKCU\\…\\VisualEffects → VisualFXSetting = 2','VisualFXSetting = 0 (o Windows escolhe)'],
+  ['v2','visual','Desativar transparência','Tira o efeito acrílico da barra e do Iniciar','reg','lo',0,'HKCU\\…\\Themes\\Personalize → EnableTransparency = 0','EnableTransparency = 1'],
+  ['v3','visual','Desativar animação de janelas','Minimizar e maximizar sem animação','reg','lo',0,'HKCU\\Control Panel\\Desktop\\WindowMetrics → MinAnimate = "0"','MinAnimate = "1"'],
+  ['s1','servicos','Desativar SysMain','Para o Superfetch de pré-carregar apps na RAM','ps1','md',0,'Set-Service SysMain -StartupType Disabled; Stop-Service SysMain','Set-Service SysMain -StartupType Automatic'],
+  ['s2','servicos','Windows Search sob demanda','Indexação só quando você busca','ps1','md',0,'Set-Service WSearch -StartupType Manual','Set-Service WSearch -StartupType Automatic'],
+  ['s3','servicos','Desativar Spooler de impressão','Só se você não usa impressora','ps1','md',0,'Set-Service Spooler -StartupType Disabled','Set-Service Spooler -StartupType Automatic'],
+  ['s4','servicos','Desativar DiagTrack','Serviço de experiência e telemetria conectada','ps1','lo',0,'Set-Service DiagTrack -StartupType Disabled','Set-Service DiagTrack -StartupType Automatic'],
+  ['l1','limpeza','Limpar arquivos temporários','Apaga %TEMP% e C:\\Windows\\Temp','bat','lo',0,'del /f /s /q "%TEMP%\\*" e "%SystemRoot%\\Temp\\*"','Sem desfazer: são só temporários'],
+  ['l2','limpeza','Limpar cache do Windows Update','Remove downloads antigos de atualização','bat','md',0,'Para wuauserv e apaga SoftwareDistribution\\Download','Sem desfazer: o Windows baixa de novo se precisar'],
+  ['l3','limpeza','Limpar cache de shaders DirectX','Jogos recompilam os shaders na próxima abertura','bat','lo',0,'Apaga %LocalAppData%\\D3DSCache','Sem desfazer: o cache é recriado pelos jogos']
+];
+class Component extends DCLogic {
+  state = { cat: 'desempenho', risk: 'all', q: '', open: 'd2', sel: { d1: 1, d2: 1, d3: 1, d4: 1, d5: 1, d7: 1, g1: 1, g2: 1, g3: 1, g4: 1, p1: 1, p2: 1 } };
+  renderVals() {
+    const s = this.state;
+    const compact = !!this.props.compact;
+    const sel = s.sel || {};
+    const q = (s.q || '').trim().toLowerCase();
+    const inCat = T.filter((x) => x[1] === s.cat);
+    const shown = inCat.filter((x) => (s.risk === 'all' || x[5] === s.risk) && (!q || (x[2] + ' ' + x[3]).toLowerCase().includes(q)));
+    const catSel = inCat.filter((x) => sel[x[0]]).length;
+    const selIds = T.filter((x) => sel[x[0]]);
+    const rows = shown.map((x) => {
+      const on = !!sel[x[0]]; const open = s.open === x[0];
+      return {
+        n: x[2], d: x[3], t: x[4], r: x[5], rl: RL[x[5]], rb: !!x[6], w: x[7], u: x[8],
+        sel: on, unsel: !on, open,
+        bg: on ? 'rgba(255,255,255,0.03)' : 'transparent',
+        infoBg: open ? 'rgba(255,255,255,0.1)' : 'transparent',
+        infoBorder: open ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.08)',
+        flip: () => this.setState({ sel: Object.assign({}, this.state.sel, { [x[0]]: this.state.sel[x[0]] ? 0 : 1 }) }),
+        info: () => this.setState({ open: this.state.open === x[0] ? null : x[0] })
+      };
+    });
+    return {
+      compact,
+      winW: compact ? 900 : 1100,
+      winH: compact ? 600 : 700,
+      sideH: compact ? 558 : 658,
+      searchW: compact ? 200 : 240,
+      q: s.q,
+      onQ: (e) => this.setState({ q: e.target.value }),
+      clear: () => this.setState({ q: '', risk: 'all' }),
+      risks: [['all','Todos'],['lo','Baixo'],['md','Médio'],['hi','Alto']].map((r) => ({ label: r[1], on: s.risk === r[0], off: s.risk !== r[0], pick: () => this.setState({ risk: r[0] }) })),
+      cats: CATS.map((c) => ({ label: c[1], n: T.filter((x) => x[1] === c[0]).length, on: s.cat === c[0], off: s.cat !== c[0], pick: () => this.setState({ cat: c[0] }) })),
+      catLabel: (CATS.find((c) => c[0] === s.cat) || CATS[0])[1],
+      shownN: shown.length,
+      catSel,
+      allOn: catSel === inCat.length && catSel > 0,
+      someOn: catSel > 0 && catSel < inCat.length,
+      noneOn: catSel === 0,
+      toggleCat: () => {
+        const all = inCat.every((x) => this.state.sel[x[0]]);
+        const next = Object.assign({}, this.state.sel);
+        inCat.forEach((x) => { next[x[0]] = all ? 0 : 1; });
+        this.setState({ sel: next });
+      },
+      rows,
+      empty: rows.length === 0,
+      selN: selIds.length,
+      rbN: selIds.filter((x) => x[6]).length
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/scripts.schema.json",
+  "title": "Akari Optimizer v5 - config/scripts.json",
+  "description": "Scripts avulsos da tela Scripts (seções Scripts e Manutenção). O conteúdo de 'arquivo' é exibido read-only antes de executar. Vários itens podem usar o mesmo arquivo com 'argumentos' diferentes (ex.: manutencao.ps1 -Acao X); nesse caso use 'nome' para o título da lista.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "scripts"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "scripts": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/script" }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "i18nKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]*(\\.[a-zA-Z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "requisitos": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "ramMinGB": { "type": "integer", "minimum": 1, "maximum": 1024 },
+        "edicao": { "enum": ["Pro", "Home"] },
+        "gpu": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["nvidia", "amd", "intel"] }
+        },
+        "cpuHibrida": { "type": "boolean" },
+        "buildMin": { "type": "integer", "minimum": 10240 },
+        "notebook": { "type": "boolean" }
+      }
+    },
+    "script": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "arquivo", "descricao", "risco", "reiniciar", "reversivel", "secao"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "arquivo": { "type": "string", "pattern": "^scripts/[a-z0-9][a-z0-9._-]*\\.(ps1|bat|cmd)$" },
+        "nome": { "$ref": "#/definitions/i18nKey" },
+        "descricao": { "$ref": "#/definitions/i18nKey" },
+        "nota": {
+          "description": "Texto do rodapé (ex.: 'Reinstaláveis pela Microsoft Store'). Sem nota o rodapé é montado de reiniciar + reversivel.",
+          "$ref": "#/definitions/i18nKey"
+        },
+        "comoDesfazer": { "$ref": "#/definitions/i18nKey" },
+        "risco": { "enum": ["baixo", "medio", "alto"] },
+        "reiniciar": { "type": "boolean" },
+        "reversivel": { "type": "boolean" },
+        "secao": { "enum": ["scripts", "manutencao"] },
+        "argumentos": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^-?[A-Za-z0-9._:=]+$", "maxLength": 80 }
+        },
+        "timeoutSeg": { "type": "integer", "minimum": 10, "maximum": 7200 },
+        "requisitos": { "$ref": "#/definitions/requisitos" },
+        "origem": { "type": "string", "maxLength": 200 }
+      }
+    }
+  }
+}

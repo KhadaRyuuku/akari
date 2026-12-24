@@ -1,0 +1,383 @@
+<!--
+  Akari Optimizer v5 - Painel.xaml (dono: UI-Pages)
+  Inicio: cabecalho com a ultima otimizacao, 3 cards ao vivo (CPU, RAM, processos),
+  Sistema, Antes x Depois, 3 presets e rodape (protecao, ultimo backup, Log).
+  So layout e bindings: textos com numero, estados e eventos em src/ui/pages/Painel.ps1.
+  Medidas: design/extracted/01-painel.html.
+-->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Painel_Root"
+             Foreground="{StaticResource B.Text}" FontFamily="{StaticResource F.Text}" FontSize="13">
+  <UserControl.Resources>
+    <Style x:Key="Painel.Card" TargetType="Border" BasedOn="{StaticResource Glass}">
+      <Setter Property="Padding" Value="16,14"/>
+    </Style>
+    <Style x:Key="Painel.PresetCard" TargetType="Border" BasedOn="{StaticResource Painel.Card}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Destaque]}" Value="True">
+          <Setter Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+        </DataTrigger>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{DynamicResource B.GlassHover}"/>
+          <Setter Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Painel.Live" TargetType="Border" BasedOn="{StaticResource Glass}"/>
+    <Style x:Key="Painel.Row" TargetType="Border">
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.Divider}"/>
+    </Style>
+    <Style x:Key="Painel.RowLabel" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Painel.RowValue" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="LineHeight" Value="30"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+      <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+    </Style>
+    <Style x:Key="Painel.SysLabel" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}"/>
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style x:Key="Painel.SysValue" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="Painel.SysSkeleton" TargetType="Border" BasedOn="{StaticResource Skeleton}">
+      <Setter Property="Height" Value="12"/>
+      <Setter Property="Margin" Value="0,3,0,9"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style x:Key="Painel.SmallButton" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style x:Key="Painel.SmallPrimary" TargetType="Button" BasedOn="{StaticResource Btn.Primary}">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style x:Key="Painel.PresetAviso" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Margin" Value="0,2,6,0"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="Foreground" Value="{StaticResource B.RiskHighFg}"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Risco]}" Value="alto">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Painel.PresetDescricao" TargetType="TextBlock" BasedOn="{StaticResource T.Label}">
+      <Setter Property="LineHeight" Value="17"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Risco]}" Value="alto">
+          <Setter Property="Foreground" Value="{StaticResource B.RiskHighFg}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <!-- Card em destaque (Gamer): botao primario; os outros: secundario -->
+    <Style x:Key="Painel.PresetBotao" TargetType="Button" BasedOn="{StaticResource Painel.SmallButton}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Destaque]}" Value="True">
+          <Setter Property="Visibility" Value="Collapsed"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Painel.PresetBotaoPrimario" TargetType="Button" BasedOn="{StaticResource Painel.SmallPrimary}">
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Destaque]}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="56"/>
+    </Grid.RowDefinitions>
+
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel Margin="{StaticResource P.Page}">
+
+        <!-- ===== Cabecalho ===== -->
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
+            <TextBlock Style="{StaticResource T.PageTitle}" Text="{DynamicResource painel.titulo}"/>
+            <TextBlock x:Name="Painel_Subtitulo" Style="{StaticResource T.Subtitle}" Margin="0,2,0,0"
+                       TextTrimming="CharacterEllipsis" Text="{DynamicResource comum.carregando}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="16,0,0,0">
+            <Button x:Name="Painel_RestaurarBackup" Style="{StaticResource Btn.Ghost}" AutomationProperties.Name="{DynamicResource painel.acao.restaurarBackup}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource T.Icon}" Text="&#xE777;" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource painel.acao.restaurarBackup}"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="Painel_CriarPonto" Style="{StaticResource Btn.Secondary}" Margin="8,0,0,0" AutomationProperties.Name="{DynamicResource painel.acao.criarPonto}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource T.Icon}" Text="&#xEA18;"/>
+                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource painel.acao.criarPonto}"/>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- ===== Uso ao vivo ===== -->
+        <Grid Margin="0,14,0,0" AutomationProperties.Name="{DynamicResource painel.aoVivo.rotulo}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+
+          <!-- CPU -->
+          <Border Grid.Column="0" Style="{StaticResource Painel.Live}">
+            <StackPanel>
+              <Grid>
+                <TextBlock x:Name="Painel_CpuRotulo" Style="{StaticResource T.Label}" Text="{DynamicResource painel.sistema.cpu}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                  <Ellipse Width="6" Height="6" Fill="{StaticResource B.RiskLowFg}" VerticalAlignment="Center"/>
+                  <TextBlock Style="{StaticResource T.Label}" Margin="6,0,0,0" Text="{DynamicResource painel.aoVivo}"/>
+                </StackPanel>
+              </Grid>
+              <Grid Margin="0,4,0,0" Height="48">
+                <TextBlock x:Name="Painel_CpuNumero" Style="{StaticResource T.BigNumber}" Margin="0,-7,0,0" Visibility="Hidden">
+                  <Run x:Name="Painel_CpuValor"/><Run Text=" " FontSize="10"/><Run Text="{DynamicResource unidade.pct}" FontSize="16" FontFamily="{StaticResource F.Text}" FontWeight="Normal" Foreground="{StaticResource B.TextSecondary}"/>
+                </TextBlock>
+                <Border x:Name="Painel_CpuSkeleton" Style="{StaticResource Skeleton}" Width="72" Height="30" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+              </Grid>
+              <Viewbox Margin="0,4,0,0" Height="24" Stretch="Fill">
+                <Canvas Width="240" Height="24">
+                  <Polyline x:Name="Painel_CpuGrafico" Stroke="{StaticResource B.Accent}" StrokeThickness="1.5" Opacity="0.7"
+                            StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Canvas>
+              </Viewbox>
+            </StackPanel>
+          </Border>
+
+          <!-- RAM -->
+          <Border Grid.Column="2" Style="{StaticResource Painel.Live}">
+            <StackPanel>
+              <Grid>
+                <TextBlock Style="{StaticResource T.Label}" Text="{DynamicResource painel.ram.rotulo}"/>
+                <TextBlock x:Name="Painel_RamTotal" Style="{StaticResource T.Label}" HorizontalAlignment="Right"/>
+              </Grid>
+              <Grid Margin="0,4,0,0" Height="48">
+                <TextBlock x:Name="Painel_RamNumero" Style="{StaticResource T.BigNumber}" Margin="0,-7,0,0" Visibility="Hidden">
+                  <Run x:Name="Painel_RamValor"/><Run Text=" " FontSize="10"/><Run Text="{DynamicResource unidade.gb}" FontSize="16" FontFamily="{StaticResource F.Text}" FontWeight="Normal" Foreground="{StaticResource B.TextSecondary}"/>
+                </TextBlock>
+                <Border x:Name="Painel_RamSkeleton" Style="{StaticResource Skeleton}" Width="96" Height="30" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid Margin="0,4,0,0" Height="24">
+                <ProgressBar x:Name="Painel_RamBarra" Style="{StaticResource Progress}" Minimum="0" Maximum="100" Value="0" VerticalAlignment="Center"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Processos -->
+          <Border Grid.Column="4" Style="{StaticResource Painel.Live}">
+            <StackPanel>
+              <Grid>
+                <TextBlock Style="{StaticResource T.Label}" Text="{DynamicResource painel.processos.rotulo}"/>
+                <TextBlock x:Name="Painel_Threads" Style="{StaticResource T.Label}" HorizontalAlignment="Right"/>
+              </Grid>
+              <Grid Margin="0,4,0,0" Height="48">
+                <TextBlock x:Name="Painel_ProcessosNumero" Style="{StaticResource T.BigNumber}" Margin="0,-7,0,0" Visibility="Hidden"/>
+                <Border x:Name="Painel_ProcessosSkeleton" Style="{StaticResource Skeleton}" Width="72" Height="30" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid Margin="0,4,0,0" Height="24">
+                <TextBlock x:Name="Painel_ProcessosDiferenca" Style="{StaticResource T.Label}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- ===== Sistema + Antes x Depois ===== -->
+        <Grid Margin="0,14,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+
+          <Border Grid.Column="0" Style="{StaticResource Painel.Card}" AutomationProperties.Name="{DynamicResource painel.sistema.titulo}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource T.CardTitle}" LineHeight="18" Margin="0,0,0,8" Text="{DynamicResource painel.sistema.titulo}"/>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="72"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,0,-6">
+                  <TextBlock Style="{StaticResource Painel.SysLabel}" Text="{DynamicResource painel.sistema.cpu}"/>
+                  <TextBlock Style="{StaticResource Painel.SysLabel}" Text="{DynamicResource painel.sistema.gpu}"/>
+                  <TextBlock Style="{StaticResource Painel.SysLabel}" Text="{DynamicResource painel.sistema.ram}"/>
+                  <TextBlock Style="{StaticResource Painel.SysLabel}" Text="{DynamicResource painel.sistema.windows}"/>
+                  <TextBlock Style="{StaticResource Painel.SysLabel}" Text="{DynamicResource painel.sistema.disco}"/>
+                </StackPanel>
+                <StackPanel x:Name="Painel_SistemaValores" Grid.Column="1" Margin="0,0,0,-6" Visibility="Hidden">
+                  <TextBlock x:Name="Painel_SistemaCpu" Style="{StaticResource Painel.SysValue}"/>
+                  <TextBlock x:Name="Painel_SistemaGpu" Style="{StaticResource Painel.SysValue}"/>
+                  <TextBlock x:Name="Painel_SistemaRam" Style="{StaticResource Painel.SysValue}"/>
+                  <TextBlock x:Name="Painel_SistemaWindows" Style="{StaticResource Painel.SysValue}"/>
+                  <TextBlock x:Name="Painel_SistemaDisco" Style="{StaticResource Painel.SysValue}"/>
+                </StackPanel>
+                <StackPanel x:Name="Painel_SistemaSkeleton" Grid.Column="1" Margin="0,0,0,-6"
+                            ToolTip="{DynamicResource painel.sistema.lendo}">
+                  <Border Style="{StaticResource Painel.SysSkeleton}" Width="190"/>
+                  <Border Style="{StaticResource Painel.SysSkeleton}" Width="220"/>
+                  <Border Style="{StaticResource Painel.SysSkeleton}" Width="160"/>
+                  <Border Style="{StaticResource Painel.SysSkeleton}" Width="170"/>
+                  <Border Style="{StaticResource Painel.SysSkeleton}" Width="150"/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="2" Style="{StaticResource Painel.Card}" AutomationProperties.Name="{DynamicResource painel.antesDepois.rotulo}">
+            <StackPanel>
+              <Grid Margin="0,0,0,6">
+                <TextBlock Style="{StaticResource T.CardTitle}" LineHeight="18" Text="{DynamicResource painel.antesDepois.titulo}"/>
+                <TextBlock x:Name="Painel_AdMeta" Style="{StaticResource T.Label}" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+              </Grid>
+
+              <StackPanel x:Name="Painel_AdValores" Visibility="Collapsed">
+                <Border Style="{StaticResource Painel.Row}">
+                  <Grid>
+                    <TextBlock Style="{StaticResource Painel.RowLabel}" Text="{DynamicResource painel.antesDepois.ramIdle}"/>
+                    <TextBlock Style="{StaticResource Painel.RowValue}">
+                      <Run x:Name="Painel_AdRamAntes" FontSize="14" FontWeight="Medium" Foreground="{StaticResource B.Strike}" TextDecorations="Strikethrough"/><Run Text=" " FontSize="30"/><Run x:Name="Painel_AdRamSeta" Text="&#xE72A;" FontFamily="{StaticResource F.Icons}" FontSize="12" Foreground="{StaticResource B.Strike}"/><Run Text=" " FontSize="30"/><Run x:Name="Painel_AdRamDepois" FontFamily="{StaticResource F.Display}" FontSize="22" FontWeight="SemiBold"/>
+                    </TextBlock>
+                  </Grid>
+                </Border>
+                <Border Style="{StaticResource Painel.Row}">
+                  <Grid>
+                    <TextBlock Style="{StaticResource Painel.RowLabel}" Text="{DynamicResource painel.antesDepois.processosIdle}"/>
+                    <TextBlock Style="{StaticResource Painel.RowValue}">
+                      <Run x:Name="Painel_AdProcessosAntes" FontSize="14" FontWeight="Medium" Foreground="{StaticResource B.Strike}" TextDecorations="Strikethrough"/><Run Text=" " FontSize="30"/><Run x:Name="Painel_AdProcessosSeta" Text="&#xE72A;" FontFamily="{StaticResource F.Icons}" FontSize="12" Foreground="{StaticResource B.Strike}"/><Run Text=" " FontSize="30"/><Run x:Name="Painel_AdProcessosDepois" FontFamily="{StaticResource F.Display}" FontSize="22" FontWeight="SemiBold"/>
+                    </TextBlock>
+                  </Grid>
+                </Border>
+                <Border Style="{StaticResource Painel.Row}" BorderThickness="0">
+                  <Grid>
+                    <TextBlock Style="{StaticResource Painel.RowLabel}" Text="{DynamicResource painel.antesDepois.servicos}"/>
+                    <TextBlock Style="{StaticResource Painel.RowValue}">
+                      <Run x:Name="Painel_AdServicosAntes" FontSize="14" FontWeight="Medium" Foreground="{StaticResource B.Strike}" TextDecorations="Strikethrough"/><Run Text=" " FontSize="30"/><Run x:Name="Painel_AdServicosSeta" Text="&#xE72A;" FontFamily="{StaticResource F.Icons}" FontSize="12" Foreground="{StaticResource B.Strike}"/><Run Text=" " FontSize="30"/><Run x:Name="Painel_AdServicosDepois" FontFamily="{StaticResource F.Display}" FontSize="22" FontWeight="SemiBold"/>
+                    </TextBlock>
+                  </Grid>
+                </Border>
+              </StackPanel>
+
+              <StackPanel x:Name="Painel_AdVazio">
+                <TextBlock Style="{StaticResource T.CardTitle}" Margin="0,6,0,0" FontWeight="Normal" Text="{DynamicResource painel.antesDepois.vazio.titulo}"/>
+                <TextBlock Style="{StaticResource T.Label}" Margin="0,4,0,0" LineHeight="17" TextWrapping="Wrap"
+                           Text="{DynamicResource painel.antesDepois.vazio.texto}"/>
+                <Button x:Name="Painel_AdMedir" Style="{StaticResource Painel.SmallButton}" Margin="0,12,0,0" HorizontalAlignment="Left"
+                        Content="{DynamicResource painel.antesDepois.medir}"/>
+              </StackPanel>
+
+              <DockPanel x:Name="Painel_AdDica" Margin="0,8,0,0" Visibility="Collapsed" LastChildFill="True">
+                <Button x:Name="Painel_AdMedirDepois" DockPanel.Dock="Right" Style="{StaticResource Painel.SmallButton}" Margin="12,0,0,0"
+                        VerticalAlignment="Center" Content="{DynamicResource painel.antesDepois.medirDepois}"/>
+                <TextBlock x:Name="Painel_AdDicaTexto" Style="{StaticResource T.Label}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+              </DockPanel>
+
+              <DockPanel x:Name="Painel_AdMedicao" Margin="0,8,0,0" Visibility="Collapsed" LastChildFill="True">
+                <Button x:Name="Painel_AdCancelar" DockPanel.Dock="Right" Style="{StaticResource Btn.Ghost}" Height="30" Padding="12,0" FontSize="12"
+                        Margin="12,0,0,0" VerticalAlignment="Center" Content="{DynamicResource painel.medicao.cancelar}"/>
+                <TextBlock x:Name="Painel_AdMedicaoTexto" Style="{StaticResource T.Label}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+              </DockPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- ===== Presets ===== -->
+        <ItemsControl x:Name="Painel_Presets" Margin="0,14,-12,0" Focusable="False"
+                      AutomationProperties.Name="{DynamicResource painel.presets.rotulo}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Columns="3" Rows="1"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Painel.PresetCard}" Margin="0,0,12,0">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                  </Grid.RowDefinitions>
+                  <Grid Grid.Row="0">
+                    <TextBlock Style="{StaticResource T.Base}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Text="{Binding [Nome]}"/>
+                    <Border Style="{StaticResource Badge.Risk}" HorizontalAlignment="Right">
+                      <TextBlock VerticalAlignment="Center" Text="{Binding [RiscoRotuloLongo]}"/>
+                    </Border>
+                  </Grid>
+                  <Grid Grid.Row="1" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Style="{StaticResource Painel.PresetAviso}" Text="&#xE7BA;"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource Painel.PresetDescricao}" Text="{Binding [Descricao]}"/>
+                  </Grid>
+                  <DockPanel Grid.Row="2" Margin="0,10,0,0" LastChildFill="True">
+                    <Grid DockPanel.Dock="Right">
+                      <Button Uid="aplicar" Style="{StaticResource Painel.PresetBotao}"
+                              Content="{Binding [BotaoRotulo]}" IsEnabled="{Binding [Habilitado]}"/>
+                      <Button Uid="aplicar" Style="{StaticResource Painel.PresetBotaoPrimario}"
+                              Content="{Binding [BotaoRotulo]}" IsEnabled="{Binding [Habilitado]}"/>
+                    </Grid>
+                    <TextBlock Style="{StaticResource T.Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding [Resumo]}"/>
+                  </DockPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ===== Rodape ===== -->
+    <Border Grid.Row="1" Background="{StaticResource B.Footer}" BorderBrush="{StaticResource B.Divider}" BorderThickness="0,1,0,0" Padding="24,0">
+      <Grid>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Ellipse x:Name="Painel_ProtecaoPonto" Width="6" Height="6" Fill="{StaticResource B.NeutralFg}" VerticalAlignment="Center"/>
+          <TextBlock x:Name="Painel_ProtecaoTexto" Style="{StaticResource T.Label}" Margin="6,0,0,0" VerticalAlignment="Center"
+                     Text="{DynamicResource painel.rodape.protecaoVerificando}"/>
+          <TextBlock x:Name="Painel_UltimoBackup" Style="{StaticResource T.Label}" Margin="16,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Button x:Name="Painel_Log" Style="{StaticResource Btn.Ghost}" Height="30" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource painel.rodape.log}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource T.Icon}" Text="&#xE756;" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource painel.rodape.log}"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

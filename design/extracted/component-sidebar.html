@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<nav aria-label="Navegação principal" style="width: {{w}}px; height: {{h}}px; box-sizing: border-box; padding: 10px; display: flex; flex-direction: column; gap: 2px; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; color: #EDEDED; border-right: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.015)">
+  <button aria-label="Recolher ou expandir menu" style="height: 34px; width: 44px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; align-self: {{toggleAlign}}; background: transparent; border: 0; border-radius: 8px; color: #9A9A9E; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><path d="M9.5 4.5v15"></path></svg></button>
+  <sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+    <sc-if value="{{it.spacer}}" hint-placeholder-val="{{false}}"><div style="flex: 1"></div></sc-if>
+    <sc-if value="{{it.active}}" hint-placeholder-val="{{false}}">
+      <a href="{{it.href}}" aria-current="page" title="{{it.label}}" style="position: relative; height: 38px; display: flex; align-items: center; gap: 12px; padding: 0 {{padX}}px; justify-content: {{justify}}; border-radius: 8px; background: rgba(255,255,255,0.075); border: 1px solid rgba(255,255,255,0.08); color: #EDEDED; text-decoration: none; font-size: 13px; font-weight: 600">
+        <span style="position: absolute; left: -1px; top: 11px; width: 3px; height: 14px; border-radius: 2px; background: #D9D9DC"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"></path></svg>
+        <sc-if value="{{labels}}" hint-placeholder-val="{{true}}"><span>{{it.label}}</span></sc-if>
+      </a>
+    </sc-if>
+    <sc-if value="{{it.idle}}" hint-placeholder-val="{{true}}">
+      <a href="{{it.href}}" title="{{it.label}}" style="height: 38px; display: flex; align-items: center; gap: 12px; padding: 0 {{padX}}px; justify-content: {{justify}}; border-radius: 8px; border: 1px solid transparent; color: #A6A6AA; text-decoration: none; font-size: 13px; font-weight: 500">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"></path></svg>
+        <sc-if value="{{labels}}" hint-placeholder-val="{{true}}"><span>{{it.label}}</span></sc-if>
+      </a>
+    </sc-if>
+  </sc-for>
+  <sc-if value="{{labels}}" hint-placeholder-val="{{true}}">
+    <div style="margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); display: flex; align-items: center; gap: 10px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A3B8A0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.3-3.2 8-7.5 9.5-4.3-1.5-7.5-5.2-7.5-9.5V6z"></path><path d="m9 12 2 2 4-4"></path></svg>
+      <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+        <span style="font-size: 12px; font-weight: 600">Administrador</span>
+        <span style="font-size: 11px; color: #9A9A9E">v5.0.0 · canal estável</span>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{collapsed}}" hint-placeholder-val="{{false}}">
+    <div title="Executando como administrador" style="margin-top: 8px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A3B8A0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Administrador"><path d="M12 3l7.5 3v5.5c0 4.3-3.2 8-7.5 9.5-4.3-1.5-7.5-5.2-7.5-9.5V6z"></path><path d="m9 12 2 2 4-4"></path></svg>
+    </div>
+  </sc-if>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["inicio","tweaks","apps","nvidia","scripts","backup","log","config"],"default":"inicio"},"collapsed":{"editor":"boolean","default":false},"height":{"editor":"int","default":658,"min":400,"max":1200},"$preview":{"width":220,"height":658}}'>
+const NAV = [
+  ['inicio', 'Início', 'Main.dc.html', 'M3.5 10.5 12 3.5l8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z'],
+  ['tweaks', 'Tweaks', 'Tweaks.dc.html', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4'],
+  ['apps', 'Apps', 'Apps.dc.html', 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z'],
+  ['nvidia', 'NVIDIA', 'Nvidia.dc.html', 'M7.5 7.5h9v9h-9zM10 3.5v4M14 3.5v4M10 16.5v4M14 16.5v4M3.5 10h4M3.5 14h4M16.5 10h4M16.5 14h4'],
+  ['scripts', 'Scripts', 'Scripts.dc.html', 'M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14'],
+  ['backup', 'Backup e Restauração', 'Backup.dc.html', 'M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4h4M12 7.5V12l3 2'],
+  ['log', 'Log', 'Log.dc.html', 'M3.5 5.5h17v13h-17zM7.5 10l2.5 2-2.5 2M12.5 14.5h4'],
+  ['spacer'],
+  ['config', 'Configurações', 'Settings.dc.html', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 13.5l1.6 1.2-1.8 3.1-1.9-.7a7 7 0 0 1-1.8 1l-.3 2h-3.6l-.3-2a7 7 0 0 1-1.8-1l-1.9.7-1.8-3.1L5 13.5a7 7 0 0 1 0-3L3.4 9.3l1.8-3.1 1.9.7a7 7 0 0 1 1.8-1l.3-2h3.6l.3 2a7 7 0 0 1 1.8 1l1.9-.7 1.8 3.1L19 10.5a7 7 0 0 1 0 3z']
+];
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'inicio';
+    const c = !!this.props.collapsed;
+    const items = NAV.map((x) => x[0] === 'spacer'
+      ? { spacer: true, active: false, idle: false }
+      : { id: x[0], label: x[1], href: x[2], d: x[3], spacer: false, active: x[0] === a, idle: x[0] !== a });
+    return {
+      items,
+      w: c ? 64 : 220,
+      h: this.props.height ?? 658,
+      labels: !c,
+      collapsed: c,
+      padX: c ? 0 : 12,
+      justify: c ? 'center' : 'flex-start',
+      toggleAlign: c ? 'center' : 'flex-start'
+    };
+  }
+}
+</script>
+</body>
+</html>

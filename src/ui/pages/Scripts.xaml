@@ -1,0 +1,301 @@
+<!--
+  Akari Optimizer v5 - Scripts.xaml (dono: UI-Pages)
+  Scripts avulsos do pack: chips de secao (Scripts, Manutencao, Atalhos do Windows),
+  lista de 300 px com os cards, visualizador somente leitura e rodape com o script
+  selecionado (arquivo, risco, nota, Abrir pasta, Executar). Atalhos: grade de botoes.
+  So layout e bindings: dados, estados e eventos em src/ui/pages/Scripts.ps1.
+  Medidas: design/extracted/05-scripts.html.
+-->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Scripts_Root"
+             Foreground="{StaticResource B.Text}" FontFamily="{StaticResource F.Text}" FontSize="13">
+  <UserControl.Resources>
+    <!-- Card da lista: Button com Uid="selecionar"; selecionado = vidro + borda clara -->
+    <Style x:Key="Scripts.Card" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" CornerRadius="{StaticResource R.Card}" BorderThickness="1" Padding="12,10"
+                    Background="{StaticResource B.CardSubtle}" BorderBrush="{StaticResource B.BorderSubtle}" SnapsToDevicePixels="True">
+              <ContentPresenter HorizontalAlignment="Stretch"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource B.GlassHover}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+              </Trigger>
+              <DataTrigger Binding="{Binding [Selecionado]}" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource B.GlassHover}"/>
+                <Setter TargetName="Bd" Property="BorderBrush">
+                  <Setter.Value>
+                    <SolidColorBrush Color="{StaticResource C.Accent}" Opacity="0.4"/>
+                  </Setter.Value>
+                </Setter>
+              </DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Nome do card: mono quando e o nome do arquivo (como no design), texto quando vem do i18n -->
+    <Style x:Key="Scripts.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LineHeight" Value="20"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [TituloArquivo]}" Value="True">
+          <Setter Property="FontFamily" Value="{StaticResource F.Mono}"/>
+          <Setter Property="FontWeight" Value="Medium"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Scripts.CardReboot" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="8,0,8,0"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Reiniciar]}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <!-- Botao de atalho do Windows: vidro pequeno, glifo + nome (Uid="abrir") -->
+    <Style x:Key="Scripts.Atalho" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Height" Value="44"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" CornerRadius="{StaticResource R.Card}" BorderThickness="1" Padding="12,0"
+                    Background="{DynamicResource B.Glass}" BorderBrush="{StaticResource B.Border}" SnapsToDevicePixels="True">
+              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource B.GlassHover}"/>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Scripts.Chip" TargetType="RadioButton" BasedOn="{StaticResource Chip.Count}">
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Margin" Value="6,0,0,0"/>
+      <Setter Property="GroupName" Value="scripts-secao"/>
+    </Style>
+    <Style x:Key="Scripts.Code" TargetType="TextBlock" BasedOn="{StaticResource T.CodeLine}">
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="LineHeight" Value="20"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    </Style>
+    <Style x:Key="Scripts.LineNumber" TargetType="TextBlock" BasedOn="{StaticResource T.LineNumber}">
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="LineHeight" Value="20"/>
+      <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+      <Setter Property="Margin" Value="0,0,14,0"/>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="60"/>
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0" Margin="24,18,24,14">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- ===== Cabecalho: titulo + subtitulo na mesma linha de base, chips de secao a direita ===== -->
+      <Grid Grid.Row="0" Height="28">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal">
+          <TextBlock Style="{StaticResource T.PageTitle}" VerticalAlignment="Top" Text="{DynamicResource scripts.titulo}"/>
+          <TextBlock Style="{StaticResource T.Label}" Margin="12,0,0,1" VerticalAlignment="Bottom"
+                     TextTrimming="CharacterEllipsis" Text="{DynamicResource scripts.subtitulo}"/>
+        </StackPanel>
+        <StackPanel x:Name="Scripts_Secoes" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+          <RadioButton x:Name="Scripts_ChipScripts" Style="{StaticResource Scripts.Chip}" Margin="0" IsChecked="True"
+                       Content="{DynamicResource scripts.secao.scripts}"/>
+          <RadioButton x:Name="Scripts_ChipManutencao" Style="{StaticResource Scripts.Chip}"
+                       Content="{DynamicResource scripts.secao.manutencao}"/>
+          <RadioButton x:Name="Scripts_ChipAtalhos" Style="{StaticResource Scripts.Chip}"
+                       Content="{DynamicResource scripts.secao.atalhos}"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1" Margin="0,12,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="300"/>
+          <ColumnDefinition Width="12"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Lista de scripts ===== -->
+        <ScrollViewer x:Name="Scripts_ListaHost" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Focusable="False" AutomationProperties.Name="{DynamicResource scripts.lista.rotulo}">
+          <ItemsControl x:Name="Scripts_Lista" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Uid="selecionar" Style="{StaticResource Scripts.Card}" AutomationProperties.Name="{Binding [Titulo]}">
+                  <StackPanel>
+                    <DockPanel LastChildFill="True">
+                      <Border DockPanel.Dock="Right" Style="{StaticResource Badge.Risk}">
+                        <TextBlock Text="{Binding [RiscoRotulo]}" VerticalAlignment="Center"/>
+                      </Border>
+                      <TextBlock DockPanel.Dock="Right" Style="{StaticResource Scripts.CardReboot}" Text="&#xE72C;"
+                                 ToolTip="{DynamicResource scripts.nota.exigeReinicio}"/>
+                      <TextBlock Style="{StaticResource Scripts.CardTitle}" Margin="0,-2,0,0" Text="{Binding [Titulo]}"/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource T.Label}" Margin="0,8,0,-2" TextWrapping="Wrap" MaxHeight="32"
+                               TextTrimming="CharacterEllipsis" Text="{Binding [Descricao]}" ToolTip="{Binding [Descricao]}"/>
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- ===== Visualizador somente leitura ===== -->
+        <Border x:Name="Scripts_Visualizador" Grid.Column="2" CornerRadius="{StaticResource R.Card}" BorderThickness="1"
+                BorderBrush="{StaticResource B.Border}" Background="{StaticResource B.Console}"
+                AutomationProperties.Name="{DynamicResource scripts.conteudo.rotulo}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="42"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Background="{StaticResource B.CardSubtle}" BorderBrush="{StaticResource B.Divider}"
+                    BorderThickness="0,0,0,1" CornerRadius="9,9,0,0" Padding="14,0,8,0">
+              <DockPanel LastChildFill="True">
+                <Button x:Name="Scripts_Copiar" DockPanel.Dock="Right" Style="{StaticResource Btn.Ghost}" Height="28" Padding="10,0" FontSize="12"
+                        VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource scripts.copiar}">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource T.Icon}" FontSize="14" Text="&#xE8C8;"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource scripts.copiar}"/>
+                  </StackPanel>
+                </Button>
+                <StackPanel x:Name="Scripts_VisCabecalho" Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Style="{StaticResource T.Mono}" VerticalAlignment="Center" Text="{Binding [Arquivo]}"/>
+                  <Border Style="{StaticResource Tag}" Margin="8,0,0,0">
+                    <TextBlock Text="{Binding [Tipo]}" VerticalAlignment="Center"/>
+                  </Border>
+                  <TextBlock Style="{StaticResource T.Caption}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             Text="{Binding [Info]}"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <ScrollViewer x:Name="Scripts_CodigoHost" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                          Focusable="False" Padding="0,10,0,12" Margin="0,0,0,2">
+              <ItemsControl x:Name="Scripts_Codigo" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Scripts.LineNumber}" Width="30" Text="{Binding [Numero]}"/>
+                      <TextBlock Style="{StaticResource Scripts.Code}" Text="{Binding [Texto]}" Margin="0,0,14,0"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+
+        <!-- ===== Atalhos do Windows: grade em largura total ===== -->
+        <ScrollViewer x:Name="Scripts_AtalhosHost" Grid.Column="0" Grid.ColumnSpan="3" Visibility="Collapsed"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                      AutomationProperties.Name="{DynamicResource scripts.secao.atalhos}">
+          <ItemsControl x:Name="Scripts_Atalhos" Focusable="False" Margin="0,0,-8,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="4" VerticalAlignment="Top"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Uid="abrir" Style="{StaticResource Scripts.Atalho}" ToolTip="{Binding [Nome]}"
+                        AutomationProperties.Name="{Binding [Nome]}">
+                  <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" Foreground="{StaticResource B.TextMuted}"
+                               Text="{Binding [Icone]}"/>
+                    <TextBlock Style="{StaticResource T.Base}" FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Text="{Binding [Nome]}"/>
+                  </DockPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <!-- ===== Estado vazio (secao sem itens visiveis) ===== -->
+        <TextBlock x:Name="Scripts_Vazio" Grid.Column="0" Grid.ColumnSpan="3" Visibility="Collapsed"
+                   Style="{StaticResource T.Subtitle}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Text="{DynamicResource scripts.vazio}"/>
+      </Grid>
+    </Grid>
+
+    <!-- ===== Rodape ===== -->
+    <Border Grid.Row="1" Background="{StaticResource B.Footer}" BorderBrush="{StaticResource B.Divider}" BorderThickness="0,1,0,0" Padding="24,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel x:Name="Scripts_RodapeScript" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource T.Mono}" VerticalAlignment="Center" Text="{Binding [Arquivo]}"/>
+          <Border Style="{StaticResource Badge.Risk}" Margin="10,0,0,0">
+            <TextBlock Text="{Binding [RiscoRotuloLongo]}" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Style="{StaticResource T.Label}" Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     Text="{Binding [Nota]}" ToolTip="{Binding [Nota]}"/>
+        </StackPanel>
+        <TextBlock x:Name="Scripts_RodapeAtalhos" Grid.Column="0" Visibility="Collapsed" Style="{StaticResource T.Label}"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{DynamicResource scripts.atalhos.rodape}"/>
+        <StackPanel x:Name="Scripts_Acoes" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+          <Button x:Name="Scripts_AbrirPasta" Style="{StaticResource Btn.Ghost}" AutomationProperties.Name="{DynamicResource scripts.abrirPasta}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource T.Icon}" Text="&#xED25;" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+              <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource scripts.abrirPasta}"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="Scripts_Executar" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0" AutomationProperties.Name="{DynamicResource scripts.executar}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource T.Icon}" Text="&#xE768;" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+              <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource scripts.executar}"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<title>Log</title>
+<script src="b1a4e9b8-2bca-4d60-98c4-90a360d78303"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#0B0B0C}*{box-sizing:border-box}
+.win{font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;color:#EDEDED;-webkit-font-smoothing:antialiased}.win button,.win input{font-family:inherit}
+.hv{transition:background-color .15s ease-out,border-color .15s ease-out}.hv:hover{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
+.mono{font-family:'Cascadia Mono','JetBrains Mono',Consolas,monospace}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease-out}
+.p{background:#D9D9DC;color:#0E0E0F}.p:hover{background:#E8E8EA;color:#0E0E0F}.s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#EDEDED}.s:hover{background:rgba(255,255,255,.1);color:#EDEDED}
+.gh{background:transparent;color:#C9C9CC}.gh:hover{background:rgba(255,255,255,.06);color:#EDEDED}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sc::-webkit-scrollbar{width:8px}.sc::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}.sc::-webkit-scrollbar-track{background:transparent}
+.ln{transition:background-color .1s}.ln:hover{background:rgba(255,255,255,.035)}
+a{color:#D9D9DC}a:hover{color:#fff}
+</style>
+</helmet>
+<div class="win" style="position: relative; width: 1100px; height: 700px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); background: radial-gradient(900px 520px at 10% -10%, #2A2A2F 0%, rgba(42,42,47,0) 70%), radial-gradient(700px 460px at 108% 108%, #1F1F22 0%, rgba(31,31,34,0) 70%), #0F0F10">
+  <dc-import name="TitleBar" hint-size="100%,40px"></dc-import>
+  <div style="display: flex; flex: 1; min-height: 0">
+    <dc-import name="Sidebar" active="log" hint-size="220px,658px"></dc-import>
+    <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <div style="flex: 1; min-height: 0; padding: 18px 24px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div style="display: flex; align-items: baseline; gap: 12px">
+            <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Log</h1>
+            <span style="font-size: 12px; color: #9A9A9E">Sessão de hoje · 10:41</span>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <button class="btn gh"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"></rect><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"></path></svg>Copiar</button>
+            <button class="btn s"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 19.5h14"></path></svg>Exportar .txt</button>
+          </div>
+        </div>
+
+        <section aria-label="Console" style="flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(10,10,11,0.75); overflow: hidden">
+          <div style="height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-bottom: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.03)">
+            <div role="group" aria-label="Filtrar por nível" style="display: flex; gap: 4px">
+              <sc-for list="{{levels}}" as="l" hint-placeholder-count="5">
+                <sc-if value="{{l.on}}" hint-placeholder-val="{{false}}"><button aria-pressed="true" sc-camel-on-click="{{l.pick}}" class="mono" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.1); color: #EDEDED; font-size: 11px; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{l.c}}"></span>{{l.label}}<span style="color: #9A9A9E">{{l.n}}</span></button></sc-if>
+                <sc-if value="{{l.off}}" hint-placeholder-val="{{true}}"><button aria-pressed="false" sc-camel-on-click="{{l.pick}}" class="mono hv" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: #9A9A9E; font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{l.c}}"></span>{{l.label}}<span>{{l.n}}</span></button></sc-if>
+              </sc-for>
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9A9A9E"><input type="checkbox" checked="" style="accent-color: #D9D9DC; width: 14px; height: 14px; margin: 0">Rolar automaticamente</label>
+          </div>
+          <div class="sc mono" role="log" aria-live="polite" style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0; font-size: 12px; line-height: 21px">
+            <sc-for list="{{lines}}" as="x" hint-placeholder-count="18">
+              <div class="ln" style="display: flex; gap: 14px; padding: 0 14px; white-space: nowrap">
+                <span style="color: #7E7E84; flex: none">{{x.t}}</span>
+                <span style="width: 44px; flex: none; color: {{x.c}}; font-weight: 500">{{x.l}}</span>
+                <span style="color: {{x.mc}}; overflow: hidden; text-overflow: ellipsis">{{x.m}}</span>
+              </div>
+            </sc-for>
+            <div style="display: flex; gap: 14px; padding: 0 14px"><span style="color: #7E7E84">10:42:19.007</span><span style="width: 8px; height: 16px; margin-top: 3px; background: #D9D9DC; opacity: .7"></span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:700}}">
+const C = { INFO: '#A6A6AA', OK: '#A3B8A0', AVISO: '#CFBA92', ERRO: '#D6A092' };
+const L = [
+  ['10:41:58.112','INFO','Akari Optimizer 5.0.0 · PowerShell 5.1 · Windows 11 Pro 24H2 (26100)'],
+  ['10:41:58.140','OK','Executando como administrador'],
+  ['10:41:58.402','INFO','Manifesto carregado: 30 tweaks, 12 apps, 4 perfis .nip, 5 scripts'],
+  ['10:42:01.218','INFO','Aplicando 12 itens selecionados'],
+  ['10:42:01.220','INFO','Criando ponto de restauração "Akari · antes de aplicar 12 tweaks"'],
+  ['10:42:09.871','OK','Ponto de restauração criado (seq. 41)'],
+  ['10:42:10.004','INFO','Backup do registro: 9 chaves → backups\\2026-12-15_1042.reg'],
+  ['10:42:10.388','OK','Backup salvo (312 KB)'],
+  ['10:42:10.512','OK','[ps1] Plano de energia Desempenho Máximo'],
+  ['10:42:10.690','OK','[reg] Prioridade de CPU e GPU para jogos'],
+  ['10:42:10.731','OK','[reg] Reduzir SystemResponsiveness'],
+  ['10:42:10.769','OK','[reg] Desativar Power Throttling'],
+  ['10:42:11.204','ERRO','[bat] Ajustar timers de boot — bcdedit: acesso negado (código 5)'],
+  ['10:42:11.240','AVISO','[reg] Mitigações Spectre/Meltdown desativadas — risco alto'],
+  ['10:42:11.302','OK','[reg] Desativar gravação em segundo plano'],
+  ['10:42:11.341','OK','[reg] Desativar otimizações de tela cheia'],
+  ['10:42:11.395','ERRO','[reg] Agendamento de GPU por hardware — driver sem suporte a HAGS'],
+  ['10:42:11.430','OK','[reg] Desativar aceleração do mouse'],
+  ['10:42:11.477','OK','[reg] Telemetria no mínimo'],
+  ['10:42:11.512','OK','[reg] Desativar ID de publicidade'],
+  ['10:42:11.530','AVISO','10 de 12 aplicados · 2 falharam · 2 exigem reinício'],
+  ['10:42:11.531','INFO','Resultado salvo no histórico de backups']
+];
+const LV = [['all','Tudo','#9A9A9E'],['INFO','INFO',C.INFO],['OK','OK',C.OK],['AVISO','AVISO',C.AVISO],['ERRO','ERRO',C.ERRO]];
+class Component extends DCLogic {
+  state = { lv: 'all' };
+  renderVals() {
+    const lv = this.state.lv;
+    return {
+      levels: LV.map((v) => ({ label: v[1], c: v[2], n: v[0] === 'all' ? L.length : L.filter((x) => x[1] === v[0]).length, on: lv === v[0], off: lv !== v[0], pick: () => this.setState({ lv: v[0] }) })),
+      lines: L.filter((x) => lv === 'all' || x[1] === lv).map((x) => ({ t: x[0], l: x[1], c: C[x[1]], m: x[2], mc: x[1] === 'ERRO' ? '#E2BBB1' : (x[1] === 'AVISO' ? '#E3D3B4' : '#C9C9CC') }))
+    };
+  }
+}
+</script>
+
+
+</body></html>

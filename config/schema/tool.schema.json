@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/tool.schema.json",
+  "title": "Akari Optimizer v5 - assets/tools/<ferramenta>/tool.json",
+  "description": "Ferramenta de terceiros baixada do release oficial e conferida por SHA256 (DECISIONS D-006). O binário nunca é comitado: Compile.ps1 embute no zip de release; em runtime, se faltar, o app baixa para %ProgramData%\\Akari\\tools\\<id>\\<versao>\\.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "nome", "versao", "url", "sha256", "exe", "licenca", "site"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9]+([.-][A-Za-z0-9]+)*$" },
+    "nome": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "versao": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+){1,3}$" },
+    "url": { "type": "string", "pattern": "^https://[^\\s]+\\.zip$" },
+    "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "exe": {
+      "description": "Caminho do executável dentro do zip extraído.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._/-]+\\.exe$"
+    },
+    "licenca": { "type": "string", "pattern": "^[A-Za-z0-9.-]+$" },
+    "licencaUrl": { "type": "string", "pattern": "^https://[^\\s]+$" },
+    "licencaSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "site": { "type": "string", "pattern": "^https://[^\\s]+$" }
+  }
+}

@@ -1,0 +1,2299 @@
+{
+  "$schema": "./schema/tweaks.schema.json",
+  "versao": 1,
+  "tweaks": [
+    {
+      "id": "prioridade-primeiro-plano",
+      "nome": "tweak.prioridade-primeiro-plano.nome",
+      "descricao": "tweak.prioridade-primeiro-plano.desc",
+      "oQueMuda": "tweak.prioridade-primeiro-plano.muda",
+      "comoDesfazer": "tweak.prioridade-primeiro-plano.desfaz",
+      "categoria": "desempenho",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-base.ps1",
+      "registry": [
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+          "name": "Win32PrioritySeparation",
+          "type": "DWord",
+          "value": 38,
+          "padrao": {
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mmcss-responsividade",
+      "nome": "tweak.mmcss-responsividade.nome",
+      "descricao": "tweak.mmcss-responsividade.desc",
+      "oQueMuda": "tweak.mmcss-responsividade.muda",
+      "comoDesfazer": "tweak.mmcss-responsividade.desfaz",
+      "categoria": "desempenho",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-base.ps1; GPEDIT/01_MMCSS_Prioridade_Jogos.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+          "name": "SystemResponsiveness",
+          "type": "DWord",
+          "value": 10,
+          "padrao": {
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "mmcss-perfil-jogos",
+      "nome": "tweak.mmcss-perfil-jogos.nome",
+      "descricao": "tweak.mmcss-perfil-jogos.desc",
+      "oQueMuda": "tweak.mmcss-perfil-jogos.muda",
+      "comoDesfazer": "tweak.mmcss-perfil-jogos.desfaz",
+      "categoria": "desempenho",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-base.ps1; GPEDIT/01_MMCSS_Prioridade_Jogos.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "GPU Priority",
+          "type": "DWord",
+          "value": 8,
+          "padrao": {
+            "value": 8
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "Priority",
+          "type": "DWord",
+          "value": 6,
+          "padrao": {
+            "value": 2
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "Scheduling Category",
+          "type": "String",
+          "value": "High",
+          "padrao": {
+            "value": "Medium"
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "SFIO Priority",
+          "type": "String",
+          "value": "High",
+          "padrao": {
+            "value": "Normal"
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "Clock Rate",
+          "type": "DWord",
+          "value": 10000,
+          "padrao": {
+            "value": 10000
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "Background Only",
+          "type": "String",
+          "value": "False",
+          "padrao": {
+            "value": "False"
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "name": "Affinity",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "power-throttling-off",
+      "nome": "tweak.power-throttling-off.nome",
+      "descricao": "tweak.power-throttling-off.desc",
+      "oQueMuda": "tweak.power-throttling-off.muda",
+      "comoDesfazer": "tweak.power-throttling-off.desfaz",
+      "categoria": "desempenho",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "requisitos": {
+        "notebook": false
+      },
+      "origem": "_scripts/tweak-energia.ps1; GPEDIT/06_PowerThrottling_OFF.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+          "name": "PowerThrottlingOff",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kernel-na-ram",
+      "nome": "tweak.kernel-na-ram.nome",
+      "descricao": "tweak.kernel-na-ram.desc",
+      "oQueMuda": "tweak.kernel-na-ram.muda",
+      "comoDesfazer": "tweak.kernel-na-ram.desfaz",
+      "categoria": "desempenho",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "requisitos": {
+        "ramMinGB": 16
+      },
+      "origem": "GPEDIT/06c_DisablePagingExecutive_SO_16GB_ou_mais.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+          "name": "DisablePagingExecutive",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "inicializacao-sem-atraso",
+      "nome": "tweak.inicializacao-sem-atraso.nome",
+      "descricao": "tweak.inicializacao-sem-atraso.desc",
+      "oQueMuda": "tweak.inicializacao-sem-atraso.muda",
+      "comoDesfazer": "tweak.inicializacao-sem-atraso.desfaz",
+      "categoria": "desempenho",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "GPEDIT/05_Interface_Responsividade.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+          "name": "StartupDelayInMSec",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "core-unparking",
+      "nome": "tweak.core-unparking.nome",
+      "descricao": "tweak.core-unparking.desc",
+      "oQueMuda": "tweak.core-unparking.muda",
+      "comoDesfazer": "tweak.core-unparking.desfaz",
+      "categoria": "desempenho",
+      "tipo": "ps1",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "avancado": true,
+      "requisitos": {
+        "cpuHibrida": false
+      },
+      "origem": "_scripts/core-unparking.ps1",
+      "aplicar": "tweaks/core-unparking.ps1",
+      "desfazer": "tweaks/core-unparking.undo.ps1",
+      "detect": "tweaks/core-unparking.detect.ps1"
+    },
+    {
+      "id": "msi-mode",
+      "nome": "tweak.msi-mode.nome",
+      "descricao": "tweak.msi-mode.desc",
+      "oQueMuda": "tweak.msi-mode.muda",
+      "comoDesfazer": "tweak.msi-mode.desfaz",
+      "categoria": "desempenho",
+      "tipo": "ps1",
+      "risco": "alto",
+      "reiniciar": true,
+      "reversivel": true,
+      "avancado": true,
+      "origem": "_scripts/msi-mode.ps1",
+      "aplicar": "tweaks/msi-mode.ps1",
+      "desfazer": "tweaks/msi-mode.undo.ps1",
+      "detect": "tweaks/msi-mode.detect.ps1",
+      "timeoutSeg": 120
+    },
+    {
+      "id": "mitigacoes-cpu-off",
+      "nome": "tweak.mitigacoes-cpu-off.nome",
+      "descricao": "tweak.mitigacoes-cpu-off.desc",
+      "oQueMuda": "tweak.mitigacoes-cpu-off.muda",
+      "comoDesfazer": "tweak.mitigacoes-cpu-off.desfaz",
+      "categoria": "desempenho",
+      "tipo": "registry",
+      "risco": "alto",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "novo (DECISIONS D-005)",
+      "registry": [
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+          "name": "FeatureSettingsOverride",
+          "type": "DWord",
+          "value": 3,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+          "name": "FeatureSettingsOverrideMask",
+          "type": "DWord",
+          "value": 3,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "amd-ulps-off",
+      "nome": "tweak.amd-ulps-off.nome",
+      "descricao": "tweak.amd-ulps-off.desc",
+      "oQueMuda": "tweak.amd-ulps-off.muda",
+      "comoDesfazer": "tweak.amd-ulps-off.desfaz",
+      "categoria": "desempenho",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "requisitos": {
+        "gpu": [
+          "amd"
+        ]
+      },
+      "origem": "_scripts/amd.ps1; AMD/Otimizacao AMD.bat",
+      "aplicar": "tweaks/amd-ulps-off.ps1",
+      "desfazer": "tweaks/amd-ulps-off.undo.ps1",
+      "detect": "tweaks/amd-ulps-off.detect.ps1"
+    },
+    {
+      "id": "gamedvr-off",
+      "nome": "tweak.gamedvr-off.nome",
+      "descricao": "tweak.gamedvr-off.desc",
+      "oQueMuda": "tweak.gamedvr-off.muda",
+      "comoDesfazer": "tweak.gamedvr-off.desfaz",
+      "categoria": "jogos",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-base.ps1; GPEDIT/02_GameDVR_Captura_OFF_ModoJogo_ON.reg; GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "AppCaptureEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "HistoricalCaptureEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 0
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "AudioCaptureEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "CursorCaptureEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+          "name": "AllowGameDVR",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\GameBar",
+          "name": "ShowStartupPanel",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\GameBar",
+          "name": "UseNexusForGameBarEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "modo-de-jogo-on",
+      "nome": "tweak.modo-de-jogo-on.nome",
+      "descricao": "tweak.modo-de-jogo-on.desc",
+      "oQueMuda": "tweak.modo-de-jogo-on.muda",
+      "comoDesfazer": "tweak.modo-de-jogo-on.desfaz",
+      "categoria": "jogos",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-base.ps1; GPEDIT/02_GameDVR_Captura_OFF_ModoJogo_ON.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\GameBar",
+          "name": "AutoGameModeEnabled",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\GameBar",
+          "name": "AllowAutoGameMode",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "hags-ligar",
+      "nome": "tweak.hags-ligar.nome",
+      "descricao": "tweak.hags-ligar.desc",
+      "oQueMuda": "tweak.hags-ligar.muda",
+      "comoDesfazer": "tweak.hags-ligar.desfaz",
+      "categoria": "jogos",
+      "tipo": "registry",
+      "risco": "medio",
+      "reiniciar": true,
+      "reversivel": true,
+      "requisitos": {
+        "gpu": [
+          "nvidia",
+          "amd",
+          "intel"
+        ],
+        "buildMin": 19041
+      },
+      "origem": "_scripts/tweak-latencia.ps1; GPEDIT/10_HAGS_Ligar.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+          "name": "HwSchMode",
+          "type": "DWord",
+          "value": 2,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "fso-off",
+      "nome": "tweak.fso-off.nome",
+      "descricao": "tweak.fso-off.desc",
+      "oQueMuda": "tweak.fso-off.muda",
+      "comoDesfazer": "tweak.fso-off.desfaz",
+      "categoria": "jogos",
+      "tipo": "registry",
+      "risco": "medio",
+      "reiniciar": true,
+      "reversivel": true,
+      "experimental": true,
+      "avancado": true,
+      "origem": "_scripts/tweak-fso.ps1; GPEDIT/03_FSO_Fullscreen_Optimizations_OFF_TESTE.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_FSEBehavior",
+          "type": "DWord",
+          "value": 2,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_FSEBehaviorMode",
+          "type": "DWord",
+          "value": 2,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_HonorUserFSEBehaviorMode",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_DXGIHonorFSEWindowsCompatible",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\System\\GameConfigStore",
+          "name": "GameDVR_EFSEFeatureFlags",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "mouse-aceleracao-off",
+      "nome": "tweak.mouse-aceleracao-off.nome",
+      "descricao": "tweak.mouse-aceleracao-off.desc",
+      "oQueMuda": "tweak.mouse-aceleracao-off.muda",
+      "comoDesfazer": "tweak.mouse-aceleracao-off.desfaz",
+      "categoria": "entrada",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-latencia.ps1; GPEDIT/01_Mouse_Aceleracao_OFF.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseSpeed",
+          "type": "String",
+          "value": "0",
+          "padrao": {
+            "value": "1"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseThreshold1",
+          "type": "String",
+          "value": "0",
+          "padrao": {
+            "value": "6"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseThreshold2",
+          "type": "String",
+          "value": "0",
+          "padrao": {
+            "value": "10"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseSensitivity",
+          "type": "String",
+          "value": "10",
+          "padrao": {
+            "value": "10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "acessibilidade-atalhos-off",
+      "nome": "tweak.acessibilidade-atalhos-off.nome",
+      "descricao": "tweak.acessibilidade-atalhos-off.desc",
+      "oQueMuda": "tweak.acessibilidade-atalhos-off.muda",
+      "comoDesfazer": "tweak.acessibilidade-atalhos-off.desfaz",
+      "categoria": "entrada",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-latencia.ps1; GPEDIT/04_Acessibilidade_Atalhos_OFF.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\StickyKeys",
+          "name": "Flags",
+          "type": "String",
+          "value": "506",
+          "padrao": {
+            "value": "510"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\Keyboard Response",
+          "name": "Flags",
+          "type": "String",
+          "value": "122",
+          "padrao": {
+            "value": "126"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\ToggleKeys",
+          "name": "Flags",
+          "type": "String",
+          "value": "58",
+          "padrao": {
+            "value": "62"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\MouseKeys",
+          "name": "Flags",
+          "type": "String",
+          "value": "58",
+          "padrao": {
+            "value": "62"
+          }
+        }
+      ]
+    },
+    {
+      "id": "teclado-repeticao-rapida",
+      "nome": "tweak.teclado-repeticao-rapida.nome",
+      "descricao": "tweak.teclado-repeticao-rapida.desc",
+      "oQueMuda": "tweak.teclado-repeticao-rapida.muda",
+      "comoDesfazer": "tweak.teclado-repeticao-rapida.desfaz",
+      "categoria": "entrada",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-teclado.ps1",
+      "registry": [
+        {
+          "path": "HKCU:\\Control Panel\\Keyboard",
+          "name": "KeyboardDelay",
+          "type": "String",
+          "value": "0",
+          "padrao": {
+            "value": "1"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Keyboard",
+          "name": "KeyboardSpeed",
+          "type": "String",
+          "value": "31",
+          "padrao": {
+            "value": "31"
+          }
+        }
+      ]
+    },
+    {
+      "id": "filterkeys-repeticao-rapida",
+      "nome": "tweak.filterkeys-repeticao-rapida.nome",
+      "descricao": "tweak.filterkeys-repeticao-rapida.desc",
+      "oQueMuda": "tweak.filterkeys-repeticao-rapida.muda",
+      "comoDesfazer": "tweak.filterkeys-repeticao-rapida.desfaz",
+      "categoria": "entrada",
+      "tipo": "registry",
+      "risco": "medio",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "GPEDIT/05_FilterKeys_Repeticao_Ultra_Rapida.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\Keyboard Response",
+          "name": "AutoRepeatDelay",
+          "type": "String",
+          "value": "150",
+          "padrao": {
+            "value": "1000"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\Keyboard Response",
+          "name": "AutoRepeatRate",
+          "type": "String",
+          "value": "10",
+          "padrao": {
+            "value": "500"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\Keyboard Response",
+          "name": "BounceTime",
+          "type": "String",
+          "value": "0",
+          "padrao": {
+            "value": "0"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\Keyboard Response",
+          "name": "DelayBeforeAcceptance",
+          "type": "String",
+          "value": "0",
+          "padrao": {
+            "value": "1000"
+          }
+        },
+        {
+          "path": "HKCU:\\Control Panel\\Accessibility\\Keyboard Response",
+          "name": "Flags",
+          "type": "String",
+          "value": "3",
+          "padrao": {
+            "value": "126"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mouse-teclado-fila-dados",
+      "nome": "tweak.mouse-teclado-fila-dados.nome",
+      "descricao": "tweak.mouse-teclado-fila-dados.desc",
+      "oQueMuda": "tweak.mouse-teclado-fila-dados.muda",
+      "comoDesfazer": "tweak.mouse-teclado-fila-dados.desfaz",
+      "categoria": "entrada",
+      "tipo": "registry",
+      "risco": "medio",
+      "reiniciar": true,
+      "reversivel": true,
+      "experimental": true,
+      "origem": "GPEDIT/06_DataQueueSize_Mouse_Teclado_TESTE.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters",
+          "name": "MouseDataQueueSize",
+          "type": "DWord",
+          "value": 32,
+          "padrao": {
+            "value": 100
+          }
+        },
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters",
+          "name": "KeyboardDataQueueSize",
+          "type": "DWord",
+          "value": 32,
+          "padrao": {
+            "value": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "telemetria-minima",
+      "nome": "tweak.telemetria-minima.nome",
+      "descricao": "tweak.telemetria-minima.desc",
+      "oQueMuda": "tweak.telemetria-minima.muda",
+      "comoDesfazer": "tweak.telemetria-minima.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-privacidade.ps1; _scripts/gpedit.ps1; GPEDIT/Politicas_MegaPack_APLICAR.reg; GPEDIT/Equivalentes-Home.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+          "name": "AllowTelemetry",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "sugestoes-anuncios-off",
+      "nome": "tweak.sugestoes-anuncios-off.nome",
+      "descricao": "tweak.sugestoes-anuncios-off.desc",
+      "oQueMuda": "tweak.sugestoes-anuncios-off.muda",
+      "comoDesfazer": "tweak.sugestoes-anuncios-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-privacidade.ps1; GPEDIT/04_Privacidade_Sugestoes_Anuncios_OFF.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "ContentDeliveryAllowed",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "OemPreInstalledAppsEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEverEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SilentInstalledAppsEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SoftLandingEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SystemPaneSuggestionsEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "RotatingLockScreenOverlayEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338387Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338388Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338389Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338393Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353698Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSyncProviderNotifications",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsSpotlightFeatures",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "id-publicidade-off",
+      "nome": "tweak.id-publicidade-off.nome",
+      "descricao": "tweak.id-publicidade-off.desc",
+      "oQueMuda": "tweak.id-publicidade-off.muda",
+      "comoDesfazer": "tweak.id-publicidade-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-privacidade.ps1; GPEDIT/04_Privacidade_Sugestoes_Anuncios_OFF.reg; GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+          "name": "DisabledByGroupPolicy",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableTailoredExperiencesWithDiagnosticData",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "busca-web-off",
+      "nome": "tweak.busca-web-off.nome",
+      "descricao": "tweak.busca-web-off.desc",
+      "oQueMuda": "tweak.busca-web-off.muda",
+      "comoDesfazer": "tweak.busca-web-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "GPEDIT/04_Privacidade_Sugestoes_Anuncios_OFF.reg; GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "BingSearchEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "CortanaConsent",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchBoxSuggestions",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "AllowCortana",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "DisableWebSearch",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "ConnectedSearchUseWeb",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "AllowCloudSearch",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "AllowSearchToUseLocation",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "coleta-digitacao-off",
+      "nome": "tweak.coleta-digitacao-off.nome",
+      "descricao": "tweak.coleta-digitacao-off.desc",
+      "oQueMuda": "tweak.coleta-digitacao-off.muda",
+      "comoDesfazer": "tweak.coleta-digitacao-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "GPEDIT/04_Privacidade_Sugestoes_Anuncios_OFF.reg; GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitInkCollection",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitTextCollection",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+          "name": "HarvestContacts",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Personalization\\Settings",
+          "name": "AcceptedPrivacyPolicy",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC",
+          "name": "PreventHandwritingDataSharing",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
+          "name": "PreventHandwritingErrorReports",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "feedback-off",
+      "nome": "tweak.feedback-off.nome",
+      "descricao": "tweak.feedback-off.desc",
+      "oQueMuda": "tweak.feedback-off.muda",
+      "comoDesfazer": "tweak.feedback-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "GPEDIT/04_Privacidade_Sugestoes_Anuncios_OFF.reg; GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Siuf\\Rules",
+          "name": "NumberOfSIUFInPeriod",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "DoNotShowFeedbackNotifications",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "historico-atividades-off",
+      "nome": "tweak.historico-atividades-off.nome",
+      "descricao": "tweak.historico-atividades-off.desc",
+      "oQueMuda": "tweak.historico-atividades-off.muda",
+      "comoDesfazer": "tweak.historico-atividades-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "GPEDIT/04_Privacidade_Sugestoes_Anuncios_OFF.reg; GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableActivityFeed",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_TrackProgs",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "copilot-off",
+      "nome": "tweak.copilot-off.nome",
+      "descricao": "tweak.copilot-off.desc",
+      "oQueMuda": "tweak.copilot-off.muda",
+      "comoDesfazer": "tweak.copilot-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "GPEDIT/04_Privacidade_Sugestoes_Anuncios_OFF.reg; GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "name": "TurnOffWindowsCopilot",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "name": "TurnOffWindowsCopilot",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "recall-off",
+      "nome": "tweak.recall-off.nome",
+      "descricao": "tweak.recall-off.desc",
+      "oQueMuda": "tweak.recall-off.muda",
+      "comoDesfazer": "tweak.recall-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "requisitos": {
+        "edicao": "Pro"
+      },
+      "origem": "GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "AllowRecallEnablement",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "telemetria-extras-off",
+      "nome": "tweak.telemetria-extras-off.nome",
+      "descricao": "tweak.telemetria-extras-off.desc",
+      "oQueMuda": "tweak.telemetria-extras-off.muda",
+      "comoDesfazer": "tweak.telemetria-extras-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "requisitos": {
+        "edicao": "Pro"
+      },
+      "origem": "GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowDeviceNameInTelemetry",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "LimitDiagnosticLogCollection",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "LimitDumpCollection",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "DisableOneSettingsDownloads",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows",
+          "name": "CEIPEnable",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisableInventory",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisableUAR",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "relatorio-erros-off",
+      "nome": "tweak.relatorio-erros-off.nome",
+      "descricao": "tweak.relatorio-erros-off.desc",
+      "oQueMuda": "tweak.relatorio-erros-off.muda",
+      "comoDesfazer": "tweak.relatorio-erros-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "requisitos": {
+        "edicao": "Pro"
+      },
+      "origem": "GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+          "name": "Disabled",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "experiencias-consumidor-off",
+      "nome": "tweak.experiencias-consumidor-off.nome",
+      "descricao": "tweak.experiencias-consumidor-off.desc",
+      "oQueMuda": "tweak.experiencias-consumidor-off.muda",
+      "comoDesfazer": "tweak.experiencias-consumidor-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/gpedit.ps1; GPEDIT/Politicas_MegaPack_APLICAR.reg; GPEDIT/Equivalentes-Home.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsConsumerFeatures",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableSoftLanding",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableCloudOptimizedContent",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableConsumerAccountStateContent",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "downloads-mapas-voz-off",
+      "nome": "tweak.downloads-mapas-voz-off.nome",
+      "descricao": "tweak.downloads-mapas-voz-off.desc",
+      "oQueMuda": "tweak.downloads-mapas-voz-off.muda",
+      "comoDesfazer": "tweak.downloads-mapas-voz-off.desfaz",
+      "categoria": "privacidade",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "requisitos": {
+        "edicao": "Pro"
+      },
+      "origem": "GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps",
+          "name": "AutoDownloadAndUpdateMapData",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps",
+          "name": "AllowUntriggeredNetworkTrafficOnSettingsPage",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Speech",
+          "name": "AllowSpeechModelUpdate",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "rede-tcp-ajustes",
+      "nome": "tweak.rede-tcp-ajustes.nome",
+      "descricao": "tweak.rede-tcp-ajustes.desc",
+      "oQueMuda": "tweak.rede-tcp-ajustes.muda",
+      "comoDesfazer": "tweak.rede-tcp-ajustes.desfaz",
+      "categoria": "rede",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-rede.ps1; CMD Executáveis/01_Rede_TCPIP_Netsh.bat",
+      "aplicar": "tweaks/rede-tcp-ajustes.ps1",
+      "desfazer": "tweaks/rede-tcp-ajustes.undo.ps1",
+      "detect": "tweaks/rede-tcp-ajustes.detect.ps1"
+    },
+    {
+      "id": "delivery-optimization-sem-p2p",
+      "nome": "tweak.delivery-optimization-sem-p2p.nome",
+      "descricao": "tweak.delivery-optimization-sem-p2p.desc",
+      "oQueMuda": "tweak.delivery-optimization-sem-p2p.muda",
+      "comoDesfazer": "tweak.delivery-optimization-sem-p2p.desfaz",
+      "categoria": "rede",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-rede.ps1; _scripts/gpedit.ps1; GPEDIT/Politicas_MegaPack_APLICAR.reg; GPEDIT/Equivalentes-Home.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+          "name": "DODownloadMode",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "rede-sem-throttling",
+      "nome": "tweak.rede-sem-throttling.nome",
+      "descricao": "tweak.rede-sem-throttling.desc",
+      "oQueMuda": "tweak.rede-sem-throttling.muda",
+      "comoDesfazer": "tweak.rede-sem-throttling.desfaz",
+      "categoria": "rede",
+      "tipo": "registry",
+      "risco": "medio",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-rede.ps1 -SemThrottling; GPEDIT/01_MMCSS_Prioridade_Jogos.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+          "name": "NetworkThrottlingIndex",
+          "type": "DWord",
+          "value": 4294967295,
+          "padrao": {
+            "value": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "nagle-off",
+      "nome": "tweak.nagle-off.nome",
+      "descricao": "tweak.nagle-off.desc",
+      "oQueMuda": "tweak.nagle-off.muda",
+      "comoDesfazer": "tweak.nagle-off.desfaz",
+      "categoria": "rede",
+      "tipo": "ps1",
+      "risco": "medio",
+      "reiniciar": true,
+      "reversivel": true,
+      "avancado": true,
+      "origem": "_scripts/nagle.ps1; CMD Executáveis/03_Nagle_OFF_Jogos_TCP.ps1",
+      "aplicar": "tweaks/nagle-off.ps1",
+      "desfazer": "tweaks/nagle-off.undo.ps1",
+      "detect": "tweaks/nagle-off.detect.ps1"
+    },
+    {
+      "id": "adaptador-rede-latencia",
+      "nome": "tweak.adaptador-rede-latencia.nome",
+      "descricao": "tweak.adaptador-rede-latencia.desc",
+      "oQueMuda": "tweak.adaptador-rede-latencia.muda",
+      "comoDesfazer": "tweak.adaptador-rede-latencia.desfaz",
+      "categoria": "rede",
+      "tipo": "ps1",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "CMD Executáveis/02_Adaptador_Rede_Ajustes_Latencia.ps1",
+      "aplicar": "tweaks/adaptador-rede-latencia.ps1",
+      "desfazer": "tweaks/adaptador-rede-latencia.undo.ps1",
+      "timeoutSeg": 180
+    },
+    {
+      "id": "dns-servidor",
+      "nome": "tweak.dns-servidor.nome",
+      "descricao": "tweak.dns-servidor.desc",
+      "oQueMuda": "tweak.dns-servidor.muda",
+      "comoDesfazer": "tweak.dns-servidor.desfaz",
+      "categoria": "rede",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "CMD Executáveis/04_DNS_Escolher.ps1",
+      "aplicar": "tweaks/dns-servidor.ps1",
+      "desfazer": "tweaks/dns-servidor.undo.ps1",
+      "detect": "tweaks/dns-servidor.detect.ps1",
+      "opcoes": [
+        {
+          "id": "cloudflare",
+          "nome": "tweak.dns-servidor.opcao.cloudflare"
+        },
+        {
+          "id": "google",
+          "nome": "tweak.dns-servidor.opcao.google"
+        },
+        {
+          "id": "quad9",
+          "nome": "tweak.dns-servidor.opcao.quad9"
+        }
+      ]
+    },
+    {
+      "id": "plano-energia-desempenho",
+      "nome": "tweak.plano-energia-desempenho.nome",
+      "descricao": "tweak.plano-energia-desempenho.desc",
+      "oQueMuda": "tweak.plano-energia-desempenho.muda",
+      "comoDesfazer": "tweak.plano-energia-desempenho.desfaz",
+      "categoria": "energia",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-energia.ps1",
+      "aplicar": "tweaks/plano-energia-desempenho.ps1",
+      "desfazer": "tweaks/plano-energia-desempenho.undo.ps1",
+      "detect": "tweaks/plano-energia-desempenho.detect.ps1"
+    },
+    {
+      "id": "energia-usb-suspensao-off",
+      "nome": "tweak.energia-usb-suspensao-off.nome",
+      "descricao": "tweak.energia-usb-suspensao-off.desc",
+      "oQueMuda": "tweak.energia-usb-suspensao-off.muda",
+      "comoDesfazer": "tweak.energia-usb-suspensao-off.desfaz",
+      "categoria": "energia",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-energia.ps1",
+      "aplicar": "tweaks/energia-usb-suspensao-off.ps1",
+      "desfazer": "tweaks/energia-usb-suspensao-off.undo.ps1",
+      "detect": "tweaks/energia-usb-suspensao-off.detect.ps1"
+    },
+    {
+      "id": "energia-pcie-aspm-off",
+      "nome": "tweak.energia-pcie-aspm-off.nome",
+      "descricao": "tweak.energia-pcie-aspm-off.desc",
+      "oQueMuda": "tweak.energia-pcie-aspm-off.muda",
+      "comoDesfazer": "tweak.energia-pcie-aspm-off.desfaz",
+      "categoria": "energia",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-energia.ps1",
+      "aplicar": "tweaks/energia-pcie-aspm-off.ps1",
+      "desfazer": "tweaks/energia-pcie-aspm-off.undo.ps1",
+      "detect": "tweaks/energia-pcie-aspm-off.detect.ps1"
+    },
+    {
+      "id": "energia-disco-sem-desligar",
+      "nome": "tweak.energia-disco-sem-desligar.nome",
+      "descricao": "tweak.energia-disco-sem-desligar.desc",
+      "oQueMuda": "tweak.energia-disco-sem-desligar.muda",
+      "comoDesfazer": "tweak.energia-disco-sem-desligar.desfaz",
+      "categoria": "energia",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-energia.ps1",
+      "aplicar": "tweaks/energia-disco-sem-desligar.ps1",
+      "desfazer": "tweaks/energia-disco-sem-desligar.undo.ps1",
+      "detect": "tweaks/energia-disco-sem-desligar.detect.ps1"
+    },
+    {
+      "id": "usb-hid-energia-off",
+      "nome": "tweak.usb-hid-energia-off.nome",
+      "descricao": "tweak.usb-hid-energia-off.desc",
+      "oQueMuda": "tweak.usb-hid-energia-off.muda",
+      "comoDesfazer": "tweak.usb-hid-energia-off.desfaz",
+      "categoria": "energia",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "CMD Executáveis/07_USB_HID_Economia_Energia_OFF.ps1",
+      "aplicar": "tweaks/usb-hid-energia-off.ps1",
+      "desfazer": "tweaks/usb-hid-energia-off.undo.ps1",
+      "timeoutSeg": 120
+    },
+    {
+      "id": "hibernacao-off",
+      "nome": "tweak.hibernacao-off.nome",
+      "descricao": "tweak.hibernacao-off.desc",
+      "oQueMuda": "tweak.hibernacao-off.muda",
+      "comoDesfazer": "tweak.hibernacao-off.desfaz",
+      "categoria": "energia",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "CMD Executáveis/05_Hibernacao_e_Inicializacao_Rapida_OFF.bat",
+      "aplicar": "tweaks/hibernacao-off.ps1",
+      "desfazer": "tweaks/hibernacao-off.undo.ps1",
+      "detect": "tweaks/hibernacao-off.detect.ps1"
+    },
+    {
+      "id": "energia-opcoes-ocultas",
+      "nome": "tweak.energia-opcoes-ocultas.nome",
+      "descricao": "tweak.energia-opcoes-ocultas.desc",
+      "oQueMuda": "tweak.energia-opcoes-ocultas.muda",
+      "comoDesfazer": "tweak.energia-opcoes-ocultas.desfaz",
+      "categoria": "energia",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "CMD Executáveis/Energia Opcoes Ocultas.bat",
+      "aplicar": "tweaks/energia-opcoes-ocultas.ps1",
+      "desfazer": "tweaks/energia-opcoes-ocultas.undo.ps1",
+      "detect": "tweaks/energia-opcoes-ocultas.detect.ps1"
+    },
+    {
+      "id": "transparencia-off",
+      "nome": "tweak.transparencia-off.nome",
+      "descricao": "tweak.transparencia-off.desc",
+      "oQueMuda": "tweak.transparencia-off.muda",
+      "comoDesfazer": "tweak.transparencia-off.desfaz",
+      "categoria": "visual",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-efeitos.ps1; GPEDIT/05_Interface_Responsividade.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "animacoes-off",
+      "nome": "tweak.animacoes-off.nome",
+      "descricao": "tweak.animacoes-off.desc",
+      "oQueMuda": "tweak.animacoes-off.muda",
+      "comoDesfazer": "tweak.animacoes-off.desfaz",
+      "categoria": "visual",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-efeitos.ps1; GPEDIT/05_Interface_Responsividade.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Control Panel\\Desktop\\WindowMetrics",
+          "name": "MinAnimate",
+          "type": "String",
+          "value": "0",
+          "padrao": {
+            "value": "1"
+          }
+        },
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAnimations",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "efeitos-visuais-personalizado",
+      "nome": "tweak.efeitos-visuais-personalizado.nome",
+      "descricao": "tweak.efeitos-visuais-personalizado.desc",
+      "oQueMuda": "tweak.efeitos-visuais-personalizado.muda",
+      "comoDesfazer": "tweak.efeitos-visuais-personalizado.desfaz",
+      "categoria": "visual",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-efeitos.ps1",
+      "registry": [
+        {
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+          "name": "VisualFXSetting",
+          "type": "DWord",
+          "value": 3,
+          "padrao": {
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "menus-instantaneos",
+      "nome": "tweak.menus-instantaneos.nome",
+      "descricao": "tweak.menus-instantaneos.desc",
+      "oQueMuda": "tweak.menus-instantaneos.muda",
+      "comoDesfazer": "tweak.menus-instantaneos.desfaz",
+      "categoria": "visual",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "origem": "_scripts/tweak-latencia.ps1; GPEDIT/05_Interface_Responsividade.reg",
+      "registry": [
+        {
+          "path": "HKCU:\\Control Panel\\Desktop",
+          "name": "MenuShowDelay",
+          "type": "String",
+          "value": "0",
+          "padrao": {
+            "value": "400"
+          }
+        }
+      ]
+    },
+    {
+      "id": "servicos-perfil-seguro",
+      "nome": "tweak.servicos-perfil-seguro.nome",
+      "descricao": "tweak.servicos-perfil-seguro.desc",
+      "oQueMuda": "tweak.servicos-perfil-seguro.muda",
+      "comoDesfazer": "tweak.servicos-perfil-seguro.desfaz",
+      "categoria": "servicos",
+      "tipo": "service",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/servicos.ps1 -Perfil Seguro",
+      "servicos": [
+        {
+          "nome": "Fax",
+          "startup": "Disabled",
+          "padrao": "Manual",
+          "parar": true
+        },
+        {
+          "nome": "RetailDemo",
+          "startup": "Disabled",
+          "padrao": "Manual",
+          "parar": true
+        },
+        {
+          "nome": "MapsBroker",
+          "startup": "Disabled",
+          "padrao": "AutomaticDelayed",
+          "parar": true
+        },
+        {
+          "nome": "PhoneSvc",
+          "startup": "Disabled",
+          "padrao": "Manual",
+          "parar": true
+        },
+        {
+          "nome": "WalletService",
+          "startup": "Disabled",
+          "padrao": "Manual",
+          "parar": true
+        },
+        {
+          "nome": "SEMgrSvc",
+          "startup": "Disabled",
+          "padrao": "Manual",
+          "parar": true
+        },
+        {
+          "nome": "RemoteRegistry",
+          "startup": "Disabled",
+          "padrao": "Disabled",
+          "parar": true
+        },
+        {
+          "nome": "WpcMonSvc",
+          "startup": "Disabled",
+          "padrao": "Manual",
+          "parar": true
+        },
+        {
+          "nome": "dmwappushservice",
+          "startup": "Disabled",
+          "padrao": "Manual",
+          "parar": true
+        }
+      ]
+    },
+    {
+      "id": "diagtrack-manual",
+      "nome": "tweak.diagtrack-manual.nome",
+      "descricao": "tweak.diagtrack-manual.desc",
+      "oQueMuda": "tweak.diagtrack-manual.muda",
+      "comoDesfazer": "tweak.diagtrack-manual.desfaz",
+      "categoria": "servicos",
+      "tipo": "service",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/tweak-privacidade.ps1",
+      "servicos": [
+        {
+          "nome": "DiagTrack",
+          "startup": "Manual",
+          "padrao": "Automatic",
+          "parar": true
+        }
+      ]
+    },
+    {
+      "id": "spooler-off",
+      "nome": "tweak.spooler-off.nome",
+      "descricao": "tweak.spooler-off.desc",
+      "oQueMuda": "tweak.spooler-off.muda",
+      "comoDesfazer": "tweak.spooler-off.desfaz",
+      "categoria": "servicos",
+      "tipo": "service",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "avancado": true,
+      "origem": "_scripts/servicos.ps1",
+      "servicos": [
+        {
+          "nome": "Spooler",
+          "startup": "Disabled",
+          "padrao": "Automatic",
+          "parar": true
+        }
+      ]
+    },
+    {
+      "id": "wsearch-off",
+      "nome": "tweak.wsearch-off.nome",
+      "descricao": "tweak.wsearch-off.desc",
+      "oQueMuda": "tweak.wsearch-off.muda",
+      "comoDesfazer": "tweak.wsearch-off.desfaz",
+      "categoria": "servicos",
+      "tipo": "service",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "avancado": true,
+      "origem": "_scripts/servicos.ps1 -Perfil Agressivo",
+      "servicos": [
+        {
+          "nome": "WSearch",
+          "startup": "Disabled",
+          "padrao": "AutomaticDelayed",
+          "parar": true
+        }
+      ]
+    },
+    {
+      "id": "geolocalizacao-off",
+      "nome": "tweak.geolocalizacao-off.nome",
+      "descricao": "tweak.geolocalizacao-off.desc",
+      "oQueMuda": "tweak.geolocalizacao-off.muda",
+      "comoDesfazer": "tweak.geolocalizacao-off.desfaz",
+      "categoria": "servicos",
+      "tipo": "service",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "avancado": true,
+      "origem": "_scripts/servicos.ps1 -Perfil Agressivo",
+      "servicos": [
+        {
+          "nome": "lfsvc",
+          "startup": "Disabled",
+          "padrao": "Manual",
+          "parar": true
+        }
+      ]
+    },
+    {
+      "id": "sysmain-off",
+      "nome": "tweak.sysmain-off.nome",
+      "descricao": "tweak.sysmain-off.desc",
+      "oQueMuda": "tweak.sysmain-off.muda",
+      "comoDesfazer": "tweak.sysmain-off.desfaz",
+      "categoria": "servicos",
+      "tipo": "service",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "avancado": true,
+      "requisitos": {
+        "ramMinGB": 17
+      },
+      "origem": "_scripts/servicos.ps1 -Perfil Agressivo",
+      "servicos": [
+        {
+          "nome": "SysMain",
+          "startup": "Disabled",
+          "padrao": "Automatic",
+          "parar": true
+        }
+      ]
+    },
+    {
+      "id": "windows-update-sem-reinicio",
+      "nome": "tweak.windows-update-sem-reinicio.nome",
+      "descricao": "tweak.windows-update-sem-reinicio.desc",
+      "oQueMuda": "tweak.windows-update-sem-reinicio.muda",
+      "comoDesfazer": "tweak.windows-update-sem-reinicio.desfaz",
+      "categoria": "politicas",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/gpedit.ps1; GPEDIT/Politicas_MegaPack_APLICAR.reg; GPEDIT/Equivalentes-Home.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "NoAutoRebootWithLoggedOnUsers",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "windows-update-sem-drivers",
+      "nome": "tweak.windows-update-sem-drivers.nome",
+      "descricao": "tweak.windows-update-sem-drivers.desc",
+      "oQueMuda": "tweak.windows-update-sem-drivers.muda",
+      "comoDesfazer": "tweak.windows-update-sem-drivers.desfaz",
+      "categoria": "politicas",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "requisitos": {
+        "edicao": "Pro"
+      },
+      "origem": "GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ExcludeWUDriversInQualityUpdate",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "autoplay-off",
+      "nome": "tweak.autoplay-off.nome",
+      "descricao": "tweak.autoplay-off.desc",
+      "oQueMuda": "tweak.autoplay-off.muda",
+      "comoDesfazer": "tweak.autoplay-off.desfaz",
+      "categoria": "politicas",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/gpedit.ps1; GPEDIT/Equivalentes-Home.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "NoDriveTypeAutoRun",
+          "type": "DWord",
+          "value": 255,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ntfs-8dot3-off",
+      "nome": "tweak.ntfs-8dot3-off.nome",
+      "descricao": "tweak.ntfs-8dot3-off.desc",
+      "oQueMuda": "tweak.ntfs-8dot3-off.muda",
+      "comoDesfazer": "tweak.ntfs-8dot3-off.desfaz",
+      "categoria": "politicas",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "_scripts/gpedit.ps1",
+      "registry": [
+        {
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "NtfsDisable8dot3NameCreation",
+          "type": "DWord",
+          "value": 1,
+          "padrao": {
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "apps-remover-seguro",
+      "nome": "tweak.apps-remover-seguro.nome",
+      "descricao": "tweak.apps-remover-seguro.desc",
+      "oQueMuda": "tweak.apps-remover-seguro.muda",
+      "comoDesfazer": "tweak.apps-remover-seguro.desfaz",
+      "categoria": "apps",
+      "tipo": "ps1",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "avancado": true,
+      "origem": "_scripts/debloat.ps1 -Perfil Seguro",
+      "aplicar": "tweaks/apps-remover-seguro.ps1",
+      "desfazer": "tweaks/apps-remover-seguro.undo.ps1",
+      "detect": "tweaks/apps-remover-seguro.detect.ps1",
+      "timeoutSeg": 600
+    },
+    {
+      "id": "apps-remover-agressivo",
+      "nome": "tweak.apps-remover-agressivo.nome",
+      "descricao": "tweak.apps-remover-agressivo.desc",
+      "oQueMuda": "tweak.apps-remover-agressivo.muda",
+      "comoDesfazer": "tweak.apps-remover-agressivo.desfaz",
+      "categoria": "apps",
+      "tipo": "ps1",
+      "risco": "alto",
+      "reiniciar": false,
+      "reversivel": true,
+      "avancado": true,
+      "origem": "_scripts/debloat.ps1 -Perfil Agressivo",
+      "aplicar": "tweaks/apps-remover-agressivo.ps1",
+      "desfazer": "tweaks/apps-remover-agressivo.undo.ps1",
+      "detect": "tweaks/apps-remover-agressivo.detect.ps1",
+      "timeoutSeg": 600
+    },
+    {
+      "id": "apps-segundo-plano-bloquear",
+      "nome": "tweak.apps-segundo-plano-bloquear.nome",
+      "descricao": "tweak.apps-segundo-plano-bloquear.desc",
+      "oQueMuda": "tweak.apps-segundo-plano-bloquear.muda",
+      "comoDesfazer": "tweak.apps-segundo-plano-bloquear.desfaz",
+      "categoria": "apps",
+      "tipo": "registry",
+      "risco": "medio",
+      "reiniciar": false,
+      "reversivel": true,
+      "origem": "GPEDIT/Opcional_Apps_em_Segundo_Plano_BLOQUEAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsRunInBackground",
+          "type": "DWord",
+          "value": 2,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "widgets-off",
+      "nome": "tweak.widgets-off.nome",
+      "descricao": "tweak.widgets-off.desc",
+      "oQueMuda": "tweak.widgets-off.muda",
+      "comoDesfazer": "tweak.widgets-off.desfaz",
+      "categoria": "apps",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": true,
+      "reversivel": true,
+      "requisitos": {
+        "edicao": "Pro"
+      },
+      "origem": "GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "AllowNewsAndInterests",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+          "name": "EnableFeeds",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "edge-segundo-plano-off",
+      "nome": "tweak.edge-segundo-plano-off.nome",
+      "descricao": "tweak.edge-segundo-plano-off.desc",
+      "oQueMuda": "tweak.edge-segundo-plano-off.muda",
+      "comoDesfazer": "tweak.edge-segundo-plano-off.desfaz",
+      "categoria": "apps",
+      "tipo": "registry",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": true,
+      "requisitos": {
+        "edicao": "Pro"
+      },
+      "origem": "GPEDIT/Politicas_MegaPack_APLICAR.reg",
+      "registry": [
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "StartupBoostEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        },
+        {
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BackgroundModeEnabled",
+          "type": "DWord",
+          "value": 0,
+          "padrao": {
+            "ausente": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "limpeza-temporarios",
+      "nome": "tweak.limpeza-temporarios.nome",
+      "descricao": "tweak.limpeza-temporarios.desc",
+      "oQueMuda": "tweak.limpeza-temporarios.muda",
+      "comoDesfazer": "tweak.limpeza-temporarios.desfaz",
+      "categoria": "limpeza",
+      "tipo": "ps1",
+      "risco": "baixo",
+      "reiniciar": false,
+      "reversivel": false,
+      "origem": "_scripts/limpeza.ps1; CMD Executáveis/09 - Limpeza Segura.bat",
+      "aplicar": "tweaks/limpeza-temporarios.ps1",
+      "timeoutSeg": 900
+    }
+  ]
+}

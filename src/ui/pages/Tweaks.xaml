@@ -1,0 +1,424 @@
+<!--
+  Akari Optimizer v5 - pages/Tweaks.xaml (dono: UI-Pages)
+  Lista de tweaks do manifesto: busca, filtro de risco, chips de categoria, linha de resumo,
+  lista virtualizada de TweakRow e rodape com Aplicar / Desfazer selecionados.
+  Medidas: design/extracted/02-tweaks.html (1100x700) e 09-tweaks-900x600.html.
+  So layout e bindings: textos com numero, estados e eventos ficam em pages/Tweaks.ps1.
+  Acoes dentro dos templates declaram Uid (selecionar, expandir, categoria) e um unico
+  AddHandler na lista trata o clique (ARCHITECTURE 22.6).
+-->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Tweaks_Root"
+             FontFamily="{StaticResource F.Text}" FontSize="13" Foreground="{StaticResource B.Text}">
+  <UserControl.Resources>
+    <!-- Botao (i) 28x28 da linha: borda .08, aberto = fundo .10 e borda .16 -->
+    <Style x:Key="Tweaks.InfoButton" TargetType="Button">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="FontFamily" Value="{StaticResource F.Icons}"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextMuted}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.BorderSubtle}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="1" CornerRadius="6" SnapsToDevicePixels="True">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.NeutralBg}"/>
+          <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+        </Trigger>
+        <DataTrigger Binding="{Binding [Expandido]}" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.Border}"/>
+          <Setter Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Seletor de opcao (DNS): o tema nao tem ComboBox; este usa so tokens do tema -->
+    <Style x:Key="Tweaks.Option" TargetType="ComboBox">
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="MinWidth" Value="150"/>
+      <Setter Property="FontFamily" Value="{StaticResource F.Text}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid x:Name="Host">
+              <Border x:Name="Bd" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource B.Border}"
+                      Background="{StaticResource B.ChipBg}" SnapsToDevicePixels="True">
+                <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="{StaticResource F.Icons}" FontSize="10" Margin="0,0,9,0"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource B.TextSecondary}"/>
+              </Border>
+              <ToggleButton Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent"/>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Margin="10,0,26,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
+                     IsOpen="{TemplateBinding IsDropDownOpen}">
+                <Border Margin="0,4,0,0" Padding="4" CornerRadius="{StaticResource R.Control}" BorderThickness="1"
+                        BorderBrush="{StaticResource B.Border}" Background="{StaticResource B.DialogBase}"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                  <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.NeutralBg}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Host" Property="Opacity" Value="0.4"/>
+                <Setter TargetName="Arrow" Property="Foreground" Value="{StaticResource B.TextDisabled}"/>
+                <Setter Property="Foreground" Value="{StaticResource B.TextDisabled}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding [Nome]}"/>
+            <Setter Property="Foreground" Value="{StaticResource B.TextMuted}"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                  <Border x:Name="Bd" Padding="8,6" CornerRadius="4" Background="Transparent">
+                    <ContentPresenter/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsHighlighted" Value="True">
+                      <Setter TargetName="Bd" Property="Background" Value="{StaticResource B.NeutralBg}"/>
+                      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Linha de tweak (TweakRow): 54 px, divisor .06, selecionada = fundo .03, hover = .04 -->
+    <Style x:Key="Tweaks.Row" TargetType="Border">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.Divider}"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Selecionado]}" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.CardSubtle}"/>
+        </DataTrigger>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.ChipBg}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Tweaks.DetailHeader" TargetType="TextBlock" BasedOn="{StaticResource T.Caption}">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
+    <Style x:Key="Tweaks.DetailText" TargetType="TextBlock" BasedOn="{StaticResource T.Mono}">
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextMuted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Tweaks.Number" TargetType="TextBlock" BasedOn="{StaticResource T.Base}">
+      <Setter Property="FontFamily" Value="{StaticResource F.Display}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="60"/>
+    </Grid.RowDefinitions>
+
+    <!-- ============ CONTEUDO (padding 18 24 14, gap 12) ============ -->
+    <Grid Grid.Row="0" Margin="24,18,24,14">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- Titulo + busca + filtro de risco -->
+      <Grid Grid.Row="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Grid.Column="0" Style="{StaticResource T.PageTitle}" VerticalAlignment="Center" Text="{DynamicResource tweaks.titulo}"/>
+        <TextBox x:Name="Tweaks_Busca" Grid.Column="1" Style="{StaticResource SearchBox}" Width="240" Height="34" Margin="12,0,8,0"
+                 Tag="{DynamicResource tweaks.busca.placeholder}" AutomationProperties.Name="{DynamicResource tweaks.busca.rotulo}"/>
+        <Border Grid.Column="2" Style="{StaticResource Segment.Host}" AutomationProperties.Name="{DynamicResource risco.filtro}">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="Tweaks_RiscoTodos" Uid="todos" GroupName="tweaksRisco" Style="{StaticResource Segment}" IsChecked="True"
+                         Content="{DynamicResource risco.todos}"/>
+            <RadioButton x:Name="Tweaks_RiscoBaixo" Uid="baixo" GroupName="tweaksRisco" Style="{StaticResource Segment}"
+                         Content="{DynamicResource risco.baixo}"/>
+            <RadioButton x:Name="Tweaks_RiscoMedio" Uid="medio" GroupName="tweaksRisco" Style="{StaticResource Segment}"
+                         Content="{DynamicResource risco.medio}"/>
+            <RadioButton x:Name="Tweaks_RiscoAlto" Uid="alto" GroupName="tweaksRisco" Style="{StaticResource Segment}" Margin="0"
+                         Content="{DynamicResource risco.alto}"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Chips de categoria (CategoryChip); rolagem horizontal pela roda do mouse se nao couber -->
+      <ScrollViewer x:Name="Tweaks_ChipsScroll" Grid.Row="1" Margin="0,12,0,0" Focusable="False"
+                    HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="Tweaks_Chips" Focusable="False" AutomationProperties.Name="{DynamicResource tweaks.categorias.rotulo}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <RadioButton Uid="categoria" GroupName="tweaksCategoria" Style="{StaticResource Chip.Count}" Margin="0,0,6,0"
+                           Content="{Binding [Nome]}" Tag="{Binding [Contagem]}" IsChecked="{Binding [Selecionado], Mode=TwoWay}"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <!-- Resumo: categoria · itens · selecionados (+ ocultos) | preset | selecionar categoria inteira -->
+      <Grid Grid.Row="2" Margin="0,12,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock x:Name="Tweaks_Resumo" Style="{StaticResource T.Label}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="Tweaks_Ocultos" Style="{StaticResource T.Label}" Visibility="Collapsed" Cursor="Help"
+                     ToolTipService.ShowDuration="20000"/>
+          <TextBlock x:Name="Tweaks_Detectando" Style="{StaticResource T.Label}" Margin="12,0,0,0" Foreground="{StaticResource B.TextDisabled}"
+                     Visibility="Collapsed" Text="{DynamicResource tweaks.estado.detectando}"/>
+        </StackPanel>
+        <CheckBox x:Name="Tweaks_PresetFiltro" Grid.Column="1" Style="{StaticResource Check}" FontWeight="Medium" Margin="12,0,0,0"
+                  VerticalAlignment="Center" Visibility="Collapsed"/>
+        <Button x:Name="Tweaks_PresetSair" Grid.Column="2" Style="{StaticResource Btn.Ghost}" Height="24" Padding="8,0" Margin="6,0,10,0"
+                FontSize="12" FontWeight="Medium" Visibility="Collapsed"
+                Content="{DynamicResource tweaks.preset.sair}" ToolTip="{DynamicResource tweaks.preset.sair.dica}"/>
+        <CheckBox x:Name="Tweaks_SelecionarCategoria" Grid.Column="3" Style="{StaticResource Check}" FontWeight="Medium" Margin="12,0,0,0"
+                  VerticalAlignment="Center" Content="{DynamicResource tweaks.selecionarCategoria}"
+                  ToolTip="{DynamicResource tweaks.selecionarCategoria.dica}"/>
+      </Grid>
+
+      <!-- Lista (vidro sem sombra, padding 0) -->
+      <Border Grid.Row="3" Margin="0,12,0,0" Style="{StaticResource Glass.Flat}" Padding="0" ClipToBounds="True">
+        <Grid>
+          <ItemsControl x:Name="Tweaks_Lista" Focusable="False"
+                        VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
+                        ScrollViewer.CanContentScroll="True">
+            <ItemsControl.Template>
+              <ControlTemplate TargetType="ItemsControl">
+                <ScrollViewer Focusable="False" CanContentScroll="True" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                              Padding="0,0,2,0">
+                  <ItemsPresenter/>
+                </ScrollViewer>
+              </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <VirtualizingStackPanel/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Tweaks.Row}">
+                  <StackPanel>
+                    <Grid Height="54" Margin="16,0,12,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="32"/>
+                        <ColumnDefinition Width="74"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <CheckBox Grid.Column="0" Uid="selecionar" Style="{StaticResource Toggle}" Margin="0,0,14,0"
+                                IsChecked="{Binding [Selecionado], Mode=TwoWay}" AutomationProperties.Name="{Binding [Nome]}"/>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="{Binding [EstadoDica]}">
+                        <TextBlock Style="{StaticResource T.CardTitle}" LineHeight="18" TextTrimming="CharacterEllipsis" Text="{Binding [Nome]}"/>
+                        <TextBlock Style="{StaticResource T.Label}" TextTrimming="CharacterEllipsis" Text="{Binding [Descricao]}"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ComboBox Uid="opcao" Style="{StaticResource Tweaks.Option}" Margin="0,0,14,0" VerticalAlignment="Center"
+                                  ItemsSource="{Binding [Opcoes]}" SelectedValuePath="[Id]" SelectedValue="{Binding [OpcaoSelecionada], Mode=TwoWay}"
+                                  ToolTip="{Binding [OpcaoAtivaNome]}" AutomationProperties.Name="{DynamicResource tweaks.opcao.rotulo}"
+                                  Visibility="{Binding [TemOpcoes], Converter={StaticResource Cv.BoolToVisibility}}">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                              <TextBlock Text="{Binding [Nome]}" TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Border Style="{StaticResource Badge}" Margin="0,0,14,0" ToolTip="{DynamicResource tweaks.linha.experimental.dica}"
+                                Visibility="{Binding [Experimental], Converter={StaticResource Cv.BoolToVisibility}}">
+                          <TextBlock VerticalAlignment="Center" Text="{DynamicResource tweaks.linha.experimental}"/>
+                        </Border>
+                        <Border Margin="0,0,14,0" ToolTip="{Binding [EstadoDica]}">
+                          <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                              <Setter Property="Visibility" Value="Collapsed"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding [Estado]}" Value="aplicado">
+                                  <Setter Property="Visibility" Value="Visible"/>
+                                  <Setter Property="TextElement.Foreground" Value="{StaticResource B.Text}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding [Estado]}" Value="parcial">
+                                  <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Border.Style>
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource T.Icon}" FontSize="10" Margin="0,0,5,0" Text="&#xE73E;"/>
+                            <TextBlock VerticalAlignment="Center" Text="{Binding [EstadoRotulo]}"/>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                      <Border Grid.Column="3" Style="{StaticResource Tag}" HorizontalAlignment="Right">
+                        <TextBlock VerticalAlignment="Center" Text="{Binding [TipoTag]}"/>
+                      </Border>
+                      <TextBlock Grid.Column="4" Style="{StaticResource T.Icon}" FontSize="14" HorizontalAlignment="Center" Margin="14,0,0,0" Width="18" TextAlignment="Center"
+                                 Text="&#xE72C;" Foreground="{StaticResource B.TextSecondary}" ToolTip="{DynamicResource tweaks.linha.reinicio}"
+                                 Visibility="{Binding [RequerReinicio], Converter={StaticResource Cv.BoolToVisibility}}"/>
+                      <Border Grid.Column="5" Style="{StaticResource Badge.Risk}" HorizontalAlignment="Right">
+                        <TextBlock VerticalAlignment="Center" Text="{Binding [RiscoRotulo]}"/>
+                      </Border>
+                      <Button Grid.Column="6" Uid="expandir" Style="{StaticResource Tweaks.InfoButton}" Margin="14,0,0,0" Content="&#xE946;"
+                              ToolTip="{DynamicResource tweaks.linha.detalhes}" AutomationProperties.Name="{DynamicResource tweaks.linha.detalhes}"/>
+                    </Grid>
+                    <Grid Margin="66,0,16,14" Visibility="{Binding [Expandido], Converter={StaticResource Cv.BoolToVisibility}}">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource Tweaks.DetailHeader}" Text="{DynamicResource tweaks.detalhe.oQueMuda}"/>
+                        <TextBlock Style="{StaticResource Tweaks.DetailText}" Text="{Binding [OQueMuda]}"/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource Tweaks.DetailHeader}" Text="{DynamicResource tweaks.detalhe.comoDesfazer}"/>
+                        <TextBlock Style="{StaticResource Tweaks.DetailText}" Text="{Binding [ComoDesfazer]}"/>
+                        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{StaticResource B.RiskMedFg}"
+                                   Text="{DynamicResource tweaks.linha.naoReversivel.dica}">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource T.Caption}">
+                              <Setter Property="Visibility" Value="Collapsed"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding [Reversivel]}" Value="False">
+                                  <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Estado vazio da busca / filtro -->
+          <StackPanel x:Name="Tweaks_Vazio" Margin="24,48,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource T.Icon}" FontSize="28" HorizontalAlignment="Center" Foreground="{StaticResource B.TextSecondary}" Text="&#xE721;"/>
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource T.Base}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center"
+                       Text="{DynamicResource tweaks.vazio.titulo}"/>
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource T.Label}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       Text="{DynamicResource tweaks.vazio.texto}"/>
+            <Button x:Name="Tweaks_LimparFiltros" Margin="0,14,0,0" Style="{StaticResource Btn.Secondary}" Height="30" FontSize="12"
+                    HorizontalAlignment="Center" Content="{DynamicResource tweaks.vazio.limpar}"/>
+          </StackPanel>
+
+          <!-- Manifesto vazio / ainda carregando -->
+          <StackPanel x:Name="Tweaks_SemManifesto" Margin="24,48,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource T.Icon}" FontSize="28" HorizontalAlignment="Center" Foreground="{StaticResource B.TextSecondary}" Text="&#xE7BA;"/>
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource T.Base}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center"
+                       Text="{DynamicResource tweaks.semManifesto.titulo}"/>
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource T.Label}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       Text="{DynamicResource tweaks.semManifesto.texto}"/>
+          </StackPanel>
+          <TextBlock x:Name="Tweaks_Carregando" Margin="24,48,24,24" Style="{StaticResource T.Label}" HorizontalAlignment="Center" VerticalAlignment="Top"
+                     Visibility="Collapsed" Text="{DynamicResource comum.carregando}"/>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============ RODAPE (60 px) ============ -->
+    <Border Grid.Row="1" Background="{StaticResource B.Footer}" BorderBrush="{StaticResource B.Divider}" BorderThickness="0,1,0,0" Padding="24,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" TextElement.Foreground="{StaticResource B.TextMuted}">
+          <TextBlock x:Name="Tweaks_RodapeSelecionados" Style="{StaticResource Tweaks.Number}"/>
+          <TextBlock x:Name="Tweaks_RodapeSelecionadosRotulo" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource B.TextMuted}"/>
+          <TextBlock Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource B.TextDisabled}" Text="{DynamicResource comum.separador}"/>
+          <TextBlock Margin="4,0,0,0" Style="{StaticResource T.Icon}" FontSize="14" Foreground="{StaticResource B.TextSecondary}" Text="&#xE72C;"/>
+          <TextBlock x:Name="Tweaks_RodapeReinicio" Margin="8,0,0,0" Style="{StaticResource Tweaks.Number}"/>
+          <TextBlock x:Name="Tweaks_RodapeReinicioRotulo" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource B.TextMuted}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="Tweaks_Desfazer" Style="{StaticResource Btn.Secondary}" Content="{DynamicResource tweaks.rodape.desfazer}"/>
+          <Button x:Name="Tweaks_Aplicar" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0" AutomationProperties.Name="{DynamicResource tweaks.rodape.aplicar}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock VerticalAlignment="Center" Text="{DynamicResource tweaks.rodape.aplicar}"/>
+              <TextBlock Margin="8,0,0,0" Style="{StaticResource T.Icon}" FontSize="13" Foreground="{StaticResource B.OnAccent}" Text="&#xE72A;"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

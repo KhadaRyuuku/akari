@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<title>Início — Painel</title>
+<script src="1d69fbb1-b4fd-4237-bf5b-d9be806717f0"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#0B0B0C}*{box-sizing:border-box}
+.win{font-family:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;color:#EDEDED;-webkit-font-smoothing:antialiased}.win button,.win input{font-family:inherit}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 48px),rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(24px)}
+.hv{transition:background-color .15s ease-out,border-color .15s ease-out}.hv:hover{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
+.num{font-family:'Segoe UI Variable Display','Segoe UI',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.02em}
+.mono{font-family:'Cascadia Mono','JetBrains Mono',Consolas,monospace}
+.b{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.lo{color:#A3B8A0;background:rgba(143,165,140,.14)}.md{color:#CFBA92;background:rgba(191,166,122,.14)}.hi{color:#D6A092;background:rgba(192,132,117,.16)}.nt{color:#B4B4B8;background:rgba(255,255,255,.07)}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;font-size:11px;color:#9A9A9E;border:1px solid rgba(255,255,255,.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease-out}
+.p{background:#D9D9DC;color:#0E0E0F}.p:hover{background:#E8E8EA;color:#0E0E0F}.s{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#EDEDED}.s:hover{background:rgba(255,255,255,.1);color:#EDEDED}
+.gh{background:transparent;color:#C9C9CC}.gh:hover{background:rgba(255,255,255,.06);color:#EDEDED}.dg{background:rgba(192,132,117,.12);border-color:rgba(192,132,117,.3);color:#D6A092}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:#D9D9DC}a:hover{color:#fff}
+</style>
+</helmet>
+<div class="win" style="position: relative; width: 1100px; height: 700px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); background: radial-gradient(900px 520px at 10% -10%, #2A2A2F 0%, rgba(42,42,47,0) 70%), radial-gradient(700px 460px at 108% 108%, #1F1F22 0%, rgba(31,31,34,0) 70%), #0F0F10">
+  <dc-import name="TitleBar" hint-size="100%,40px"></dc-import>
+  <div style="display: flex; flex: 1; min-height: 0">
+    <dc-import name="Sidebar" active="inicio" hint-size="220px,658px"></dc-import>
+    <main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+      <div style="flex: 1; min-height: 0; padding: 18px 24px; display: flex; flex-direction: column; gap: 14px">
+
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+          <div>
+            <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Painel</h1>
+            <p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #9A9A9E">Última otimização há 2 dias · preset Gamer · 12 itens aplicados</p>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <a href="Backup.dc.html" class="btn gh"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4h4"></path></svg>Restaurar backup</a>
+            <a href="Backup.dc.html" class="btn s"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.3-3.2 8-7.5 9.5-4.3-1.5-7.5-5.2-7.5-9.5V6z"></path><path d="M12 9v6M9 12h6"></path></svg>Criar ponto de restauração</a>
+          </div>
+        </div>
+
+        <section aria-label="Uso ao vivo" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div class="glass" style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; line-height: 16px; color: #9A9A9E"><span>CPU · 6 núcleos</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #A3B8A0"></span>ao vivo</span></div>
+            <div style="display: flex; align-items: baseline; gap: 4px"><span class="num" style="font-size: 44px; line-height: 48px">{{cpuNow}}</span><span style="font-size: 16px; color: #9A9A9E">%</span></div>
+            <svg sc-camel-view-box="0 0 240 24" sc-camel-preserve-aspect-ratio="none" style="width: 100%; height: 24px" aria-hidden="true"><polyline points="{{cpuPts}}" fill="none" stroke="#D9D9DC" stroke-opacity="0.7" stroke-width="1.5" vector-effect="non-scaling-stroke"></polyline></svg>
+          </div>
+          <div class="glass" style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: #9A9A9E"><span>RAM em uso</span><span>de 16 GB</span></div>
+            <div style="display: flex; align-items: baseline; gap: 4px"><span class="num" style="font-size: 44px; line-height: 48px">{{ram}}</span><span style="font-size: 16px; color: #9A9A9E">GB</span></div>
+            <div style="height: 24px; display: flex; align-items: center"><div style="width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden"><div style="width: {{ramPct}}%; height: 100%; border-radius: 999px; background: #D9D9DC; transition: width .2s ease-out"></div></div></div>
+          </div>
+          <div class="glass" style="padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: #9A9A9E"><span>Processos ativos</span><span>1.842 threads</span></div>
+            <div style="display: flex; align-items: baseline; gap: 4px"><span class="num" style="font-size: 44px; line-height: 48px">{{proc}}</span></div>
+            <div style="height: 24px; display: flex; align-items: center; font-size: 12px; color: #9A9A9E">56 a menos que antes da otimização</div>
+          </div>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <section class="glass" aria-label="Sistema" style="padding: 14px 16px">
+            <h2 style="margin: 0 0 8px; font-size: 13px; line-height: 18px; font-weight: 600">Sistema</h2>
+            <dl style="margin: 0; display: grid; grid-template-columns: 72px 1fr; row-gap: 6px; font-size: 13px; line-height: 18px">
+              <dt style="color: #9A9A9E">CPU</dt><dd style="margin: 0">AMD Ryzen 5 5600 · 6C/12T</dd>
+              <dt style="color: #9A9A9E">GPU</dt><dd style="margin: 0">NVIDIA GeForce RTX 3060 · 12 GB</dd>
+              <dt style="color: #9A9A9E">RAM</dt><dd style="margin: 0">16 GB DDR4 · 3200 MT/s</dd>
+              <dt style="color: #9A9A9E">Windows</dt><dd style="margin: 0">11 Pro 24H2 · build 26100</dd>
+              <dt style="color: #9A9A9E">Disco</dt><dd style="margin: 0">NVMe 1 TB · 412 GB livres</dd>
+            </dl>
+          </section>
+          <section class="glass" aria-label="Antes e depois" style="padding: 14px 16px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px">
+              <h2 style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 600">Antes × Depois</h2>
+              <span style="font-size: 12px; color: #9A9A9E">13/12 · preset Gamer</span>
+            </div>
+            <div style="display: flex; flex-direction: column">
+              <div style="display: flex; align-items: center; justify-content: space-between; height: 38px; border-bottom: 1px solid rgba(255,255,255,0.06)">
+                <span style="font-size: 13px; color: #9A9A9E">RAM em idle</span>
+                <span style="display: flex; align-items: baseline; gap: 10px"><s class="num" style="font-size: 14px; font-weight: 500; color: #85858A">2,9 GB</s><svg class="ic" sc-camel-view-box="0 0 24 24" style="color: #85858A; width: 14px; height: 14px" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg><span class="num" style="font-size: 22px">1,6 GB</span></span>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; height: 38px; border-bottom: 1px solid rgba(255,255,255,0.06)">
+                <span style="font-size: 13px; color: #9A9A9E">Processos em idle</span>
+                <span style="display: flex; align-items: baseline; gap: 10px"><s class="num" style="font-size: 14px; font-weight: 500; color: #85858A">168</s><svg class="ic" sc-camel-view-box="0 0 24 24" style="color: #85858A; width: 14px; height: 14px" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg><span class="num" style="font-size: 22px">112</span></span>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; height: 38px">
+                <span style="font-size: 13px; color: #9A9A9E">Serviços em execução</span>
+                <span style="display: flex; align-items: baseline; gap: 10px"><s class="num" style="font-size: 14px; font-weight: 500; color: #85858A">214</s><svg class="ic" sc-camel-view-box="0 0 24 24" style="color: #85858A; width: 14px; height: 14px" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg><span class="num" style="font-size: 22px">151</span></span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section aria-label="Presets" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div class="glass hv" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 600">Seguro</span><span class="b lo">Risco baixo</span></div>
+            <p style="margin: 0; font-size: 12px; line-height: 17px; color: #9A9A9E">Privacidade, limpeza e ajustes que não mexem em serviços.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px"><span style="font-size: 12px; color: #9A9A9E">38 itens · sem reinício</span><a href="Flow-Confirm.dc.html" class="btn s" style="height: 30px; padding: 0 12px; font-size: 12px">Aplicar</a></div>
+          </div>
+          <div class="glass hv" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; border-color: rgba(255,255,255,0.18)">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 600">Gamer</span><span class="b md">Risco médio</span></div>
+            <p style="margin: 0; font-size: 12px; line-height: 17px; color: #9A9A9E">Latência, prioridade de GPU, Game DVR e rede para jogos.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px"><span style="font-size: 12px; color: #9A9A9E">64 itens · 1 reinício</span><a href="Flow-Confirm.dc.html" class="btn p" style="height: 30px; padding: 0 12px; font-size: 12px">Aplicar</a></div>
+          </div>
+          <div class="glass hv" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 600">Extremo</span><span class="b hi">Risco alto</span></div>
+            <p style="margin: 0; font-size: 12px; line-height: 17px; color: #D6A092; display: flex; gap: 6px"><svg class="ic" sc-camel-view-box="0 0 24 24" style="width: 14px; height: 14px; margin-top: 1px" aria-hidden="true"><path d="M12 4 21 19.5H3z"></path><path d="M12 10v4M12 17h.01"></path></svg>Desliga mitigações e serviços do sistema. Só com ponto de restauração.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px"><span style="font-size: 12px; color: #9A9A9E">91 itens · 1 reinício</span><a href="Flow-Confirm.dc.html" class="btn s" style="height: 30px; padding: 0 12px; font-size: 12px">Revisar</a></div>
+          </div>
+        </section>
+      </div>
+
+      <footer style="height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.02); font-size: 12px; color: #9A9A9E">
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #A3B8A0"></span>Proteção do sistema ativa em C:</span>
+          <span>Último backup: 13/12 às 21:10</span>
+        </div>
+        <a href="Log.dc.html" class="btn gh" style="height: 30px; font-size: 12px"><svg class="ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h17v13h-17zM7.5 10l2.5 2-2.5 2M12.5 14.5h4"></path></svg>Log</a>
+      </footer>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:700}}">
+class Component extends DCLogic {
+  state = { cpu: [14, 18, 12, 22, 17, 25, 19, 16, 21, 13, 18, 15, 23, 19, 17, 14, 20, 18, 12, 16], ram: 5.8, proc: 112 };
+  componentDidMount() {
+    this.t = setInterval(() => {
+      const s = this.state;
+      const last = s.cpu[s.cpu.length - 1];
+      const next = Math.max(4, Math.min(58, Math.round(last + (Math.random() * 12 - 6))));
+      this.setState({ cpu: s.cpu.slice(1).concat(next), ram: Math.round((5.6 + Math.random() * 0.5) * 10) / 10, proc: 110 + Math.round(Math.random() * 5) });
+    }, 1500);
+  }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state || {};
+    const c = s.cpu || [12];
+    const pts = c.map((v, i) => (i * 240 / (c.length - 1)).toFixed(1) + ',' + (23 - v / 60 * 22).toFixed(1)).join(' ');
+    const ram = s.ram ?? 5.8;
+    return {
+      cpuNow: c[c.length - 1],
+      cpuPts: pts,
+      ram: ram.toFixed(1).replace('.', ','),
+      ramPct: Math.round(ram / 16 * 100),
+      proc: s.proc ?? 112
+    };
+  }
+}
+</script>
+
+
+</body></html>

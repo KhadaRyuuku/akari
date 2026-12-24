@@ -1,0 +1,41 @@
+{
+  "textos": {
+    "amostra.temp.desc": "Apaga temporários do usuário, do Windows e o cache de miniaturas.",
+    "amostra.rede.desc": "Reseta Winsock, pilha TCP/IP e cache DNS. Use quando a rede travar.",
+    "amostra.rede.nota": "Exige reinício",
+    "amostra.bloat.desc": "Remove apps pré-instalados da Store (Clipchamp, Notícias, Dicas…).",
+    "amostra.bloat.nota": "Reinstaláveis pela Microsoft Store",
+    "amostra.xbox.desc": "Desativa os serviços do Xbox. Quebra o Game Pass e o login Xbox.",
+    "amostra.xbox.nota": "Desfazer: definir os serviços como Manual",
+    "amostra.nvcache.desc": "Limpa os caches de shader do DirectX e da NVIDIA.",
+    "amostra.nvcache.nota": "Primeira abertura dos jogos fica mais lenta"
+  },
+  "scripts": [
+    { "id": "temp", "arquivo": "scripts/limpar-temp.bat", "descricao": "amostra.temp.desc", "risco": "baixo", "reiniciar": false, "reversivel": false, "secao": "scripts" },
+    { "id": "rede", "arquivo": "scripts/reset-rede.bat", "descricao": "amostra.rede.desc", "nota": "amostra.rede.nota", "risco": "medio", "reiniciar": true, "reversivel": false, "secao": "scripts" },
+    { "id": "bloat", "arquivo": "scripts/remover-bloatware.ps1", "descricao": "amostra.bloat.desc", "nota": "amostra.bloat.nota", "risco": "medio", "reiniciar": false, "reversivel": false, "secao": "scripts" },
+    { "id": "xbox", "arquivo": "scripts/desativar-servicos-xbox.ps1", "descricao": "amostra.xbox.desc", "nota": "amostra.xbox.nota", "risco": "alto", "reiniciar": false, "reversivel": false, "secao": "scripts" },
+    { "id": "nvcache", "arquivo": "scripts/limpar-cache-shaders.bat", "descricao": "amostra.nvcache.desc", "nota": "amostra.nvcache.nota", "risco": "baixo", "reiniciar": false, "reversivel": false, "secao": "scripts" }
+  ],
+  "codigo": [
+    "@echo off",
+    ":: Akari Optimizer — limpeza de temporários",
+    "setlocal",
+    "",
+    "echo Limpando %TEMP%...",
+    "del /f /s /q \"%TEMP%\\*\" >nul 2>&1",
+    "for /d %%D in (\"%TEMP%\\*\") do rd /s /q \"%%D\"",
+    "",
+    "echo Limpando %SystemRoot%\\Temp...",
+    "del /f /s /q \"%SystemRoot%\\Temp\\*\" >nul 2>&1",
+    "",
+    ":: Cache de miniaturas do Explorer",
+    "taskkill /f /im explorer.exe >nul",
+    "del /f /q \"%LocalAppData%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db\"",
+    "start explorer.exe",
+    "",
+    "echo Concluído.",
+    "endlocal",
+    "exit /b 0"
+  ]
+}

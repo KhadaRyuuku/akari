@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/i18n.schema.json",
+  "title": "Akari Optimizer v5 - i18n/<lang>.json e i18n/<lang>.manifest.json",
+  "description": "Dicionário plano chave -> texto. Chaves com pontos (nav.inicio, tweak.mmcss.nome). Placeholders no formato .NET {0}. Plural: <chave>.um (Count = 1) e <chave>.n (outros). Os dois idiomas têm exatamente as mesmas chaves e os mesmos placeholders.",
+  "type": "object",
+  "minProperties": 1,
+  "propertyNames": {
+    "pattern": "^[a-z][a-zA-Z0-9-]*(\\.[a-zA-Z0-9-]+)+$",
+    "maxLength": 120
+  },
+  "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+  }
+}

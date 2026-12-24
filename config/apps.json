@@ -1,0 +1,25 @@
+{
+  "$schema": "./schema/apps.schema.json",
+  "versao": 1,
+  "apps": [
+    { "id": "Brave.Brave", "nome": "Brave", "categoria": "navegadores", "fonte": "winget" },
+    { "id": "Mozilla.Firefox", "nome": "Firefox", "categoria": "navegadores", "fonte": "winget" },
+    { "id": "Valve.Steam", "nome": "Steam", "categoria": "jogos", "fonte": "winget" },
+    { "id": "EpicGames.EpicGamesLauncher", "nome": "Epic Games Launcher", "categoria": "jogos", "fonte": "winget" },
+    { "id": "Discord.Discord", "nome": "Discord", "categoria": "utilitarios", "fonte": "winget" },
+    { "id": "Microsoft.VisualStudioCode", "nome": "Visual Studio Code", "categoria": "dev", "fonte": "winget" },
+    { "id": "Git.Git", "nome": "Git", "categoria": "dev", "fonte": "winget" },
+    { "id": "Microsoft.WindowsTerminal", "nome": "Windows Terminal", "categoria": "dev", "fonte": "winget" },
+    { "id": "7zip.7zip", "nome": "7-Zip", "categoria": "utilitarios", "fonte": "winget" },
+    { "id": "voidtools.Everything", "nome": "Everything", "categoria": "utilitarios", "fonte": "winget" },
+    { "id": "OBSProject.OBSStudio", "nome": "OBS Studio", "categoria": "midia", "fonte": "winget" },
+    { "id": "VideoLAN.VLC", "nome": "VLC", "categoria": "midia", "fonte": "winget" },
+    { "id": "GeekUninstaller.GeekUninstaller", "nome": "Geek Uninstaller", "categoria": "ferramentas", "fonte": "winget", "nota": "catalogo.geekuninstaller-geekuninstaller.nota" },
+    { "id": "BitSum.ParkControl", "nome": "ParkControl", "categoria": "ferramentas", "fonte": "winget", "nota": "catalogo.bitsum-parkcontrol.nota" },
+    { "id": "CoderBag.QuickCPUx64", "nome": "Quick CPU", "categoria": "ferramentas", "fonte": "winget", "nota": "catalogo.coderbag-quickcpux64.nota" },
+    { "id": "Wagnardsoft.ISLC", "nome": "ISLC", "categoria": "ferramentas", "fonte": "winget", "nota": "catalogo.wagnardsoft-islc.nota" },
+    { "id": "TechPowerUp.NVCleanstall", "nome": "NVCleanstall", "categoria": "ferramentas", "fonte": "winget", "nota": "catalogo.techpowerup-nvcleanstall.nota" },
+    { "id": "9P8LTPGCBZXD", "nome": "Wintoys", "categoria": "ferramentas", "fonte": "msstore", "nota": "catalogo.9p8ltpgcbzxd.nota" },
+    { "id": "exm-free-tweaking-utility", "nome": "EXM Free Tweaking Utility", "categoria": "ferramentas", "fonte": "url", "site": "https://exmtweaks.com", "nota": "catalogo.exm-free-tweaking-utility.nota" }
+  ]
+}

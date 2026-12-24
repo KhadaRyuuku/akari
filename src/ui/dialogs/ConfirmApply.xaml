@@ -1,0 +1,153 @@
+<!--
+  Akari Optimizer v5 - ConfirmApply.xaml (dono: UI-Shell)
+  Overlay de confirmacao de aplicar/desfazer (ARCHITECTURE 16 e 22.5).
+  Etapa 1: grupos por risco (ConfirmGroup/ConfirmItem), reinicios, ponto de restauracao.
+  Etapa 2: segunda confirmacao dos itens de risco alto.
+-->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      x:Name="DlgConfirmApply_Root">
+  <Border Style="{StaticResource Dialog.Surface}" Width="600">
+    <Border Style="{StaticResource Dialog.Card}" KeyboardNavigation.TabNavigation="Cycle">
+      <Grid>
+        <!-- ============ ETAPA 1 ============ -->
+        <Grid x:Name="DlgConfirmApply_Step1">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <TextBlock x:Name="DlgConfirmApply_Title" Grid.Row="0" Style="{StaticResource T.DialogTitle}" TextWrapping="Wrap"/>
+          <TextBlock x:Name="DlgConfirmApply_Subtitle" Grid.Row="1" Margin="0,4,0,0" Style="{StaticResource T.Subtitle}" TextWrapping="Wrap"/>
+
+          <Border x:Name="DlgConfirmApply_ExtremoAviso" Grid.Row="2" Margin="0,12,0,0" Padding="12,9" CornerRadius="{StaticResource R.Control}"
+                  Background="{StaticResource B.WarnBg}" BorderBrush="{StaticResource B.WarnBorder}" BorderThickness="1" Visibility="Collapsed">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource T.Icon}" FontSize="14" VerticalAlignment="Top" Margin="0,1,0,0"
+                         Text="&#xE7BA;" Foreground="{StaticResource B.RiskMedFg}"/>
+              <TextBlock Grid.Column="1" Margin="10,0,0,0" Style="{StaticResource T.Label}" Foreground="{StaticResource B.WarnTitle}"
+                         TextWrapping="Wrap" Text="{DynamicResource dlg.confirmar.extremo.aviso}"/>
+            </Grid>
+          </Border>
+
+          <ScrollViewer Grid.Row="3" Margin="0,14,0,0" MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="DlgConfirmApply_Groups" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border x:Name="Box" Margin="0,0,0,10" Padding="12,8,12,6" CornerRadius="{StaticResource R.Control}"
+                          Background="{StaticResource B.CardSubtle}" BorderBrush="{StaticResource B.Divider}" BorderThickness="1">
+                    <StackPanel>
+                      <TextBlock x:Name="Header" Style="{StaticResource T.Caption}" FontWeight="SemiBold" Text="{Binding [Rotulo]}"/>
+                      <ItemsControl Margin="0,4,0,0" Focusable="False" ItemsSource="{Binding [Itens]}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid MinHeight="30">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                              </Grid.ColumnDefinitions>
+                              <CheckBox Grid.Column="0" Style="{StaticResource Check}" Foreground="{StaticResource B.Text}" FontSize="13"
+                                        VerticalAlignment="Center" IsChecked="{Binding [Marcado], Mode=TwoWay}" AutomationProperties.Name="{Binding [Nome]}">
+                                <TextBlock Text="{Binding [Nome]}" TextTrimming="CharacterEllipsis"/>
+                              </CheckBox>
+                              <TextBlock Grid.Column="1" Margin="8,0" Style="{StaticResource T.Icon}" FontSize="13" Text="&#xE72C;"
+                                         Foreground="{StaticResource B.TextSecondary}" ToolTip="{DynamicResource tweaks.linha.reinicio}"
+                                         Visibility="{Binding [RequerReinicio], Converter={StaticResource Cv.BoolToVisibility}}"/>
+                              <Border Grid.Column="2" Style="{StaticResource Badge.Risk}">
+                                <TextBlock Text="{Binding [RiscoRotulo]}" VerticalAlignment="Center"/>
+                              </Border>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding [Risco]}" Value="alto">
+                      <Setter TargetName="Box" Property="Background" Value="{StaticResource B.DangerBg}"/>
+                      <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource B.DangerBorder}"/>
+                      <Setter TargetName="Header" Property="Foreground" Value="{StaticResource B.RiskHighFg}"/>
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <StackPanel Grid.Row="4" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource T.Icon}" FontSize="13" Text="&#xE72C;" Foreground="{StaticResource B.TextSecondary}"/>
+              <TextBlock x:Name="DlgConfirmApply_Reinicio" Margin="8,0,0,0" Style="{StaticResource T.Label}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <CheckBox x:Name="DlgConfirmApply_Ponto" Margin="0,12,0,0" Style="{StaticResource Check}" FontSize="13"
+                      Foreground="{StaticResource B.Text}" ToolTipService.ShowOnDisabled="True"
+                      Content="{DynamicResource dlg.confirmar.ponto}"/>
+            <TextBlock x:Name="DlgConfirmApply_PontoDica" Margin="24,3,0,0" Style="{StaticResource T.Caption}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="DlgConfirmApply_ProtecaoAviso" Margin="24,4,0,0" Style="{StaticResource T.Caption}" TextWrapping="Wrap"
+                       Foreground="{StaticResource B.WarnText}" Visibility="Collapsed"/>
+          </StackPanel>
+
+          <Grid Grid.Row="5" Margin="0,18,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="DlgConfirmApply_Nenhum" Grid.Column="0" Style="{StaticResource T.Label}" Foreground="{StaticResource B.RiskMedFg}"
+                       VerticalAlignment="Center" Text="{DynamicResource dlg.confirmar.nenhum}" Visibility="Collapsed"/>
+            <Button x:Name="DlgConfirmApply_Cancel" Grid.Column="1" Style="{StaticResource Btn.Ghost}" Content="{DynamicResource comum.cancelar}"/>
+            <Button x:Name="DlgConfirmApply_Confirm" Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Btn.Primary}"/>
+          </Grid>
+        </Grid>
+
+        <!-- ============ ETAPA 2: risco alto ============ -->
+        <Grid x:Name="DlgConfirmApply_Step2" Visibility="Collapsed">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <TextBlock Style="{StaticResource T.Icon}" FontSize="16" Text="&#xE7BA;" Foreground="{StaticResource B.RiskHighFg}"/>
+            <TextBlock Margin="10,0,0,0" Style="{StaticResource T.DialogTitle}" Text="{DynamicResource dlg.confirmar.riscoAlto.titulo}"/>
+          </StackPanel>
+          <TextBlock Grid.Row="1" Margin="0,6,0,0" Style="{StaticResource T.Subtitle}" TextWrapping="Wrap"
+                     Text="{DynamicResource dlg.confirmar.riscoAlto.texto}"/>
+          <ScrollViewer Grid.Row="2" Margin="0,14,0,0" MaxHeight="320" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl x:Name="DlgConfirmApply_HighList" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Margin="0,0,0,8" Padding="12,9" CornerRadius="{StaticResource R.Control}"
+                          Background="{StaticResource B.DangerBg}" BorderBrush="{StaticResource B.DangerBorder}" BorderThickness="1">
+                    <StackPanel>
+                      <TextBlock Style="{StaticResource T.CardTitle}" Text="{Binding [Nome]}" TextWrapping="Wrap"/>
+                      <TextBlock Margin="0,6,0,0" Style="{StaticResource T.Caption}" FontWeight="SemiBold"
+                                 Text="{DynamicResource tweaks.detalhe.oQueMuda}"/>
+                      <TextBlock Margin="0,2,0,0" Style="{StaticResource T.Mono}" Foreground="{StaticResource B.TextMuted}"
+                                 TextWrapping="Wrap" Text="{Binding [OQueMuda]}"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <StackPanel Grid.Row="3" Margin="0,16,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="DlgConfirmApply_Back" Style="{StaticResource Btn.Ghost}" Content="{DynamicResource comum.voltar}"/>
+            <Button x:Name="DlgConfirmApply_ConfirmHigh" Margin="8,0,0,0" Style="{StaticResource Btn.Danger}"
+                    Content="{DynamicResource dlg.confirmar.aplicarMesmoAssim}"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+  </Border>
+</Grid>

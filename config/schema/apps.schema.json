@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/apps.schema.json",
+  "title": "Akari Optimizer v5 - config/apps.json",
+  "description": "Catálogo da tela Apps. fonte=winget: id é o ID do winget. fonte=msstore: id é o ProductId da Store (instalado com winget -s msstore). fonte=url: id é um slug; com url exige sha256 (download fixado e conferido); sem url é só link do site oficial (ex.: EXM). nome é o nome de marca, exibido como está (não é chave i18n).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "apps"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "apps": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/app" }
+    }
+  },
+  "definitions": {
+    "i18nKey": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]*(\\.[a-zA-Z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "https": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$",
+      "maxLength": 500
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome", "categoria", "fonte"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*$",
+          "maxLength": 128
+        },
+        "nome": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "categoria": {
+          "description": "Nome exibido: chave i18n categoria.app.<id>. 'ferramentas' inclui as ferramentas de terceiros do pack.",
+          "enum": ["navegadores", "jogos", "dev", "utilitarios", "midia", "ferramentas"]
+        },
+        "fonte": { "enum": ["winget", "msstore", "url"] },
+        "url": { "$ref": "#/definitions/https" },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "site": { "$ref": "#/definitions/https" },
+        "versao": { "type": "string", "pattern": "^[0-9A-Za-z.+_-]+$", "maxLength": 40 },
+        "argumentos": {
+          "description": "Argumentos do instalador baixado (fonte=url). Sem argumentos o instalador abre visível.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9/=:._-]+$" }
+        },
+        "nota": { "$ref": "#/definitions/i18nKey" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["fonte"], "properties": { "fonte": { "const": "winget" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^[A-Za-z0-9][A-Za-z0-9_+-]*(\\.[A-Za-z0-9_+-]+)+$" },
+              "url": false, "sha256": false, "argumentos": false
+            }
+          }
+        },
+        {
+          "if": { "required": ["fonte"], "properties": { "fonte": { "const": "msstore" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^[A-Z0-9]{12}$" },
+              "url": false, "sha256": false, "argumentos": false
+            }
+          }
+        },
+        {
+          "if": { "required": ["fonte"], "properties": { "fonte": { "const": "url" } } },
+          "then": {
+            "properties": { "id": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } },
+            "anyOf": [
+              { "required": ["url", "sha256"] },
+              {
+                "required": ["site"],
+                "properties": { "url": false, "sha256": false, "argumentos": false, "versao": false }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

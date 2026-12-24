@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PESTER_VERSION: 5.7.1
+  PSSA_VERSION: 1.25.0
+
+jobs:
+  verify:
+    name: Format, lint, tests and package smoke test
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        # Windows PowerShell 5.1: the same runtime as the app
+        shell: powershell
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Cache PowerShell modules
+        id: modcache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~\Documents\WindowsPowerShell\Modules
+          key: psmodules-${{ runner.os }}-pester-${{ env.PESTER_VERSION }}-pssa-${{ env.PSSA_VERSION }}
+
+      - name: Install Pester and PSScriptAnalyzer
+        if: steps.modcache.outputs.cache-hit != 'true'
+        run: |
+          Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name Pester -RequiredVersion $env:PESTER_VERSION -Force -SkipPublisherCheck -Scope CurrentUser
+          Install-Module -Name PSScriptAnalyzer -RequiredVersion $env:PSSA_VERSION -Force -SkipPublisherCheck -Scope CurrentUser
+
+      - name: Show tool versions
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          (Get-Module -ListAvailable Pester | Where-Object { $_.Version -eq [version]$env:PESTER_VERSION }).Version.ToString()
+          (Get-Module -ListAvailable PSScriptAnalyzer | Where-Object { $_.Version -eq [version]$env:PSSA_VERSION }).Version.ToString()
+
+      - name: Encoding and line endings (Format -Check)
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Format-AkariFiles.ps1 -Check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Lint (PSScriptAnalyzer)
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Invoke-AkariLint.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Tests (Pester, src/core coverage >= 80% once src/core has code)
+        run: |
+          # Coverage needs at least one file in src/core; before that the run is tests only.
+          $core = @(Get-ChildItem -Path .\src\core -Filter *.ps1 -ErrorAction SilentlyContinue)
+          if ($core.Count -gt 0) {
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Invoke-AkariTests.ps1 -Coverage
+          } else {
+            Write-Output 'src/core has no .ps1 yet: running tests without the coverage gate.'
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Invoke-AkariTests.ps1
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package smoke test (Compile -SkipTools)
+        if: hashFiles('src/main.ps1') != ''
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Compile.ps1 -SkipTools
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem .\dist -File | Format-Table Name, Length
+
+      - name: Release build (tools downloaded and pinned by SHA256)
+        if: hashFiles('src/main.ps1') != ''
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Compile.ps1 -Version 5.0.0 -OutDir .\dist\release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Validate release artifacts (bootstrap and SHA256SUMS)
+        if: hashFiles('src/main.ps1') != ''
+        run: |
+          $dir = Resolve-Path .\dist\release
+          $bytes = [System.IO.File]::ReadAllBytes("$dir\bootstrap.ps1")
+          if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { throw 'dist bootstrap.ps1 has a BOM (breaks irm | iex)' }
+          if (@($bytes | Where-Object { $_ -gt 127 }).Count -gt 0) { throw 'dist bootstrap.ps1 is not ASCII' }
+          $text = [System.Text.Encoding]::ASCII.GetString($bytes)
+          if ($text -match '@@AKARI_') { throw 'dist bootstrap.ps1 still has a placeholder' }
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseInput($text, [ref]$null, [ref]$errors)
+          if ($errors.Count -gt 0) { $errors | ForEach-Object { $_.Message }; throw 'dist bootstrap.ps1 does not parse on PowerShell 5.1' }
+          $zipHash = (Get-FileHash "$dir\akari-v5.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($text -notmatch ("AkariBootStampSha256 = '" + $zipHash + "'")) { throw 'the stamped hash is not the hash of akari-v5.zip' }
+          $sums = [System.IO.File]::ReadAllText("$dir\SHA256SUMS")
+          if ($sums -match "`r" -or -not $sums.EndsWith("`n")) { throw 'SHA256SUMS must use LF line endings' }
+          $lines = @($sums.TrimEnd("`n") -split "`n")
+          if ($lines.Count -ne 2) { throw 'SHA256SUMS must list akari-v5.zip and bootstrap.ps1' }
+          foreach ($line in $lines) {
+            if ($line -cnotmatch '^([0-9a-f]{64})  (akari-v5\.zip|bootstrap\.ps1)\z') { throw "bad SHA256SUMS line: $line" }
+            $actual = (Get-FileHash (Join-Path $dir $Matches[2]) -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $Matches[1]) { throw "SHA256SUMS does not match $($Matches[2])" }
+          }
+          Write-Output 'release artifacts OK'
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: ignore

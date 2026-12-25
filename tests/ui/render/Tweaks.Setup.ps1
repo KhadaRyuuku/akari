@@ -70,7 +70,7 @@ $setup = {
             $sidebar = $window.FindName('Main_Sidebar')
             $sidebar.Width = [double]$sidebar.FindResource('S.SidebarCollapsed')
             $sidebar.Padding = [System.Windows.Thickness]::new(8, 10, 8, 10)
-            foreach ($n in 'Main_NavPainel', 'Main_NavTweaks', 'Main_NavApps', 'Main_NavGpu', 'Main_NavScripts', 'Main_NavBackup', 'Main_NavLog', 'Main_NavConfig') {
+            foreach ($n in 'Main_NavPainel', 'Main_NavDiagnostico', 'Main_NavTweaks', 'Main_NavApps', 'Main_NavGpu', 'Main_NavScripts', 'Main_NavBackup', 'Main_NavLog', 'Main_NavConfig') {
                 $window.FindName($n).HorizontalContentAlignment = [System.Windows.HorizontalAlignment]::Center
             }
             $window.FindName('Main_AdminText').Visibility = [System.Windows.Visibility]::Collapsed

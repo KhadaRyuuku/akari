@@ -10,6 +10,7 @@ irm https://github.com/KhadaRyuuku/akari/releases/latest/download/bootstrap.ps1 
 ## O que tem
 
 - **Painel** com CPU, RAM e processos ao vivo e o comparativo *Antes × Depois* medido na sua máquina.
+- **Diagnóstico** do PC: 28 checagens que só leem (memória, disco, rede, drivers, atualizações) e apontam o que resolve cada achado. Veja a [lista](docs/DIAGNOSTICO.md).
 - **Tweaks** declarativos (registro, scripts, serviços), cada um com risco, "o que muda" e "como desfazer".
 - **Presets** Seguro, Gamer e Extremo; o Extremo sempre abre a revisão antes de aplicar.
 - **Apps** via winget, **GPU** (perfis NVIDIA ou guia AMD), **Scripts** de manutenção e atalhos do Windows.

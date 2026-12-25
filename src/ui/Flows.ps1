@@ -388,7 +388,7 @@ function Invoke-AkariApplyFlow {
     .PARAMETER Preset
         seguro, gamer or extremo.
     .PARAMETER Source
-        painel, tweaks, backup or gpu (history origin).
+        painel, tweaks, backup, gpu or diagnostico (history origin).
     .PARAMETER Opcoes
         Tweak id -> option id.
     .PARAMETER Unchecked
@@ -407,7 +407,7 @@ function Invoke-AkariApplyFlow {
         [ValidateSet('seguro', 'gamer', 'extremo')]
         [string]$Preset,
 
-        [ValidateSet('painel', 'tweaks', 'backup', 'gpu')]
+        [ValidateSet('painel', 'tweaks', 'backup', 'gpu', 'diagnostico')]
         [string]$Source,
 
         [hashtable]$Opcoes,
@@ -469,7 +469,7 @@ function Invoke-AkariApplyJob {
     $acao = 'desfazer'
     $titleKey = 'dlg.progresso.titulo.desfazer'
     if ($action -eq 'Apply') { $acao = 'aplicar'; $titleKey = 'dlg.progresso.titulo.aplicar' }
-    $completion = @{ Handler = 'flow'; Acao = $acao; Kind = 'batch'; Refresh = @('Tweaks', 'Painel', 'Backup', 'Gpu') }
+    $completion = @{ Handler = 'flow'; Acao = $acao; Kind = 'batch'; Refresh = @('Tweaks', 'Painel', 'Backup', 'Gpu', 'Diagnostico') }
     [void](Start-AkariFlowJob -Name 'apply' -Title (Get-AkariText -Key $titleKey) -Cancelable -Arguments $arguments -Completion $completion -ScriptBlock {
             param($Job, $Arguments)
             $batch = @{ Tweak = $Arguments.Tweaks; Action = $Arguments.Action; Job = $Job }
@@ -913,7 +913,7 @@ function Invoke-AkariBackupRestoreJob {
         [switch]$Gpu
     )
     if (Test-AkariFlowBusy) { return }
-    $completion = @{ Handler = 'flow'; Acao = 'restaurar'; Kind = 'batch'; Gpu = [bool]$Gpu; Refresh = @('Tweaks', 'Painel', 'Backup', 'Gpu') }
+    $completion = @{ Handler = 'flow'; Acao = 'restaurar'; Kind = 'batch'; Gpu = [bool]$Gpu; Refresh = @('Tweaks', 'Painel', 'Backup', 'Gpu', 'Diagnostico') }
     [void](Start-AkariFlowJob -Name 'restore' -Title (Get-AkariText -Key 'dlg.progresso.titulo.restaurar') -Arguments @{ Id = $SessionId } -Completion $completion -ScriptBlock {
             param($Job, $Arguments)
             Restore-AkariBackupSession -Id $Arguments.Id -Job $Job

@@ -422,6 +422,35 @@ function Show-AkariPainelLastBackup {
     $UI.Painel_UltimoBackup.Text = Get-AkariText -Key 'painel.rodape.ultimoBackup' -Arguments @((Format-AkariDate -Date $when -Format dataCurta), (Format-AkariDate -Date $when -Format hora))
 }
 
+function Format-AkariPainelHealth {
+    <#
+    .SYNOPSIS
+        Text of the "Saude do PC" card: "3 pedem atencao . 5 vale conferir . leitura de hoje 14:02".
+    .PARAMETER Leitura
+        { Resumo; Data } of the last saved reading, or $null.
+    .PARAMETER Now
+        Reference time (default: now).
+    .OUTPUTS
+        System.String
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [AllowNull()]
+        [object]$Leitura,
+
+        [System.Nullable[datetime]]$Now
+    )
+    if ($null -eq $Leitura) { return (Get-AkariText -Key 'painel.saude.nunca') }
+    $ref = Get-Date
+    if ($null -ne $Now) { $ref = [datetime]$Now }
+    $data = [datetime]$Leitura.Data
+    $hora = Format-AkariDate -Date $data -Format hora
+    if ($data.Date -eq $ref.Date) { $quando = Get-AkariText -Key 'painel.saude.hoje' -Arguments @($hora) }
+    else { $quando = Get-AkariText -Key 'painel.saude.data' -Arguments @((Format-AkariDate -Date $data -Format dataCurta), $hora) }
+    return ('{0}{1}{2}' -f (Get-AkariDiagnosticoCountText -Resumo $Leitura.Resumo), (Get-AkariText -Key 'comum.separador'), $quando)
+}
+
 function Show-AkariPainelComparison {
     <#
     .SYNOPSIS
@@ -661,11 +690,17 @@ function Invoke-AkariPainelDataJob {
             try { $last = Get-AkariLastApply } catch { Write-Verbose ('painel history: ' + $_.Exception.Message) }
             $comparison = $null
             try { $comparison = Get-AkariStatsComparison } catch { Write-Verbose ('painel stats: ' + $_.Exception.Message) }
+            $saude = $null
+            try {
+                $leitura = Get-AkariDiagnostico
+                if ($null -ne $leitura) { $saude = [pscustomobject]@{ Data = $leitura.Data; Resumo = (Get-AkariDiagnosticoResumo -Resultado @($leitura.Resultados)) } }
+            } catch { Write-Verbose ('painel checkup: ' + $_.Exception.Message) }
             [pscustomobject]@{
                 Protection   = (Get-AkariSystemProtection)
                 LastApply    = $last
                 Comparison   = $comparison
                 UltimoBackup = $newest
+                Saude        = $saude
             }
         } -OnDone { param($Result) Complete-AkariPainelData -Result $Result }
     } catch {
@@ -704,7 +739,7 @@ function Show-AkariPainelData {
     .SYNOPSIS
         Applies the data job result to the header, the Antes x Depois card and the footer.
     .PARAMETER Data
-        { Protection; LastApply; Comparison; UltimoBackup } or $null (job failed: the texts
+        { Protection; LastApply; Comparison; UltimoBackup; Saude } or $null (job failed: the texts
         already shown stay; a subtitle never read says the history could not be read).
     #>
     [CmdletBinding()]
@@ -727,6 +762,9 @@ function Show-AkariPainelData {
     else { $protection = (Get-AkariShellState).Protection }
     Show-AkariPainelProtection -Protection $protection -Read $true
     Show-AkariPainelLastBackup -Date (Get-AkariObjectValue -InputObject $Data -Name 'UltimoBackup')
+    $UI.Painel_SaudeTexto.Text = Format-AkariPainelHealth -Leitura (Get-AkariObjectValue -InputObject $Data -Name 'Saude')
+    # The screen reader says the name of the button, not the text inside it
+    [System.Windows.Automation.AutomationProperties]::SetName($UI.Painel_Saude, ('{0}: {1}' -f (Get-AkariText -Key 'painel.saude.titulo'), $UI.Painel_SaudeTexto.Text))
 }
 
 # ---------------------------------------------------------------- idle measurement
@@ -967,6 +1005,7 @@ function Initialize-AkariPainelPage {
     $UI.Painel_RestaurarBackup.Add_Click({ Invoke-AkariNavigation -Name 'Backup' })
     $UI.Painel_CriarPonto.Add_Click({ Invoke-AkariRestorePointFlow })
     $UI.Painel_Log.Add_Click({ Invoke-AkariNavigation -Name 'Log' })
+    $UI.Painel_Saude.Add_Click({ Invoke-AkariNavigation -Name 'Diagnostico' })
     $UI.Painel_AdMedir.Add_Click({ Invoke-AkariPainelMeasure -Rotulo 'antes' })
     $UI.Painel_AdMedirDepois.Add_Click({ Invoke-AkariPainelMeasure -Rotulo 'depois' })
     $UI.Painel_AdCancelar.Add_Click({ Request-AkariPainelMeasureCancel })

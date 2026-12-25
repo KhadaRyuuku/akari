@@ -196,3 +196,34 @@ Cada página tem `docs/screens/<pagina>-comparacao.png` (design × render do XAM
 - **Contexto:** o `Set-Acl` grava o descritor inteiro. Trocar só o dono em uma segunda chamada devolvia as permissões herdadas, e o instalador recusava a própria pasta.
 - **Escolha:** dono e regras vão juntos, e uma recusa do Windows para a instalação com a mensagem na tela. Os testes que usam permissões de verdade rodam como administrador, o que o CI já faz; sem administrador eles são pulados.
 - **Descartada:** afrouxar a checagem da pasta, que é o que impede outro programa de trocar os arquivos que rodam como administrador.
+
+### D-034 · Diagnóstico do PC: como as checagens rodam
+- **Contexto:** o adendo pede 28 checagens em paralelo, com 5 s por checagem e menos de 10 s no total, sem travar o app.
+- **Escolha:** cada checagem é uma função em `src/core/checks/<id>.ps1`, carregada só pelo id já validado do manifesto. `winget` e o estado dos tweaks têm 9 s e começam primeiro, porque são os mais lentos. Só `integridade` é exclusiva da verificação profunda; o desgaste e a temperatura do disco entram nela também.
+- **Quando lê de novo:** depois de aplicar ou desfazer algo a leitura fica velha. Ela roda outra vez na hora, se a página estiver aberta, ou na próxima visita, mesmo que o app tenha sido fechado no meio. Se a ação aconteceu durante uma leitura, ela é refeita ao terminar.
+- **Descartada:** ler ao abrir o app, porque atrasaria a abertura de quem nem usa a página.
+
+### D-035 · O que conta como achado
+- **Honestidade antes de quantidade:** dispositivo desativado de propósito ou desconectado não é erro de driver; 1 Gbps em placa de 2,5 Gbps está certo; a falta do valor do HAGS quer dizer que o driver não oferece, e não que está desligado.
+- **Memória abaixo da nominal em notebook** é "Vale conferir" e não fala em XMP: o limite costuma ser do processador, e a BIOS não deixa mudar.
+- **Sem botão de corrigir:** VBS (é proteção; o texto mostra os dois lados), TRIM e `useplatformclock` (a v5 não tem tweak para eles; o texto traz o comando), BIOS e tempo ligado.
+- **Reaplicar:** entram os tweaks cuja última ação no histórico foi aplicar e que agora estão "não aplicados". "Parcial" só conta para os de registro, em que a leitura é exata. Quando dois tweaks gravam o mesmo valor, ele pertence ao último aplicado: reaplicar o outro desfaria esse.
+- **Achado da verificação profunda:** a leitura rápida não olha o desgaste do disco nem os arquivos do Windows, então não pode dizer que foram resolvidos. O achado fica, com a data, até a próxima profunda.
+- **Captura do Windows ligada** é o padrão de fábrica e não grava nada sozinha. Aparece como "Captura ligada", e não como gravação em segundo plano.
+- **Plano Equilibrado em Ryzen 9 X3D** (7900X3D, 7950X3D, 9900X3D, 9950X3D) não é achado: é ele que estaciona os núcleos sem 3D V-Cache durante o jogo. Não achei um documento oficial da AMD; a escolha segue [este resumo](https://windowsforum.com/news/amd-ryzen-dual-ccd-x3d-gaming-why-windows-balanced-power-plan-matters.449796/) e relatos de quem usa, por isso a leitura sai como "Provável".
+- **Ajustes recomendados do rodapé:** só risco baixo, reversíveis e fora de experimental e avançado. Risco alto ligado a um achado aparece desmarcado na confirmação.
+
+### D-036 · Leituras salvas
+- São dados do app, e não mudança no Windows: também são gravadas no modo simulação. Ficam as 30 últimas.
+- A pasta `diagnosticos` só é criada na primeira leitura, para não dar erro na abertura quando a pasta de dados está trancada e o app roda sem administrador.
+- O relatório copiado passa por um filtro de nome de usuário, nome do PC, pastas, SID, e-mail, IP e MAC.
+
+### D-037 · Diagnóstico na interface
+- Não há PNG de design para a página. Ela usa os mesmos componentes da Tweaks e é comparada com `design/png/02-tweaks.png`.
+- O card "Saúde do PC" fica no fim do Painel, em uma linha, para não tirar do lugar o que foi aprovado no design nem criar rolagem em 1100×700.
+- **Pack antigo:** a lógica de `saude.ps1` e `detector.ps1` foi aproveitada (lista em `docs/MIGRACAO.md`). As checagens de estragos de packs antigos continuam no script "Verificação de saúde do sistema" da Manutenção.
+- **Branch e versão:** `release/v5.1.0`, porque um branch `v5.1.0` se confundiria com a tag. O app passa a se identificar como 5.1.0. Nenhum release foi criado.
+
+### D-038 · Módulos do PowerShell com o app como administrador
+- **Contexto:** a lista padrão de módulos começa em `Documentos\WindowsPowerShell\Modules`, que qualquer programa do usuário pode escrever. Um módulo plantado ali com o nome de um comando do Windows rodaria como administrador. Achado na revisão da v5.1; já existia na v5.0.0.
+- **Escolha:** a etapa elevada do `bootstrap.ps1` usa só os módulos do Windows, e o `main.ps1`, os do Windows e de Arquivos de Programas (onde o módulo do winget é instalado para todos).

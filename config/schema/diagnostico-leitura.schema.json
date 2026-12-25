@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/diagnostico-leitura.schema.json",
+  "title": "Akari Optimizer v5 - %ProgramData%\\Akari\\diagnosticos\\AAAA-MM-DD_HHmm.json",
+  "description": "Uma leitura do Diagnóstico, já comparada com a anterior. 'ultimos' guarda a última resposta conclusiva de cada checagem, pra comparação da próxima leitura. 'profundos' guarda os achados que só a verificação profunda vê, até a próxima profunda responder.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "data", "profunda", "duracaoMs", "idioma", "primeira", "ultimos", "resultados", "profundos"],
+  "properties": {
+    "versao": { "const": 1 },
+    "data": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}" },
+    "profunda": { "type": "boolean" },
+    "duracaoMs": { "type": "integer", "minimum": 0 },
+    "idioma": { "enum": ["pt-BR", "en"] },
+    "primeira": { "type": "boolean" },
+    "ultimos": {
+      "type": "object",
+      "additionalProperties": { "enum": ["atencao", "conferir", "ok"] }
+    },
+    "resultados": { "type": "array", "items": { "$ref": "#/definitions/resultado" } },
+    "profundos": { "type": "array", "items": { "$ref": "#/definitions/resultado" } }
+  },
+  "definitions": {
+    "resultado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "confianca", "agora", "esperado", "evidencia", "argumentos", "contagem", "mudanca", "dados", "tweaks", "profundo", "resolver", "lidoEm"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "status": { "enum": ["atencao", "conferir", "ok", "indisponivel", "erro"] },
+        "confianca": { "enum": ["confirmado", "provavel"] },
+        "agora": { "type": "string" },
+        "esperado": { "type": "string" },
+        "evidencia": { "type": "string", "pattern": "^diag\\.[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+$" },
+        "argumentos": { "type": "array" },
+        "contagem": { "anyOf": [{ "type": "null" }, { "type": "integer" }] },
+        "mudanca": { "enum": ["", "novo", "resolvido", "igual"] },
+        "dados": { "type": "object" },
+        "tweaks": { "type": "array", "items": { "type": "string" } },
+        "profundo": { "type": "boolean" },
+        "resolver": { "type": "string", "pattern": "^(diag\\.[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+)?$" },
+        "lidoEm": { "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}" }] }
+      }
+    }
+  }
+}

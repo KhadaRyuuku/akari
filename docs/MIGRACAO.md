@@ -113,6 +113,9 @@ Na v5: 65 tweaks, 11 scripts, 29 atalhos, 19 apps, 1 perfil NVIDIA, 22 itens no 
 - Limpeza profunda: Lixeira, cache de shader e WinSxS viraram parâmetros desligados por padrão (cache de shader e WinSxS têm itens próprios).
 - Estado entre aplicar e desfazer (TCP, plano de energia, opções de energia ocultas, energia USB/ASPM/disco, core unparking, MSI, ULPS, DNS, Nagle, adaptador de rede, USB/HID, apps removidos, cache de shader) fica em %ProgramData%\Akari\estado\<id>.json: o desfazer volta o valor exato de antes e só cai no padrão do Windows sem esse registro.
 - Revisão do PR #3: MSI desfaz por valor original de cada chave (.reg só como extra); limpezas não seguem junction/symlink; dispositivos fantasmas sem Bluetooth; Corrigir packs antigos mantém SysMain desativado e volta Win32PrioritySeparation a 2; OneDrive não desinstala com pastas do usuário dentro dele; To Do, Gravador de Som e Assistência Rápida foram para o perfil agressivo; HAGS inclui Intel (Arc).
+- Diagnóstico (v5.1), de saude.ps1: HAGS, plano de energia, TRIM, memória e useplatformclock viraram checagens da página. O que procura estragos de packs antigos (Defender, Windows Update, pagefile, Prefetch, serviços) continua no script saude da Manutenção.
+- Diagnóstico (v5.1), de detector.ps1: tempo ligado, pente único, velocidade da memória, idade do driver de vídeo, data da BIOS, saúde e espaço do disco, TRIM, Hz do monitor e Windows em HD. A nota de honestidade foi mantida: gargalo de hardware não se resolve com registro, então esses achados levam a um guia ou a uma explicação, nunca a um tweak.
+- Diagnóstico (v5.1), de corrigir.ps1: nada virou checagem nova. A lição de comparar valor exato, e não qualquer texto parecido com desligado, foi seguida na leitura do fsutil e do bcdedit.
 
 ## Não migrado (motivo)
 
@@ -373,8 +376,8 @@ Na v5: 65 tweaks, 11 scripts, 29 atalhos, 19 apps, 1 perfil NVIDIA, 22 itens no 
 | _scripts/debloat.ps1 | 129 | comando | `Save-Estado apps-removidos $registro` | aplicar | `tweak:apps-remover-seguro;tweak:apps-remover-agressivo` | migrado |
 | _scripts/debloat.ps1 |  | arquivo | `_scripts/debloat.ps1` | aplicar | `tweak:apps-remover-seguro;tweak:apps-remover-agressivo` | migrado |
 | _scripts/desfazer-tudo.ps1 |  | arquivo | `_scripts/desfazer-tudo.ps1` | aplicar | `ui:Backup > Desfazer tudo` | migrado |
-| _scripts/detector.ps1 | 122 | comando | `fsutil.exe behavior query DisableDeleteNotify` | aplicar | `script:detector-hardware;src:core/Stats.ps1` | migrado |
-| _scripts/detector.ps1 |  | arquivo | `_scripts/detector.ps1` | aplicar | `script:detector-hardware;src:core/Stats.ps1` | migrado |
+| _scripts/detector.ps1 | 122 | comando | `fsutil.exe behavior query DisableDeleteNotify` | aplicar | `script:detector-hardware;src:core/Stats.ps1;src:core/Diagnostico.ps1` | migrado |
+| _scripts/detector.ps1 |  | arquivo | `_scripts/detector.ps1` | aplicar | `script:detector-hardware;src:core/Stats.ps1;src:core/Diagnostico.ps1` | migrado |
 | _scripts/estado/apps-removidos.json |  | arquivo | `_scripts/estado/apps-removidos.json` | aplicar | `nao` | nao-migrado |
 | _scripts/estado/servicos.json |  | arquivo | `_scripts/estado/servicos.json` | aplicar | `nao` | nao-migrado |
 | _scripts/estado/shadercache.json |  | arquivo | `_scripts/estado/shadercache.json` | aplicar | `nao` | nao-migrado |
@@ -438,22 +441,22 @@ Na v5: 65 tweaks, 11 scripts, 29 atalhos, 19 apps, 1 perfil NVIDIA, 22 itens no 
 | _scripts/restore-point.ps1 | 32 | comando | `Remove-ItemProperty -LiteralPath HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore -Name SystemRestorePointCreationFrequency ` | aplicar | `backup:New-AkariRestorePoint` | migrado |
 | _scripts/restore-point.ps1 | 33 | comando | `Set-ItemProperty -LiteralPath HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore -Name SystemRestorePointCreationFrequency -Va` | aplicar | `backup:New-AkariRestorePoint` | migrado |
 | _scripts/restore-point.ps1 |  | arquivo | `_scripts/restore-point.ps1` | aplicar | `backup:New-AkariRestorePoint` | migrado |
-| _scripts/saude.ps1 | 101 | tabela | `$servicos:Ndu` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 102 | tabela | `$servicos:Audiosrv` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 103 | tabela | `$servicos:AudioEndpointBuilder` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 104 | tabela | `$servicos:BITS` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 105 | tabela | `$servicos:CryptSvc` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 106 | tabela | `$servicos:Dhcp` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 107 | tabela | `$servicos:Dnscache` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 108 | tabela | `$servicos:Themes` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 109 | tabela | `$servicos:WSearch` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 110 | tabela | `$servicos:EventLog` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 111 | tabela | `$servicos:nvlddmkm` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 137 | comando | `powercfg /getactivescheme` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 147 | comando | `netsh int tcp show global` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 166 | comando | `fsutil.exe behavior query DisableDeleteNotify` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 | 197 | comando | `bcdedit.exe /enum {current}` | aplicar | `script:saude` | migrado |
-| _scripts/saude.ps1 |  | arquivo | `_scripts/saude.ps1` | aplicar | `script:saude` | migrado |
+| _scripts/saude.ps1 | 101 | tabela | `$servicos:Ndu` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 102 | tabela | `$servicos:Audiosrv` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 103 | tabela | `$servicos:AudioEndpointBuilder` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 104 | tabela | `$servicos:BITS` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 105 | tabela | `$servicos:CryptSvc` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 106 | tabela | `$servicos:Dhcp` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 107 | tabela | `$servicos:Dnscache` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 108 | tabela | `$servicos:Themes` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 109 | tabela | `$servicos:WSearch` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 110 | tabela | `$servicos:EventLog` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 111 | tabela | `$servicos:nvlddmkm` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 137 | comando | `powercfg /getactivescheme` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 147 | comando | `netsh int tcp show global` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 166 | comando | `fsutil.exe behavior query DisableDeleteNotify` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 | 197 | comando | `bcdedit.exe /enum {current}` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
+| _scripts/saude.ps1 |  | arquivo | `_scripts/saude.ps1` | aplicar | `script:saude;src:core/Diagnostico.ps1` | migrado |
 | _scripts/servicos.ps1 | 36 | tabela | `$seguro:Fax` | aplicar | `tweak:servicos-perfil-seguro;tweak:spooler-off;tweak:wsearch-off;tweak:geolocalizacao-off;tweak:sysmain-off` | migrado |
 | _scripts/servicos.ps1 | 37 | tabela | `$seguro:RetailDemo` | aplicar | `tweak:servicos-perfil-seguro;tweak:spooler-off;tweak:wsearch-off;tweak:geolocalizacao-off;tweak:sysmain-off` | migrado |
 | _scripts/servicos.ps1 | 38 | tabela | `$seguro:MapsBroker` | aplicar | `tweak:servicos-perfil-seguro;tweak:spooler-off;tweak:wsearch-off;tweak:geolocalizacao-off;tweak:sysmain-off` | migrado |

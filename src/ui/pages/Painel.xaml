@@ -66,6 +66,33 @@
       <Setter Property="Padding" Value="12,0"/>
       <Setter Property="FontSize" Value="12"/>
     </Style>
+    <!-- Card "Saude do PC": a linha inteira abre o Diagnostico -->
+    <Style x:Key="Painel.SaudeCard" TargetType="Button">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Background" Value="{DynamicResource B.GlassCard}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.Border}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                    CornerRadius="{StaticResource R.Card}" Padding="16,0" SnapsToDevicePixels="True">
+              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{DynamicResource B.GlassHover}"/>
+          <Setter Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+        </Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
     <Style x:Key="Painel.PresetAviso" TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Margin" Value="0,2,6,0"/>
@@ -359,6 +386,17 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <!-- ===== Saude do PC ===== -->
+        <Button x:Name="Painel_Saude" Style="{StaticResource Painel.SaudeCard}" Margin="0,12,0,0"
+                ToolTip="{DynamicResource painel.saude.abrir}" AutomationProperties.Name="{DynamicResource painel.saude.abrir}">
+          <DockPanel LastChildFill="True">
+            <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Icon}" FontSize="15" Margin="0,0,10,0" Foreground="{StaticResource B.Text}" Text="&#xE9D9;"/>
+            <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.CardTitle}" VerticalAlignment="Center" Text="{DynamicResource painel.saude.titulo}"/>
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource T.Icon}" FontSize="12" Margin="10,0,0,0" Foreground="{StaticResource B.TextSecondary}" Text="&#xE76C;"/>
+            <TextBlock x:Name="Painel_SaudeTexto" Style="{StaticResource T.Label}" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Button>
       </StackPanel>
     </ScrollViewer>
 

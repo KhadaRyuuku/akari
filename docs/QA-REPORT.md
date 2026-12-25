@@ -177,6 +177,25 @@ Marcado é o que já passou no Windows 10. No Windows 11, repita tudo.
 
 Enquanto o release é rascunho, o comando responde 404: só um release publicado tem endereço.
 
-- [ ] `irm https://github.com/KhadaRyuuku/akari/releases/latest/download/bootstrap.ps1 | iex` baixa, confere o SHA256 e abre o app.
-- [ ] Rodar de novo usa o cache e abre mais rápido.
-- [ ] **Configurações → Checar agora** diz que está na versão mais recente.
+- [x] `irm https://github.com/KhadaRyuuku/akari/releases/latest/download/bootstrap.ps1 | iex` baixa, confere o SHA256 e abre o app. Em 24/12/2026, no PC real: aberto em 6,1 s como administrador, 8 de 8 páginas, nenhum ERRO nem AVISO no log. Dos 1.381 valores do Windows comparados antes e depois, só o serviço BITS mudou, e quem o liga é o próprio Windows.
+- [x] Rodar de novo usa o cache e abre mais rápido: 3,0 s, 8 de 8 páginas, nenhum valor diferente.
+- [ ] **Configurações → Checar agora** diz que está na versão mais recente. A consulta responde certo (instalada 5.0.0, publicada 5.0.0); falta ver o botão na tela.
+
+A primeira publicação, no mesmo dia, ficou poucos minutos no ar com o instalador quebrado (primeira falha da lista "No PC real"). Foi despublicada, corrigida e publicada de novo antes deste teste.
+
+## Diagnóstico do PC (v5.1.0)
+
+Medido em 24/12/2026 no mesmo PC, sem administrador. O Diagnóstico só lê: nada foi mudado.
+
+| Verificação | Prova | Resultado |
+|---|---|---|
+| Leitura rápida em menos de 10 s | App real e linha de comando | 0,8 a 0,9 s para 27 checagens, em 5 leituras |
+| 28 checagens com caso saudável e com problema | Teste | 180 testes com as fontes simuladas |
+| Sem leitura | Teste | Tempo esgotado, comando ausente, falta de administrador e erro inesperado: a leitura termina e diz o motivo |
+| Relatório sem dados pessoais | Teste | Usuário, nome do PC, pastas, SID, e-mail, IPv4, IPv6 e MAC não aparecem |
+| Página e card do Painel | App real | 9 páginas sem ERRO nem AVISO em 1100×700 (português) e 900×600 (inglês) |
+| Checagem presa em código nativo | App real em simulação, com uma cópia modificada | A leitura termina no limite com "Sem leitura", e o processo fecha em cerca de 2 s |
+| Revisão do PR | Revisor | 1 achado grave (o que só a verificação profunda vê virava "Resolvido" na leitura rápida), 8 médios e 9 leves. Corrigidos e com teste, menos dois: o processo preso após fechar não se repetiu aqui, e o leitor de tela não foi testado com o Narrador |
+| Achados deste PC | App real | 2 pedem atenção (drivers e TRIM), 6 valem conferir, 18 certos, 1 sem leitura (`hpet-forcado` pede administrador) |
+
+**Não verificado em PC real:** `hpet-forcado` e a verificação profunda, que pedem administrador; os achados que este PC não tem (tela azul, WHEA, disco com defeito, cabo a 100 Mbps); e corrigir um ajuste a partir do Diagnóstico, que usa o mesmo fluxo de aplicar já testado.

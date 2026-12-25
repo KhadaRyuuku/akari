@@ -20,7 +20,7 @@
       "enum": ["aplicacao", "desfazer", "restauracao", "manual", "gpu"]
     },
     "preset": { "enum": ["seguro", "gamer", "extremo", null] },
-    "origem": { "enum": ["painel", "tweaks", "apps", "gpu", "scripts", "backup"] },
+    "origem": { "enum": ["painel", "tweaks", "apps", "gpu", "scripts", "backup", "diagnostico"] },
     "historicoId": { "type": ["string", "null"], "pattern": "^\\d{8}-\\d{6}(-\\d+)?$" },
     "pontoRestauracao": {
       "type": ["object", "null"],

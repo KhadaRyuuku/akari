@@ -453,6 +453,38 @@ function Get-AkariAtalhoTargetError {
     return ''
 }
 
+function Test-AkariInternalCheck {
+    # Reason why an item of diagnostico.json is invalid, or $null. The links must point to
+    # tweaks and shortcuts already accepted, so the page never opens an unchecked target.
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)][object]$Check, [Parameter(Mandatory)][object]$Tweak, [Parameter(Mandatory)][hashtable]$Atalho)
+    $miss = Get-AkariInternalMissingField -Item $Check -Fields @('id', 'categoria', 'titulo', 'porQueImporta', 'comoResolver', 'severidadeSeFalhar', 'custo', 'requerAdmin')
+    if ($miss) { return $miss }
+    if ($Check.categoria -cnotin 'estabilidade', 'hardware', 'jogo', 'atualizacoes') { return "invalid 'categoria'" }
+    if ($Check.severidadeSeFalhar -cnotin 'atencao', 'conferir') { return "invalid 'severidadeSeFalhar'" }
+    if ($Check.custo -cnotin 'rapido', 'profundo') { return "invalid 'custo'" }
+    if ($Check.requerAdmin -isnot [bool]) { return "invalid 'requerAdmin'" }
+    foreach ($t in (Get-AkariInternalItemList -Json $Check -Name 'tweaks')) {
+        if (-not $Tweak.ContainsKey([string]$t)) { return ('unknown tweak: ' + $t) }
+    }
+    $open = @(Get-AkariInternalItemList -Json $Check -Name 'abrir')
+    if ($open.Count -gt 2) { return "invalid 'abrir'" }
+    foreach ($a in $open) {
+        $alvo = [string](Get-AkariInternalMember -Object $a -Name 'alvo')
+        switch -CaseSensitive ([string](Get-AkariInternalMember -Object $a -Name 'tipo')) {
+            'atalho' { if (-not $Atalho.ContainsKey($alvo)) { return ('unknown shortcut: ' + $alvo) } }
+            'pagina' { if ($alvo -cnotin 'Tweaks', 'Apps', 'Gpu', 'Scripts') { return "invalid 'abrir'" } }
+            default { return "invalid 'abrir'" }
+        }
+    }
+    $guia = Get-AkariInternalMember -Object $Check -Name 'guia'
+    if ($null -ne $guia -and ($guia -isnot [string] -or $guia -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*\z')) { return "invalid 'guia'" }
+    $limite = Get-AkariInternalMember -Object $Check -Name 'timeoutSeg'
+    if ($null -ne $limite -and (-not (Test-AkariInternalIsInteger -Value $limite) -or $limite -lt 1 -or $limite -gt 600)) { return "invalid 'timeoutSeg'" }
+    return $null
+}
+
 function Import-AkariInternalManifest {
     # Worker-safe import; -Quiet does not write to the log
     [CmdletBinding()]
@@ -686,6 +718,24 @@ function Import-AkariInternalManifest {
         $atalhos.Add($at)
     }
 
+    # --- diagnostico
+    $checagens = [System.Collections.Generic.List[object]]::new()
+    $checkIds = @{}
+    $json = Read-AkariInternalManifestFile -Root $root -File 'diagnostico.json' -Context $ctx
+    foreach ($ck in (Get-AkariInternalItemList -Json $json -Name 'checagens')) {
+        $ckid = [string](Get-AkariInternalMember -Object $ck -Name 'id')
+        $reason = $null
+        if ($ckid -notmatch $idRx -or $checkIds.ContainsKey($ckid)) { $reason = "invalid 'id'" }
+        else { $reason = Test-AkariInternalCheck -Check $ck -Tweak $byId -Atalho $atalhoIds }
+        if ($reason) {
+            Add-AkariInternalManifestWarning -Context $ctx -Key 'log.msg.manifesto.itemInvalido' -Arguments @('diagnostico.json', $ckid, $reason)
+            continue
+        }
+        $checkIds[$ckid] = $true
+        Test-AkariInternalManifestKey -Context $ctx -Keys @($ck.titulo, $ck.porQueImporta, $ck.comoResolver)
+        $checagens.Add($ck)
+    }
+
     $ordemCategorias = @('desempenho', 'jogos', 'entrada', 'privacidade', 'rede', 'energia', 'visual', 'servicos', 'politicas', 'apps', 'limpeza')
     $categorias = @($ordemCategorias | Where-Object { $c = $_; @($tweaks | Where-Object { $_.Visivel -and $_.categoria -eq $c }).Count -gt 0 })
 
@@ -697,6 +747,7 @@ function Import-AkariInternalManifest {
         Gpu        = $gpuObj
         Scripts    = $scripts.ToArray()
         Atalhos    = $atalhos.ToArray()
+        Diagnostico = $checagens.ToArray()
         Avisos     = [string[]]$ctx.Avisos.ToArray()
         Carregado  = (Get-Date)
     }
@@ -719,7 +770,7 @@ function Import-AkariManifest {
     .PARAMETER ConfigRoot
         Folder with the JSON files (tests); default Get-AkariPath Config.
     .OUTPUTS
-        Manifest { Tweaks; Categorias; Presets; Apps; Gpu; Scripts; Atalhos; Avisos; Carregado } (also cached).
+        Manifest { Tweaks; Categorias; Presets; Apps; Gpu; Scripts; Atalhos; Diagnostico; Avisos; Carregado } (also cached).
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]

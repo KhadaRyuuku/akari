@@ -102,7 +102,7 @@ try {
     $opened = [int]$clock.ElapsedMilliseconds
     $handle = [IntPtr]$window.Current.NativeWindowHandle
 
-    foreach ($page in 'Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config') {
+    foreach ($page in 'Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config') {
         $item = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $page)))
         $t = [System.Diagnostics.Stopwatch]::StartNew()
         $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()

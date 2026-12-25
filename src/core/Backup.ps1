@@ -244,7 +244,7 @@ function New-AkariBackupSession {
     .PARAMETER Preset
         seguro, gamer or extremo.
     .PARAMETER Origem
-        painel, tweaks, apps, gpu, scripts or backup.
+        painel, tweaks, apps, gpu, scripts, backup or diagnostico.
     .OUTPUTS
         Session object.
     #>
@@ -253,7 +253,7 @@ function New-AkariBackupSession {
     param(
         [Parameter(Mandatory)][ValidateSet('aplicacao', 'desfazer', 'restauracao', 'manual', 'gpu')][string]$Tipo,
         [ValidateSet('seguro', 'gamer', 'extremo')][string]$Preset,
-        [ValidateSet('painel', 'tweaks', 'apps', 'gpu', 'scripts', 'backup')][string]$Origem
+        [ValidateSet('painel', 'tweaks', 'apps', 'gpu', 'scripts', 'backup', 'diagnostico')][string]$Origem
     )
     $ErrorActionPreference = 'Stop'
     $simulado = (Get-AkariRuntime).DryRun -or (-not $PSCmdlet.ShouldProcess((Get-AkariPath -Name Backups), ('backup session ' + $Tipo)))

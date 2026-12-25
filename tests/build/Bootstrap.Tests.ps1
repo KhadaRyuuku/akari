@@ -201,6 +201,7 @@ Describe 'Invoke-AkariBoot stage 1 (stamped)' {
         $errors.Count | Should -Be 0
         $encoded = $script:StartArgs[[array]::IndexOf($script:StartArgs, '-EncodedCommand') + 1]
         $encoded.Length | Should -BeLessThan 26000
+        $cmd | Should -Match '^\$env:PSModulePath = ' -Because 'an elevated session must not load modules from Documents'
         $m = [regex]::Match($cmd, "-ZipPath '([^']+)'")
         Remove-Item -LiteralPath (Split-Path -Parent $m.Groups[1].Value) -Recurse -Force
     }

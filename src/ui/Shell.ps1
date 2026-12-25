@@ -163,13 +163,13 @@ function Import-AkariXaml {
 function Get-AkariNavItem {
     <#
     .SYNOPSIS
-        The 8 navigation RadioButtons of the sidebar, in display order.
+        The 9 navigation RadioButtons of the sidebar, in display order.
     .OUTPUTS
         System.Windows.Controls.RadioButton[]
     #>
     [CmdletBinding()]
     param()
-    return @($UI.Main_NavPainel, $UI.Main_NavTweaks, $UI.Main_NavApps, $UI.Main_NavGpu,
+    return @($UI.Main_NavPainel, $UI.Main_NavDiagnostico, $UI.Main_NavTweaks, $UI.Main_NavApps, $UI.Main_NavGpu,
         $UI.Main_NavScripts, $UI.Main_NavBackup, $UI.Main_NavLog, $UI.Main_NavConfig)
 }
 
@@ -274,14 +274,14 @@ function Show-AkariPage {
         Then Exit- of the current page, Enter- of the new one. A missing page throws
         a clear InvalidOperationException and keeps the current page.
     .PARAMETER Name
-        Painel, Tweaks, Apps, Gpu, Scripts, Backup, Log or Config.
+        Painel, Diagnostico, Tweaks, Apps, Gpu, Scripts, Backup, Log or Config.
     .PARAMETER Parameter
         Passed to Enter-Akari<Page>Page (example: Log with @{ Nivel = 'ERRO' }).
     #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
-        [ValidateSet('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')]
+        [ValidateSet('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')]
         [string]$Name,
 
         [hashtable]$Parameter

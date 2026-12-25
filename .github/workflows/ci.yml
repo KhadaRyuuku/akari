@@ -82,7 +82,7 @@ jobs:
       - name: Release build (tools downloaded and pinned by SHA256)
         if: hashFiles('src/main.ps1') != ''
         run: |
-          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Compile.ps1 -Version 5.0.0 -OutDir .\dist\release
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build\Compile.ps1 -Version 5.1.0 -OutDir .\dist\release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Validate release artifacts (bootstrap and SHA256SUMS)

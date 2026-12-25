@@ -39,7 +39,9 @@ BeforeAll {
         param([string]$Root, [switch]$WithTool, [string]$ToolSha256 = '', [string]$LicenseSha256 = '')
         Write-TestFile (Join-Path $Root 'src\main.ps1') "# main`nWrite-Output 'x'" -Bom
         Write-TestFile (Join-Path $Root 'src\core\Log.ps1') "function Get-Foo { 1 }" -Bom
+        Write-TestFile (Join-Path $Root 'src\core\checks\a-b.ps1') "function Test-AkariABCheck { 1 }" -Bom
         Write-TestFile (Join-Path $Root 'config\tweaks.json') '{ "a": 1 }'
+        Write-TestFile (Join-Path $Root 'config\guias\a-b.md') '# Guia'
         Write-TestFile (Join-Path $Root 'i18n\pt-BR.json') '{ "k": "valor" }'
         Write-TestFile (Join-Path $Root 'assets\scripts\a.ps1') "# asset" -Bom
         Write-TestFile (Join-Path $Root 'assets\.gitkeep') ''
@@ -103,7 +105,9 @@ Describe 'Compile.ps1 package' {
     It 'contains src, config, i18n, assets, LICENSE and README.md' {
         $script:Entries | Should -Contain 'src/main.ps1'
         $script:Entries | Should -Contain 'src/core/Log.ps1'
+        $script:Entries | Should -Contain 'src/core/checks/a-b.ps1'
         $script:Entries | Should -Contain 'config/tweaks.json'
+        $script:Entries | Should -Contain 'config/guias/a-b.md'
         $script:Entries | Should -Contain 'i18n/pt-BR.json'
         $script:Entries | Should -Contain 'assets/scripts/a.ps1'
         $script:Entries | Should -Contain 'LICENSE'
@@ -260,7 +264,7 @@ Describe 'Compile.ps1 failures and options' {
     It 'rejects an invalid -Version with a specific message (valid repo root)' {
         $repo = Join-Path $TestDrive 'repo-ver'
         Write-FakeRepo -Root $repo
-        { & $script:Compile -RepoRoot $repo -OutDir (Join-Path $TestDrive 'out-ver') -Version 'abc' -SkipFormatCheck } | Should -Throw '*is not valid*5.0.0*'
+        { & $script:Compile -RepoRoot $repo -OutDir (Join-Path $TestDrive 'out-ver') -Version 'abc' -SkipFormatCheck } | Should -Throw '*is not valid*for example*'
         { & $script:Compile -RepoRoot $repo -OutDir (Join-Path $TestDrive 'out-ver') -Version "5.0.0`n" -SkipFormatCheck } | Should -Throw '*is not valid*'
     }
 
@@ -289,6 +293,29 @@ Describe 'Compile.ps1 failures and options' {
         $bad = Join-Path $TestDrive 'repo-licbad'
         Write-FakeRepo -Root $bad -WithTool -ToolSha256 $script:ToolSha -LicenseSha256 ('1' * 64)
         { Invoke-TestCompile -Root $bad -Out (Join-Path $TestDrive 'out-licbad') } | Should -Throw '*License text SHA256 mismatch*'
+    }
+
+    It 'tries a failed download again and gives up after four times' {
+        Mock Start-Sleep { }
+        $script:Tries = @{ Falhas = 2; Feitas = 0 }
+        $tries = $script:Tries
+        $tz = Get-TestToolZip
+        Mock Invoke-WebRequest ({
+                param($Uri, $OutFile)
+                $tries.Feitas++
+                if ($tries.Feitas -le $tries.Falhas) { throw "503 $Uri" }
+                Copy-Item -LiteralPath $tz -Destination $OutFile -Force
+            }.GetNewClosure())
+        $repo = Join-Path $TestDrive 'repo-retry'
+        Write-FakeRepo -Root $repo -WithTool -ToolSha256 $script:ToolSha
+        $out = Join-Path $TestDrive 'out-retry'
+        { Invoke-TestCompile -Root $repo -Out $out } | Should -Not -Throw
+        Test-Path (Join-Path $out 'akari-v5.zip') | Should -BeTrue
+        Should -Invoke Start-Sleep -Times 2 -Exactly
+        $script:Tries.Feitas = 0
+        $script:Tries.Falhas = 99
+        { Invoke-TestCompile -Root $repo -Out (Join-Path $TestDrive 'out-retry2') } | Should -Throw '*503*'
+        $script:Tries.Feitas | Should -Be 4
     }
 
     It 'refuses binaries committed under assets/tools (with or without tool.json)' {

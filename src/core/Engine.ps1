@@ -1593,7 +1593,7 @@ function Invoke-AkariTweakBatch {
     .PARAMETER Preset
         seguro, gamer or extremo.
     .PARAMETER Origem
-        painel, tweaks, backup or gpu.
+        painel, tweaks, backup, gpu or diagnostico.
     .PARAMETER Job
         Async job (progress and cooperative cancellation between items).
     .OUTPUTS
@@ -1608,7 +1608,7 @@ function Invoke-AkariTweakBatch {
         [switch]$CreateRestorePoint,
         [switch]$RequireNewRestorePoint,
         [ValidateSet('seguro', 'gamer', 'extremo')][string]$Preset,
-        [ValidateSet('painel', 'tweaks', 'backup', 'gpu')][string]$Origem,
+        [ValidateSet('painel', 'tweaks', 'backup', 'gpu', 'diagnostico')][string]$Origem,
         [object]$Job
     )
     $ErrorActionPreference = 'Stop'

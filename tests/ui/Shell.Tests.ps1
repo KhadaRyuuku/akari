@@ -90,8 +90,8 @@ Describe 'Initialize-AkariMainWindow' {
 
     It 'uses the glyph Tag and the Uid of every nav item' {
         $navs = Get-AkariNavItem
-        $navs.Count | Should -Be 8
-        ($navs | ForEach-Object { $_.Uid }) -join ',' | Should -Be 'Painel,Tweaks,Apps,Gpu,Scripts,Backup,Log,Config'
+        $navs.Count | Should -Be 9
+        ($navs | ForEach-Object { $_.Uid }) -join ',' | Should -Be 'Painel,Diagnostico,Tweaks,Apps,Gpu,Scripts,Backup,Log,Config'
         ($navs | ForEach-Object { [int][char]$_.Tag }) | ForEach-Object { $_ | Should -BeGreaterThan 0xE000 }
     }
 

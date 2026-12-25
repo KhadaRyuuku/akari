@@ -10,7 +10,7 @@
     Run in Windows PowerShell 5.1 with -STA (WPF):
         powershell -NoProfile -STA -File build\New-AkariScreenComparison.ps1 -Page Painel
 .PARAMETER Page
-    Painel, Tweaks, Apps, Gpu, Scripts, Backup, Log or Config.
+    Painel, Diagnostico, Tweaks, Apps, Gpu, Scripts, Backup, Log or Config.
 .PARAMETER Compact
     Tweaks at 900x600 (design 09-tweaks-900x600), saved as tweaks-900x600-comparacao.png.
 .PARAMETER OutDir
@@ -21,7 +21,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')]
+    [ValidateSet('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')]
     [string]$Page,
 
     [switch]$Compact,

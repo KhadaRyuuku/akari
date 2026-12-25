@@ -70,7 +70,8 @@ Módulos de `src/core` (ordem fixa de carga, dot-source):
 | 10 | `Stats.ps1` | Integrações | sim | info do sistema, amostras ao vivo, snapshots Antes/Depois |
 | 11 | `Winget.ps1` | Integrações | sim | winget/msstore/url: status, instalar, atualizar, desinstalar |
 | 12 | `Nvidia.ps1` | Integrações | sim | GPU, Profile Inspector, import/export `.nip`, jogos abertos |
-| 13 | `Backdrop.ps1` | Integrações | **não** | DWM (Mica/Acrylic, dark mode, cantos), intensidade do vidro |
+| 13 | `Diagnostico.ps1` | v5.1 | sim | checagens do PC só de leitura (seção 23); as de `checks/<id>.ps1` só carregam no runspace da própria checagem |
+| 14 | `Backdrop.ps1` | Integrações | **não** | DWM (Mica/Acrylic, dark mode, cantos), intensidade do vidro |
 
 Regra: arquivos de `src/core` só **definem funções** (e `Set-StrictMode -Version Latest` no topo). Nenhum código executável no topo, nenhum tipo WPF tocado fora de função: assim o mesmo arquivo carrega no worker. `$ErrorActionPreference = 'Stop'` é definido **dentro** de cada função pública (não no topo do arquivo).
 
@@ -114,7 +115,7 @@ param(
 
 Passo a passo (ordem obrigatória):
 
-1. `#Requires -Version 5.1`. Se `$PSVersionTable.PSEdition -ne 'Desktop'` → mensagem (`[System.Windows.MessageBox]` com texto ASCII fixo em inglês, único texto fora do i18n porque o I18n ainda não carregou) e `exit 1`.
+1. `#Requires -Version 5.1`. Se `$PSVersionTable.PSEdition -ne 'Desktop'` → mensagem (`[System.Windows.MessageBox]` com texto ASCII fixo em inglês, único texto fora do i18n porque o I18n ainda não carregou) e `exit 1`. Antes de tudo, `$env:PSModulePath` fica só com os módulos do Windows e de Arquivos de Programas (D-038).
 2. **64 bits**: se `[Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess` → relança `"$env:SystemRoot\Sysnative\WindowsPowerShell\v1.0\powershell.exe"` com os mesmos argumentos e sai. (Evita o redirecionamento WOW64 de `HKLM\SOFTWARE`.)
 3. **STA**: se `[Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA'` → relança com `-STA`.
 4. **Admin**: se não é admin e não há `-NoElevate` → `Start-Process powershell.exe -Verb RunAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-STA','-File',"`"$PSCommandPath`"", <args originais>` e `exit 0`. Se o `Start-Process` lançar (UAC recusado), segue até o passo 8 e mostra `AdminRequired` (Window própria): "Tentar de novo" repete o `Start-Process`; "Fechar" encerra.
@@ -132,7 +133,7 @@ Passo a passo (ordem obrigatória):
 11. `$window = Import-AkariXaml -Path src/ui/MainWindow.xaml`; liga titlebar, sidebar, navegação (seção 14.3). `SourceInitialized` → `Initialize-AkariWindowChrome -Window $window` e `Set-AkariGlassIntensity -Percent $s.vidro -Window $window`.
 12. `Show-AkariPage -Name Painel` (lazy). Disparar o job `startup` (worker): `Get-AkariSystemInfo` + `Get-AkariSystemProtection`; no `OnDone`, `Import-AkariManifest -SystemInfo $info` (thread da UI, ~50 ms) e `Invoke-AkariPageRefresh`. Se `checarAtualizacoes` → job `update-check` (`Test-AkariUpdate`) → `Show-AkariUpdateBanner`.
 13. `$app.Run($window)`. Meta: janela visível em **< 2 s** (nada de CIM/winget/detecção antes do `Run`).
-14. **Fechar**: `Closing` → se `Test-AkariBusy` → `Show-AkariMessage dlg.sair.ocupado.*` (cancelar o fechamento se escolher esperar). `Closed` → `Exit-Akari<PaginaAtual>Page`, `Stop-AkariStatsSampler`, `Stop-AkariAsyncAll`, salvar `janela` em settings, `ReleaseMutex()`, `$app.Shutdown()`.
+14. **Fechar**: `Closing` → se `Test-AkariBusy` → `Show-AkariMessage dlg.sair.ocupado.*` (cancelar o fechamento se escolher esperar). `Closed` → `Exit-Akari<PaginaAtual>Page`, `Stop-AkariStatsSampler`, `Stop-AkariAsyncAll`, salvar `janela` em settings, `ReleaseMutex()`, `$app.Shutdown()`. Quando o processo foi aberto só para o app (`-File` ou `-EncodedCommand`), o fim é `[Environment]::Exit(0)`, que não espera uma checagem presa.
 15. **Trocar idioma** (Config): `Restart-AkariUi -Language <l>` → grava `idioma`, `Initialize-AkariI18n`, troca o dicionário no índice 1, atualiza `$AkariSync.Language`, fecha a `MainWindow` atual (sem encerrar o app: `ShutdownMode` explícito), limpa `$UI` e as páginas inicializadas e repete os passos 11-12. O processo e o mutex continuam.
 
 ---
@@ -165,6 +166,8 @@ Raiz de dados: `%ProgramData%\Akari\`, sobrescrita por `$env:AKARI_DATA_ROOT` (o
       session.json                   schema: backup-session.schema.json
       001.reg 002.reg ...            reg export das chaves afetadas (se settings.backupRegistro)
       perfil.nip                     sessões tipo gpu
+  diagnosticos\
+    2026-12-15_1402.json             schema: diagnostico-leitura.schema.json (só o job do Diagnóstico grava; 30 últimas)
   logs\
     akari_20261215.log               um arquivo por dia, retenção de 30 dias
   app\
@@ -295,6 +298,7 @@ Não existe campo `presets` no tweak: **`presets.json` é a única fonte** (Mani
 | `gpu.json` | `nvidia.perfis: [{id, nome, descricao, arquivo: nvidia/<x>.nip, risco, resumo: [chaves]}]`, `amd.tweaks: [ids de tweaks.json]`, `amd.guia: [{id, secao, titulo, valor, porque}]` | AMD tweaks continuam aplicados pelo Engine |
 | `scripts.json` | `scripts: [{id, arquivo: scripts/<x>.ps1|bat, nome?, descricao, nota?, comoDesfazer?, risco, reiniciar, reversivel, secao: scripts|manutencao, argumentos?, timeoutSeg?, requisitos?}]` | vários itens podem usar o mesmo arquivo com `argumentos` diferentes (`manutencao.ps1 -Acao X`) |
 | `atalhos.json` | `atalhos: [{id, nome, icone: "E713", tipo: uri|comando, alvo, argumentos?, requisitos?}]` | uri: `ms-settings:...` ou `windowsdefender:`; comando: só nome de exe/msc/cpl do sistema (`control.exe` + `powercfg.cpl`, `perfmon.exe` + `/res`, `gpedit.msc` com `requisitos.edicao = Pro`) |
+| `diagnostico.json` | `checagens: [{id, categoria: estabilidade|hardware|jogo|atualizacoes, titulo, porQueImporta, comoResolver, severidadeSeFalhar: atencao|conferir, tweaks: [ids], abrir: [{tipo: atalho|pagina, alvo}] (até 2), guia: <id>, custo: rapido|profundo, requerAdmin, timeoutSeg?}]` | seção 23. `tweaks` e atalhos precisam existir; `guia` é um arquivo de `config/guias` |
 | `assets/tools/<x>/tool.json` | `{id, nome, versao, url (.zip), sha256, exe, licenca, licencaUrl?, site}` | D-006; binário nunca comitado |
 
 ### 8.3 Regras de validação em runtime (Manifest)
@@ -1098,3 +1102,20 @@ Depois da integração, `tests/Completeness.Tests.ps1` (orquestrador) exige `con
 - **`UpdateCheck`** no estado do shell guarda o último resultado de `Test-AkariUpdate`; a página Configurações lê dali.
 - **Render em PNG:** `Export-AkariXamlPng -SettleMilliseconds` mostra a janela fora da tela para as animações de estado terminarem; a comparação usa 450 ms.
 - **Testes de página** não dependem de fuso nem de o processo ser ou não admin (o CI roda elevado e em UTC).
+
+---
+
+## 23. Diagnóstico do PC (v5.1)
+
+Lista das checagens, fontes e limites: `docs/DIAGNOSTICO.md`. Decisões: D-034 a D-038.
+
+- **Checagem:** `src/core/checks/<id>.ps1` define só `Test-Akari<Id>Check -Contexto <hashtable>` (`{ SystemInfo; Tweaks; Profunda; Agora }`), que **só lê** e devolve `ConvertTo-AkariCheckResult` → `{ Id; Status (atencao|conferir|ok|indisponivel|erro); Confianca (confirmado|provavel); Evidencia (chave i18n); Argumentos; Contagem; Agora; Esperado; Dados; Tweaks }`. O id vira nome de arquivo e de função, por isso é validado por regex no manifesto e de novo em `Get-AkariCheckFunctionName`.
+- **`Invoke-AkariDiagnostico -Check -Contexto [-Profunda] [-Job]`** → `{ Data; Profunda; DuracaoMs; Cancelada; Idioma; Resultados }`. RunspacePool próprio de 4, limite por checagem (5 s ou `timeoutSeg`; no mínimo 30 s na profunda) e no total (10 s na leitura rápida). Estouro, cmdlet ausente e falta de administrador viram `indisponivel` com o motivo em `Dados.motivo`; outra exceção vira `erro`. Uma checagem presa nunca segura a leitura.
+- **`Compare-AkariDiagnostico -Leitura -Anterior`** acrescenta `Mudanca` (`novo|resolvido|igual|''`), `Ultimos` (uma checagem sem resposta mantém a última situação conhecida) e `Profundos`: o achado com `Profundo` continua em `Resultados`, com `LidoEm`, até outra leitura profunda responder.
+- **`Test-AkariDiagnosticoStale -Leitura`**: `$true` quando a leitura salva é mais velha que a última entrada do histórico ou está em outro idioma.
+- **`Save-AkariDiagnostico` / `Get-AkariDiagnostico`**: gravação atômica e a última leitura válida (arquivo ilegível é pulado com AVISO).
+- **`Format-AkariDiagnosticoReport`** monta o Markdown de "Copiar relatório" e passa por `Protect-AkariReportText`, que tira nome de usuário, nome do PC, pastas do usuário, SID, e-mail, IP e MAC.
+- **`Read-AkariGuia -Id`** lê `config/guias/<id>.md` (ou `.en.md`): `#` é o título, o texto antes do primeiro `##` é a introdução, e cada `##` é um passo.
+- **`Get-AkariDiagnosticoTweak` / `Test-AkariDiagnosticoRecomendado`**: tweaks visíveis ligados ao achado, e quais entram no rodapé (risco baixo, reversível, sem experimental nem avançado).
+- **Página `Diagnostico_`**: job `diagnostico` (não exclusivo), que não começa durante um fluxo. `Corrigir` e `Ativar` chamam `Invoke-AkariApplyFlow -Source diagnostico`, com o risco alto em `-Unchecked`. `Sync` marca a leitura como velha. O Painel mostra o resumo no card `Painel_Saude`, lido no job `painel-dados`.
+- **Fontes trocáveis nos testes:** eventos, CIM, registro, ferramentas do sistema, telas e discos passam por funções `Get-AkariInternal*`. Nenhum teste depende do PC em que roda.

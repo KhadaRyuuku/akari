@@ -85,6 +85,8 @@
           <StackPanel Grid.Row="1">
             <RadioButton x:Name="Main_NavPainel" Uid="Painel" Style="{StaticResource NavItem}"
                          Tag="&#xE80F;" Content="{DynamicResource nav.inicio}" ToolTip="{DynamicResource nav.inicio}" ToolTipService.IsEnabled="False"/>
+            <RadioButton x:Name="Main_NavDiagnostico" Uid="Diagnostico" Style="{StaticResource NavItem}"
+                         Tag="&#xE9D9;" Content="{DynamicResource nav.diagnostico}" ToolTip="{DynamicResource nav.diagnostico}" ToolTipService.IsEnabled="False"/>
             <RadioButton x:Name="Main_NavTweaks" Uid="Tweaks" Style="{StaticResource NavItem}"
                          Tag="&#xE9E9;" Content="{DynamicResource nav.tweaks}" ToolTip="{DynamicResource nav.tweaks}" ToolTipService.IsEnabled="False"/>
             <RadioButton x:Name="Main_NavApps" Uid="Apps" Style="{StaticResource NavItem}"

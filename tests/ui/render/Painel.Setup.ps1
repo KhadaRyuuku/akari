@@ -13,6 +13,7 @@ $repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScript
     . (Join-Path $repoRoot 'src\core\I18n.ps1')
     . (Join-Path $repoRoot 'src\ui\Shell.ps1')
     . (Join-Path $repoRoot 'src\ui\pages\Painel.ps1')
+    . (Join-Path $repoRoot 'src\ui\pages\Diagnostico.ps1')
     Initialize-AkariI18n -Language 'pt-BR' -I18nRoot (Join-Path $repoRoot 'i18n')
     # Rows as hashtables: {Binding [Nome]} reads them through the indexer like a BindableItem
     function ConvertTo-AkariBindableItem {
@@ -64,6 +65,7 @@ $repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScript
                 ProximoRotulo = 'depois'; SugerirDepois = $false
             }
             UltimoBackup = $depoisData
+            Saude        = [pscustomobject]@{ Data = $now.Date.AddHours(14).AddMinutes(2); Resumo = [pscustomobject]@{ Atencao = 3; Conferir = 5; Ok = 19; SemLeitura = 0; Total = 27 } }
         })
 
     $cpu = @(14, 18, 12, 22, 17, 25, 19, 16, 21, 13, 18, 15, 23, 19, 17, 14, 20, 18, 12, 16)

@@ -181,7 +181,7 @@ function Export-AkariXamlPng {
         [ValidateRange(100, 4000)]
         [int]$Height = 700,
 
-        [ValidateSet('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')]
+        [ValidateSet('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')]
         [string]$Page,
 
         [ValidateSet('pt-BR', 'en')]
@@ -340,7 +340,7 @@ function Invoke-AkariRenderCompare {
     .SYNOPSIS
         Renders MainWindow + a page and compares it with the matching design/png screen.
     .PARAMETER Page
-        Painel, Tweaks, Apps, Gpu, Scripts, Backup, Log or Config.
+        Painel, Diagnostico, Tweaks, Apps, Gpu, Scripts, Backup, Log or Config.
     .PARAMETER Compact
         Tweaks at 900x600 (design/png/09-tweaks-900x600.png).
     .PARAMETER OutDir
@@ -353,7 +353,7 @@ function Invoke-AkariRenderCompare {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
-        [ValidateSet('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')]
+        [ValidateSet('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')]
         [string]$Page,
 
         [switch]$Compact,
@@ -364,7 +364,8 @@ function Invoke-AkariRenderCompare {
     )
     $repoRoot = Get-AkariRenderRepoRoot
     if (-not $OutDir) { $OutDir = Join-Path $repoRoot 'TestResults\render' }
-    $map = @{ Painel = '01-painel'; Tweaks = '02-tweaks'; Apps = '03-apps'; Gpu = '04-nvidia'; Scripts = '05-scripts'; Backup = '06-backup'; Log = '07-log'; Config = '08-config' }
+    # Diagnostico (v5.1) has no design screen: it is compared with Tweaks, the page it follows
+    $map = @{ Painel = '01-painel'; Diagnostico = '02-tweaks'; Tweaks = '02-tweaks'; Apps = '03-apps'; Gpu = '04-nvidia'; Scripts = '05-scripts'; Backup = '06-backup'; Log = '07-log'; Config = '08-config' }
     $name = $map[$Page]
     $width = 1100
     $height = 700
@@ -374,10 +375,12 @@ function Invoke-AkariRenderCompare {
         $width = 900
         $height = 600
     }
-    $render = Join-Path $OutDir ($name + '.png')
+    $saida = $name
+    if ($Page -eq 'Diagnostico') { $saida = 'diagnostico' }
+    $render = Join-Path $OutDir ($saida + '.png')
     Export-AkariXamlPng -Path (Join-Path $repoRoot 'src\ui\MainWindow.xaml') -OutFile $render -Width $width -Height $height -Page $Page -Setup $Setup -SettleMilliseconds 450 | Out-Null
     $design = Join-Path $repoRoot ('design\png\' + $name + '.png')
-    $result = Compare-AkariPng -Expected $design -Actual $render -DiffFile (Join-Path $OutDir ($name + '.diff.png'))
+    $result = Compare-AkariPng -Expected $design -Actual $render -DiffFile (Join-Path $OutDir ($saida + '.diff.png'))
     $result | Add-Member -NotePropertyName Render -NotePropertyValue $render
     $result | Add-Member -NotePropertyName Design -NotePropertyValue $design
     return $result

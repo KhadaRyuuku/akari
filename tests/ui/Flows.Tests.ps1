@@ -168,7 +168,7 @@ Describe 'Flows.ps1' {
             (Get-AkariShellState).DialogCurrent | Should -Be 'Result'
             $UI.DlgResult_Title.Text | Should -Be 'dlg.resultado.sucesso.titulo'
             $UI.DlgRebootBanner_Text.Text | Should -Be 'banner.reinicio.texto.n|2'
-            Should -Invoke Invoke-AkariPageRefresh -Times 1 -ParameterFilter { ($Name -join ',') -eq 'Tweaks,Painel,Backup,Gpu' }
+            Should -Invoke Invoke-AkariPageRefresh -Times 1 -ParameterFilter { ($Name -join ',') -eq 'Tweaks,Painel,Backup,Gpu,Diagnostico' }
             Invoke-AkariResultAction -Action close
             Invoke-AkariApplyFlow -Items @(Get-TestTweak a) -Action Apply
             Invoke-AkariConfirmApplyAction -Action confirm

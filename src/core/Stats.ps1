@@ -266,6 +266,32 @@ function Get-AkariInternalGpuList {
     }
 }
 
+function Get-AkariInternalRamSpeed {
+    <#
+    .SYNOPSIS
+        Speed of a memory module in MT/s: what it runs at and what it was made for.
+    .DESCRIPTION
+        Some BIOSes write the clock in MHz, which is half of the MT/s. A value below the slowest speed
+        of the type (DDR4 1600, DDR5 3200), or that is half of the other one, is a clock.
+    .PARAMETER Module
+        Win32_PhysicalMemory instance.
+    .OUTPUTS
+        { Configurado; Nominal } (0 = not reported)
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)][object]$Module)
+    $cfg = [int](Get-AkariInternalValue -InputObject $Module -Name 'ConfiguredClockSpeed')
+    $nom = [int](Get-AkariInternalValue -InputObject $Module -Name 'Speed')
+    $minimo = 0
+    switch ([int](Get-AkariInternalValue -InputObject $Module -Name 'SMBIOSMemoryType')) { 26 { $minimo = 1600 } 34 { $minimo = 3200 } }
+    if ($cfg -gt 0 -and $cfg -lt $minimo) { $cfg *= 2 }
+    if ($nom -gt 0 -and $nom -lt $minimo) { $nom *= 2 }
+    # 1% of tolerance: 2134 and 2133 are the same speed
+    foreach ($v in $cfg, ($cfg * 2)) { if ($cfg -gt 0 -and [math]::Abs($v - $nom) -le $nom * 0.01) { $cfg = $nom } }
+    return [pscustomobject]@{ Configurado = $cfg; Nominal = $nom }
+}
+
 function Get-AkariInternalSystemDisk {
     <#
     .SYNOPSIS
@@ -294,11 +320,12 @@ function Get-AkariInternalSystemDisk {
     $disco = @(Get-AkariInternalCimData -ClassName MSFT_PhysicalDisk -Namespace $ns |
             Where-Object { [string](Get-AkariInternalValue -InputObject $_ -Name 'DeviceId') -eq $num }) | Select-Object -First 1
     if ($null -eq $disco) { return $r }
-    $bus = Get-AkariInternalValue -InputObject $disco -Name 'BusType'
-    $media = Get-AkariInternalValue -InputObject $disco -Name 'MediaType'
-    if ($null -ne $bus -and [int]$bus -eq 17) { $r.Tipo = 'NVMe' }
-    elseif ($null -ne $media -and [int]$media -eq 4) { $r.Tipo = 'SSD' }
-    elseif ($null -ne $media -and [int]$media -eq 3) { $r.Tipo = 'HD' }
+    # Numbers, or their names once the Storage module is loaded in this session
+    $bus = [string](Get-AkariInternalValue -InputObject $disco -Name 'BusType')
+    $media = [string](Get-AkariInternalValue -InputObject $disco -Name 'MediaType')
+    if ($bus -in '17', 'NVMe') { $r.Tipo = 'NVMe' }
+    elseif ($media -in '4', 'SSD') { $r.Tipo = 'SSD' }
+    elseif ($media -in '3', 'HDD') { $r.Tipo = 'HD' }
     $modelo = Get-AkariInternalValue -InputObject $disco -Name 'FriendlyName'
     if (-not $modelo) { $modelo = Get-AkariInternalValue -InputObject $disco -Name 'Model' }
     if ($modelo) { $r.Modelo = ([string]$modelo).Trim() }
@@ -359,9 +386,10 @@ function Get-AkariSystemInfo {
     $tipoCodigo = $null
     foreach ($p in $pentes) {
         $instalado += [double](Get-AkariInternalValue -InputObject $p -Name 'Capacity')
-        $vel = Get-AkariInternalValue -InputObject $p -Name 'ConfiguredClockSpeed'
-        if (-not $vel) { $vel = Get-AkariInternalValue -InputObject $p -Name 'Speed' }
-        if ($vel -and [int]$vel -gt $mts) { $mts = [int]$vel }
+        $ram = Get-AkariInternalRamSpeed -Module $p
+        $vel = $ram.Configurado
+        if ($vel -le 0) { $vel = $ram.Nominal }
+        if ($vel -gt $mts) { $mts = $vel }
         if ($null -eq $tipoCodigo) { $tipoCodigo = Get-AkariInternalValue -InputObject $p -Name 'SMBIOSMemoryType' }
     }
     if ($instalado -le 0) {

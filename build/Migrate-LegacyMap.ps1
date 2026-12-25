@@ -21,8 +21,8 @@ function Get-AkariMigrationRule {
 
     # ---------------------------------------------------------- whole files ported as one item (before the registry match)
     @{ Antes = $true; Arquivo = '^_scripts/corrigir\.ps1$'; Destino = 'script:corrigir-packs-antigos' }
-    @{ Antes = $true; Arquivo = '^_scripts/saude\.ps1$'; Destino = 'script:saude' }
-    @{ Antes = $true; Arquivo = '^_scripts/detector\.ps1$'; Destino = 'script:detector-hardware;src:core/Stats.ps1' }
+    @{ Antes = $true; Arquivo = '^_scripts/saude\.ps1$'; Destino = 'script:saude;src:core/Diagnostico.ps1' }
+    @{ Antes = $true; Arquivo = '^_scripts/detector\.ps1$'; Destino = 'script:detector-hardware;src:core/Stats.ps1;src:core/Diagnostico.ps1' }
     @{ Antes = $true; Arquivo = '^_scripts/_comum\.ps1$'; Destino = 'src:core/Engine.ps1'; Motivo = 'helpers (Set-Reg com releitura, contadores OK/pulado/erro, mutex Global\AKARI_V5) portados para o Core' }
     @{ Antes = $true; Arquivo = '^_scripts/backup-registro\.ps1$'; Destino = 'nao'; Motivo = 'substitu&iacute;do pelo backup por sess&atilde;o do app (valores anteriores + .reg das chaves tocadas) e pelo &quot;S&oacute; backup do registro&quot; da aba Backup' }
     @{ Antes = $true; Arquivo = '^_scripts/restore-point\.ps1$'; Chave = 'vssadmin'; Destino = 'nao'; Motivo = 'a v5 n&atilde;o redimensiona o shadow storage (ARCHITECTURE 10.1)' }
@@ -183,6 +183,9 @@ function Get-AkariMigrationDecision {
     'Presets: Seguro = privacidade, pol&iacute;ticas recomendadas (menos NTFS 8.3, que foi para o Gamer) e limpeza do fluxo autom&aacute;tico; Gamer = Seguro + base, lat&ecirc;ncia, energia, rede e servi&ccedil;os (perfil seguro) do otimizar-tudo.ps1; Extremo = todo o resto, menos dns-servidor (op&ccedil;&otilde;es), os experimentais (fso-off, mouse-teclado-fila-dados), filterkeys-repeticao-rapida (troca o Flags de acessibilidade-atalhos-off) e amd-ulps-off (corre&ccedil;&atilde;o de sintoma, aplicada pela tela GPU).'
     'Novo: mitigacoes-cpu-off (D-005), s&oacute; no Extremo.'
     'Limpeza profunda: Lixeira, cache de shader e WinSxS viraram par&acirc;metros desligados por padr&atilde;o (cache de shader e WinSxS t&ecirc;m itens pr&oacute;prios).'
-    'Estado entre aplicar e desfazer (energia USB/ASPM/disco, core unparking, MSI, ULPS, DNS, Nagle, adaptador de rede, USB/HID, apps removidos, cache de shader) fica em %ProgramData%\Akari\estado\&lt;id&gt;.json: o desfazer volta o valor exato de antes e s&oacute; cai no padr&atilde;o do Windows sem esse registro.'
+    'Estado entre aplicar e desfazer (TCP, plano de energia, op&ccedil;&otilde;es de energia ocultas, energia USB/ASPM/disco, core unparking, MSI, ULPS, DNS, Nagle, adaptador de rede, USB/HID, apps removidos, cache de shader) fica em %ProgramData%\Akari\estado\&lt;id&gt;.json: o desfazer volta o valor exato de antes e s&oacute; cai no padr&atilde;o do Windows sem esse registro.'
     'Revis&atilde;o do PR #3: MSI desfaz por valor original de cada chave (.reg s&oacute; como extra); limpezas n&atilde;o seguem junction/symlink; dispositivos fantasmas sem Bluetooth; Corrigir packs antigos mant&eacute;m SysMain desativado e volta Win32PrioritySeparation a 2; OneDrive n&atilde;o desinstala com pastas do usu&aacute;rio dentro dele; To Do, Gravador de Som e Assist&ecirc;ncia R&aacute;pida foram para o perfil agressivo; HAGS inclui Intel (Arc).'
+    'Diagn&oacute;stico (v5.1), de saude.ps1: HAGS, plano de energia, TRIM, mem&oacute;ria e useplatformclock viraram checagens da p&aacute;gina. O que procura estragos de packs antigos (Defender, Windows Update, pagefile, Prefetch, servi&ccedil;os) continua no script saude da Manuten&ccedil;&atilde;o.'
+    'Diagn&oacute;stico (v5.1), de detector.ps1: tempo ligado, pente &uacute;nico, velocidade da mem&oacute;ria, idade do driver de v&iacute;deo, data da BIOS, sa&uacute;de e espa&ccedil;o do disco, TRIM, Hz do monitor e Windows em HD. A nota de honestidade foi mantida: gargalo de hardware n&atilde;o se resolve com registro, ent&atilde;o esses achados levam a um guia ou a uma explica&ccedil;&atilde;o, nunca a um tweak.'
+    'Diagn&oacute;stico (v5.1), de corrigir.ps1: nada virou checagem nova. A li&ccedil;&atilde;o de comparar valor exato, e n&atilde;o qualquer texto parecido com desligado, foi seguida na leitura do fsutil e do bcdedit.'
 }

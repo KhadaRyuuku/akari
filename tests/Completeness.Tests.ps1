@@ -10,7 +10,7 @@ BeforeDiscovery {
     $script:PathCases = @($script:SrcCases) + @($script:AssetCases) + @(@{ Rel = 'bootstrap.ps1'; Full = (Join-Path $root 'bootstrap.ps1') })
     $script:DetectCases = @($script:AssetCases | Where-Object { $_.Rel -like '*.detect.ps1' })
     $script:XamlCases = @(Get-ChildItem -LiteralPath (Join-Path $root 'src\ui') -Recurse -File -Filter *.xaml | ForEach-Object { & $rel $_ })
-    $script:PageCases = @('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config') | ForEach-Object { @{ Page = $_ } }
+    $script:PageCases = @('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config') | ForEach-Object { @{ Page = $_ } }
 }
 
 BeforeAll {
@@ -52,7 +52,7 @@ Describe 'Function names' {
 }
 
 Describe 'Files the release needs' {
-    It 'config/<_>.json exists' -ForEach @('tweaks', 'presets', 'apps', 'gpu', 'scripts', 'atalhos') {
+    It 'config/<_>.json exists' -ForEach @('tweaks', 'presets', 'apps', 'gpu', 'scripts', 'atalhos', 'diagnostico') {
         Join-Path $script:RepoRoot ('config\' + $_ + '.json') | Should -Exist
     }
 

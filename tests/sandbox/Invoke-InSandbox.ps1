@@ -143,7 +143,7 @@ if (-not [System.IO.Directory]::Exists($out)) { $out = [Environment]::GetFolderP
 # The result of an older run must never pass for this one
 foreach ($name in 'resultado.md', 'resultado.json', 'akari.log') { [System.IO.File]::Delete((Join-Path $out $name)) }
 
-foreach ($module in 'Native', 'Settings', 'Log', 'I18n', 'Manifest', 'Backup', 'Engine', 'Async', 'Net', 'Stats', 'Winget', 'Nvidia') {
+foreach ($module in 'Native', 'Settings', 'Log', 'I18n', 'Manifest', 'Backup', 'Engine', 'Async', 'Net', 'Stats', 'Winget', 'Nvidia', 'Diagnostico') {
     . (Join-Path $appRoot ('src\core\{0}.ps1' -f $module))
 }
 Initialize-AkariPath -AppRoot $appRoot

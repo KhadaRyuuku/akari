@@ -144,7 +144,7 @@ Describe 'Runtime and dry-run gate' {
 
     It 'Get-AkariAppInfo has the fixed values' {
         $i = Get-AkariAppInfo
-        $i.Versao | Should -Be '5.0.0'
+        $i.Versao | Should -Be '5.1.0'
         $i.ReleasesApi | Should -Be 'https://api.github.com/repos/KhadaRyuuku/akari/releases/latest'
         $i.RepoUrl | Should -Be 'https://github.com/KhadaRyuuku/akari'
         $i.DiscordUrl | Should -Be 'https://discord.gg/swhW4H7npy'

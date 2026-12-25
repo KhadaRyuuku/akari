@@ -39,6 +39,10 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# ---- Step 0a: modules only from Windows and Program Files. The default list starts in Documents, a
+# folder that any program of the user can write to, and this process runs as administrator.
+$env:PSModulePath = [System.IO.Path]::Combine($PSHOME, 'Modules') + ';' + [System.IO.Path]::Combine([Environment]::GetFolderPath('ProgramFiles'), 'WindowsPowerShell\Modules')
+
 function ConvertTo-AkariQuotedArgument {
     <#
     .SYNOPSIS
@@ -230,7 +234,7 @@ if (-not $elevationFailed) {
 # ---- Steps 7-13 under one guard: a failure shows a fixed ASCII message, releases the mutex, exit 5
 try {
     # ---- Step 7: src/core in the fixed order of section 1 (explicit list, 22.1)
-    $coreModules = @('Native', 'Settings', 'Log', 'I18n', 'Manifest', 'Backup', 'Engine', 'Async', 'Net', 'Stats', 'Winget', 'Nvidia', 'Backdrop')
+    $coreModules = @('Native', 'Settings', 'Log', 'I18n', 'Manifest', 'Backup', 'Engine', 'Async', 'Net', 'Stats', 'Winget', 'Nvidia', 'Diagnostico', 'Backdrop')
     $workerModules = New-Object System.Collections.Generic.List[string]
     foreach ($module in $coreModules) {
         $file = Join-Path $srcRoot ('core\{0}.ps1' -f $module)
@@ -307,7 +311,7 @@ try {
     foreach ($file in @('ui\Shell.ps1', 'ui\dialogs\Dialogs.ps1', 'ui\Flows.ps1')) {
         . (Join-Path $srcRoot $file)
     }
-    foreach ($page in @('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')) {
+    foreach ($page in @('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')) {
         $file = Join-Path $srcRoot ('ui\pages\{0}.ps1' -f $page)
         if (Test-Path -LiteralPath $file -PathType Leaf) { . $file }
         else { Write-AkariLog -Level AVISO -Message (Get-AkariText -Key 'log.msg.erroInesperado' -Arguments @(('src\ui\pages\{0}.ps1 not found' -f $page))) }
@@ -334,4 +338,7 @@ try {
     }
     exit 5
 }
+# A check stuck in a driver leaves a thread behind: ending the process here never waits for it. Only a
+# process opened just for the app ends this way (stage 2 of bootstrap.ps1 or -File), not a console.
+if (@([Environment]::GetCommandLineArgs() | Where-Object { $_ -in '-File', '-EncodedCommand' }).Count -gt 0) { [Environment]::Exit(0) }
 exit 0

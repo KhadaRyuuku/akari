@@ -136,6 +136,7 @@ function Initialize-AkariInternalPathTable {
         Stats    = Join-Path $dataRoot 'stats.json'
         History  = Join-Path $dataRoot 'history.json'
         Backups  = Join-Path $dataRoot 'backups'
+        Diagnosticos = Join-Path $dataRoot 'diagnosticos'
         Estado   = Join-Path $dataRoot 'estado'
         Logs     = Join-Path $dataRoot 'logs'
         App      = Join-Path $dataRoot 'app'
@@ -210,7 +211,7 @@ function Get-AkariPath {
     [OutputType([string])]
     param(
         [Parameter(Mandatory)]
-        [ValidateSet('AppRoot', 'Src', 'Config', 'Schema', 'I18n', 'Assets', 'DataRoot', 'Settings', 'Stats', 'History', 'Backups', 'Estado', 'Logs', 'App', 'Tools', 'Cache')]
+        [ValidateSet('AppRoot', 'Src', 'Config', 'Schema', 'I18n', 'Assets', 'DataRoot', 'Settings', 'Stats', 'History', 'Backups', 'Diagnosticos', 'Estado', 'Logs', 'App', 'Tools', 'Cache')]
         [string]$Name
     )
     $ErrorActionPreference = 'Stop'
@@ -314,7 +315,7 @@ function Get-AkariAppInfo {
     $owner = 'KhadaRyuuku'
     $repo = 'akari'
     return [pscustomobject]@{
-        Versao               = '5.0.0'
+        Versao               = '5.1.0'
         Canal                = 'estavel'
         RepoOwner            = $owner
         RepoNome             = $repo

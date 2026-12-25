@@ -13,6 +13,7 @@ BeforeAll {
     . (Join-Path $script:RepoRoot 'src\ui\dialogs\Dialogs.ps1')
     . (Join-Path $script:RepoRoot 'src\ui\Flows.ps1')
     . (Join-Path $script:RepoRoot 'src\ui\pages\Painel.ps1')
+    . (Join-Path $script:RepoRoot 'src\ui\pages\Diagnostico.ps1')
 
     # Core functions the Painel calls that the shell stubs do not define (contract signatures, 13)
     function Format-AkariNumber {
@@ -38,6 +39,12 @@ BeforeAll {
         param([string]$Name, [switch]$Running)
         $null = $Name, $Running
         foreach ($j in $script:StubJobs) { $j.Handle }
+    }
+    function Get-AkariDiagnostico { [CmdletBinding()] param() return $null }
+    function Get-AkariDiagnosticoResumo {
+        [CmdletBinding()]
+        param([AllowNull()][AllowEmptyCollection()][object[]]$Resultado)
+        [pscustomobject]@{ Atencao = 0; Conferir = 0; Ok = @($Resultado).Count; SemLeitura = 0; Total = @($Resultado).Count }
     }
     function Invoke-AkariIdleSnapshot { [CmdletBinding()] param([object]$Job, [int]$IdleSeconds = 30, [int]$Samples = 10, [int]$MaxWaitSeconds = 180) $null = $Job, $IdleSeconds, $Samples, $MaxWaitSeconds }
     function Save-AkariStatsSnapshot {
@@ -223,6 +230,15 @@ Describe 'Painel.ps1 formatting' {
         }
     }
 
+    Context 'Format-AkariPainelHealth' {
+        It 'invites to the first reading, then shows only the counts that matter and when it was' {
+            Format-AkariPainelHealth -Leitura $null | Should -Be 'painel.saude.nunca'
+            $l = [pscustomobject]@{ Data = [datetime]'2026-12-16T14:02:00'; Resumo = [pscustomobject]@{ Atencao = 3; Conferir = 1; Ok = 20; SemLeitura = 1; Total = 25 } }
+            Format-AkariPainelHealth -Leitura $l -Now ([datetime]'2026-12-16T20:00:00') | Should -Be 'diag.conta.atencao.n|3comum.separadordiag.conta.conferir.um|1comum.separadordiag.conta.semLeitura.um|1comum.separadorpainel.saude.hoje|hora:202612161402'
+            Format-AkariPainelHealth -Leitura $l -Now ([datetime]'2026-12-17T08:00:00') | Should -Match 'painel\.saude\.data\|dataCurta:202612161402,hora:202612161402$'
+        }
+    }
+
     Context 'Get-AkariPainelComparisonView' {
         BeforeAll {
             $script:Antes = [pscustomobject]@{ data = '2026-12-10T10:00:00-03:00'; rotulo = 'antes'; ramUsadaGB = 2.9; processos = 168; servicos = 214 }
@@ -405,6 +421,22 @@ Describe 'Painel.ps1 page' {
         $UI.Painel_AdVazio.Visibility | Should -Be 'Visible'
         $UI.Painel_AdValores.Visibility | Should -Be 'Collapsed'
         (Get-AkariShellState).Protection.Habilitada | Should -BeTrue
+        [System.Windows.Automation.AutomationProperties]::GetName($UI.Painel_Saude) | Should -Be 'painel.saude.titulo: painel.saude.nunca'
+        $UI.Painel_SaudeTexto.Text | Should -Be 'painel.saude.nunca'
+    }
+
+    It 'the health card shows the last checkup; a failure to read it does not hurt the rest' {
+        Mock Get-AkariDiagnostico { [pscustomobject]@{ Data = [datetime]'2026-12-10T09:30:00'; Resultados = @(1, 2) } }
+        Mock Get-AkariDiagnosticoResumo { [pscustomobject]@{ Atencao = 2; Conferir = 0; Ok = 0; SemLeitura = 0; Total = 2 } }
+        Sync-AkariPainelPage
+        $job = Get-TestJob -Name 'painel-dados'
+        $out = & $job.ScriptBlock -Job ([pscustomobject]@{ Id = '1' }) -Arguments @{}
+        Complete-TestJob -Job $job -Output @($out)
+        $UI.Painel_SaudeTexto.Text | Should -Be 'diag.conta.atencao.n|2comum.separadorpainel.saude.data|dataCurta:202612100930,hora:202612100930'
+        Mock Get-AkariDiagnostico { throw 'broken' }
+        $out = & $job.ScriptBlock -Job ([pscustomobject]@{ Id = '1' }) -Arguments @{}
+        $out.Saude | Should -BeNullOrEmpty
+        @($out.PSObject.Properties | ForEach-Object { $_.Name }) | Should -Contain 'Protection'
     }
 
     It 'a second Sync while the data job runs is queued once' {
@@ -587,6 +619,8 @@ Describe 'Painel.ps1 page' {
             Should -Invoke Invoke-AkariRestorePointFlow -Times 1 -Exactly
             $UI.Painel_Log.RaiseEvent([System.Windows.RoutedEventArgs]::new($click))
             Should -Invoke Invoke-AkariNavigation -Times 1 -Exactly -ParameterFilter { $Name -eq 'Log' }
+            $UI.Painel_Saude.RaiseEvent([System.Windows.RoutedEventArgs]::new($click))
+            Should -Invoke Invoke-AkariNavigation -Times 1 -Exactly -ParameterFilter { $Name -eq 'Diagnostico' }
         }
     }
 }

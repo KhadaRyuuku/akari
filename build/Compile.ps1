@@ -29,7 +29,7 @@
     v<Version> (draft first; the owner publishes).
 
 .PARAMETER Version
-    Release version (x.y.z[-suffix]). Default 5.0.0.
+    Release version (x.y.z[-suffix]). Default 5.1.0.
 
 .PARAMETER OutDir
     Output folder. Default <repo>\dist.
@@ -44,7 +44,7 @@
     Repository root. Default: parent of this script folder (override is for tests).
 
 .EXAMPLE
-    .\build\Compile.ps1 -Version 5.0.0
+    .\build\Compile.ps1 -Version 5.1.0
 
 .EXAMPLE
     .\build\Compile.ps1 -SkipTools
@@ -53,9 +53,9 @@
 param(
     [ValidateScript({
             if ($_ -match '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?\z') { return $true }
-            throw "Version '$_' is not valid. Use x.y.z or x.y.z-suffix, for example 5.0.0."
+            throw "Version '$_' is not valid. Use x.y.z or x.y.z-suffix, for example 5.1.0."
         })]
-    [string]$Version = '5.0.0',
+    [string]$Version = '5.1.0',
 
     [string]$OutDir,
 
@@ -229,7 +229,17 @@ function Save-AkariBuildFile {
     $ProgressPreference = 'SilentlyContinue'
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -Uri $Url -OutFile $Path -UseBasicParsing -UserAgent 'akari-optimizer-build' -TimeoutSec 600
+        for ($try = 1; $true; $try++) {
+            try {
+                Invoke-WebRequest -Uri $Url -OutFile $Path -UseBasicParsing -UserAgent 'akari-optimizer-build' -TimeoutSec 600
+                break
+            } catch {
+                # A server error or a dropped connection passes; the SHA256 is still checked by the caller
+                if ($try -ge 4) { throw }
+                Write-AkariBuildMessage "download failed ($($_.Exception.Message.Trim())), trying again ($try of 3)"
+                Start-Sleep -Seconds (5 * $try)
+            }
+        }
     } finally {
         $ProgressPreference = $oldProgress
     }

@@ -12,7 +12,7 @@
 BeforeDiscovery {
     $script:RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
     $uiRoot = Join-Path $script:RepoRoot 'src\ui'
-    $pages = @('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')
+    $pages = @('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')
 
     $script:ViewCases = @()
     if (Test-Path -LiteralPath $uiRoot) {
@@ -34,7 +34,7 @@ BeforeDiscovery {
 BeforeAll {
     $script:RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
     $script:XamlNs = 'http://schemas.microsoft.com/winfx/2006/xaml'
-    $script:PageNames = @('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')
+    $script:PageNames = @('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config')
     $script:EventNames = @(
         'Click', 'Checked', 'Unchecked', 'Indeterminate', 'Loaded', 'Unloaded', 'Initialized',
         'SelectionChanged', 'TextChanged', 'ValueChanged', 'SizeChanged', 'LayoutUpdated',

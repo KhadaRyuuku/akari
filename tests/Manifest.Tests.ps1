@@ -46,6 +46,7 @@ BeforeDiscovery {
     $script:GpuCase = Get-DiscoveryCase -File 'gpu.json'
     $script:ScriptsCase = Get-DiscoveryCase -File 'scripts.json'
     $script:AtalhosCase = Get-DiscoveryCase -File 'atalhos.json'
+    $script:DiagnosticoCase = Get-DiscoveryCase -File 'diagnostico.json'
 }
 
 BeforeAll {
@@ -449,5 +450,66 @@ Describe 'atalhos.json' -ForEach $script:AtalhosCase {
     It 'every i18n key exists in pt-BR and en' {
         $refs = foreach ($a in $script:Atalhos) { ConvertTo-TestKeyRef -Context ('{0}.nome' -f $a.id) -Key $a.nome }
         @(Get-TestMissingKey -Reference @($refs)) | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'diagnostico.json' -ForEach $script:DiagnosticoCase {
+    BeforeAll {
+        $script:Checks = @((Read-TestConfig -File 'diagnostico.json').checagens)
+        $script:ChecksDir = Join-Path $script:RepoRoot 'src\core\checks'
+        $script:GuidesDir = Join-Path $script:ConfigDir 'guias'
+    }
+
+    It 'ids are unique' {
+        Get-TestDuplicate -Values @($script:Checks | ForEach-Object { $_.id }) | Should -BeNullOrEmpty
+    }
+
+    It 'every i18n key exists in pt-BR and en, in the manifest and in the code' {
+        $refs = @(foreach ($c in $script:Checks) { foreach ($field in 'titulo', 'porQueImporta', 'comoResolver') { ConvertTo-TestKeyRef -Context ('{0}.{1}' -f $c.id, $field) -Key $c.$field } })
+        $files = @(Get-ChildItem -LiteralPath $script:ChecksDir -File -Filter *.ps1) + @(Get-Item -LiteralPath (Join-Path $script:RepoRoot 'src\core\Diagnostico.ps1'), (Join-Path $script:RepoRoot 'src\ui\pages\Diagnostico.ps1'))
+        $set = Get-TestI18nKeySet -Language 'pt-BR'
+        foreach ($f in $files) {
+            foreach ($m in [regex]::Matches([System.IO.File]::ReadAllText($f.FullName), "'(diag\.[A-Za-z0-9.]*[A-Za-z0-9])'")) {
+                $k = $m.Groups[1].Value
+                # A counted text is written without .um/.n
+                if ($set.Contains($k + '.um')) { $refs += ConvertTo-TestKeyRef -Context $f.Name -Key ($k + '.n'); $k += '.um' }
+                $refs += ConvertTo-TestKeyRef -Context $f.Name -Key $k
+            }
+        }
+        $refs.Count | Should -BeGreaterThan 150
+        @(Get-TestMissingKey -Reference $refs) | Should -BeNullOrEmpty
+    }
+
+    It 'links only to tweaks, shortcuts and guides that exist; a guide has both languages' {
+        $tweaks = @((Read-TestConfig -File 'tweaks.json').tweaks | ForEach-Object { $_.id })
+        $shortcuts = @((Read-TestConfig -File 'atalhos.json').atalhos | ForEach-Object { $_.id })
+        $bad = foreach ($c in $script:Checks) {
+            foreach ($t in @($c.tweaks | Where-Object { $_ })) { if ($tweaks -cnotcontains $t) { '{0}: tweak {1}' -f $c.id, $t } }
+            foreach ($a in @($c.abrir | Where-Object { $_ })) { if ($a.tipo -eq 'atalho' -and $shortcuts -cnotcontains $a.alvo) { '{0}: atalho {1}' -f $c.id, $a.alvo } }
+            if ($c.guia) { foreach ($s in '.md', '.en.md') { if (-not (Test-Path -LiteralPath (Join-Path $script:GuidesDir ($c.guia + $s)))) { '{0}: guia {1}{2}' -f $c.id, $c.guia, $s } } }
+        }
+        @($bad) | Should -BeNullOrEmpty
+        $used = @($script:Checks | Where-Object { $_.guia } | ForEach-Object { $_.guia })
+        @(Get-ChildItem -LiteralPath $script:GuidesDir -File | Where-Object { $used -cnotcontains ($_.Name -replace '(\.en)?\.md$', '') } | ForEach-Object { $_.Name }) | Should -BeNullOrEmpty -Because 'a guide nobody opens is dead text'
+    }
+
+    It 'every check has one file with the function of its name, and no file is left over' {
+        $files = @(Get-ChildItem -LiteralPath $script:ChecksDir -File | ForEach-Object { $_.Name } | Sort-Object)
+        $files -join ',' | Should -Be (@($script:Checks | ForEach-Object { $_.id + '.ps1' } | Sort-Object) -join ',')
+        $bad = foreach ($c in $script:Checks) {
+            $name = 'Test-Akari{0}Check' -f (@($c.id -split '-' | ForEach-Object { $_.Substring(0, 1).ToUpperInvariant() + $_.Substring(1) }) -join '')
+            $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $script:ChecksDir ($c.id + '.ps1')), [ref]$null, [ref]$null)
+            $found = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $false) | ForEach-Object { $_.Name })
+            if (($found -join ',') -cne $name) { '{0}: {1}' -f $c.id, ($found -join ',') }
+        }
+        @($bad) | Should -BeNullOrEmpty
+    }
+
+    It 'the check never promises FPS' {
+        $bad = foreach ($lang in 'pt-BR', 'en') {
+            $json = Read-AkariTestJson -Path (Join-Path $script:I18nDir "$lang.json")
+            foreach ($m in (Get-AkariJsonMember -Object $json)) { if ($m.Name -like 'diag.*' -and $m.Value -match '(?i)\+?\d+\s*%?\s*(de\s+)?fps|(mais|ganh\w+|more|gain|boost)\s+(de\s+)?fps') { '{0}: {1}' -f $lang, $m.Name } }
+        }
+        @($bad) | Should -BeNullOrEmpty
     }
 }

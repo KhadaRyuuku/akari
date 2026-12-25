@@ -462,6 +462,8 @@ function Get-AkariBootStageTwoCommand {
     'Test-AkariBootCache', 'Get-AkariBootLockedAcl', 'Protect-AkariBootFolder', 'Remove-AkariBootDownload', 'Resolve-AkariBootEntryPath',
     'Expand-AkariBootBuffer', 'Invoke-AkariBootMain', 'Invoke-AkariBootElevated'
     $text = New-Object System.Text.StringBuilder
+    # before any cmdlet: the default module list starts in Documents, which any program of the user can write to
+    [void]$text.AppendLine('$env:PSModulePath = [IO.Path]::Combine($PSHOME, ''Modules'')')
     foreach ($n in $names) {
         $body = (Get-Item -LiteralPath "Function:\$n").ScriptBlock.ToString()
         # drop comments and indentation: the whole command must stay far below the 32767 character limit

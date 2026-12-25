@@ -91,6 +91,28 @@ BeforeAll {
                 @{ id = 'nl2'; nome = 'atalho.x.nome'; icone = "E713`n"; tipo = 'uri'; alvo = 'ms-settings:sound' }
             )
         }
+        $check = {
+            param([string]$Id, [hashtable]$Mais = @{})
+            $h = @{ id = $Id; categoria = 'jogo'; titulo = 'diag.hags.titulo'; porQueImporta = 'diag.hags.porque'; comoResolver = 'diag.hags.resolver'; severidadeSeFalhar = 'conferir'; tweaks = @(); abrir = $null; guia = $null; custo = 'rapido'; requerAdmin = $false }
+            foreach ($k in $Mais.Keys) { $h[$k] = $Mais[$k] }
+            $h
+        }
+        Write-TestJson -Path (Join-Path $script:Config 'diagnostico.json') -Object @{ versao = 1; checagens = @(
+                (& $check 'c1' @{ tweaks = @('r1'); abrir = @(@{ tipo = 'atalho'; alvo = 'som' }, @{ tipo = 'pagina'; alvo = 'Tweaks' }); guia = 'bios-xmp'; timeoutSeg = 9 })
+                (& $check 'c2')
+                (& $check 'c1')
+                (& $check '../x')
+                (& $check 'd1' @{ categoria = 'outra' })
+                (& $check 'd2' @{ tweaks = @('nao-existe') })
+                (& $check 'd3' @{ abrir = @(@{ tipo = 'atalho'; alvo = 'mau' }) })
+                (& $check 'd4' @{ abrir = @(@{ tipo = 'url'; alvo = 'http://x' }) })
+                (& $check 'd5' @{ guia = '..\..\x' })
+                (& $check 'd6' @{ timeoutSeg = 9999 })
+                (& $check 'd7' @{ requerAdmin = 'sim' })
+                (& $check 'd8' @{ custo = 'lento' })
+                (& $check 'd9' @{ severidadeSeFalhar = 'grave' })
+            )
+        }
     }
 }
 
@@ -162,6 +184,15 @@ Describe 'Import-AkariManifest' {
         @($script:M.Atalhos | Where-Object { $_.id -eq 'gp' })[0].Visivel | Should -BeFalse
     }
 
+    It 'validates the checks: known links only, and an id that can be a file name' {
+        @($script:M.Diagnostico | ForEach-Object { $_.id }) | Should -Be @('c1', 'c2')
+        foreach ($pair in @(@('c1', "invalid 'id'"), @('../x', "invalid 'id'"), @('d1', "invalid 'categoria'"), @('d2', 'unknown tweak: nao-existe'), @('d3', 'unknown shortcut: mau'), @('d4', "invalid 'abrir'"),
+                @('d5', "invalid 'guia'"), @('d6', "invalid 'timeoutSeg'"), @('d7', "invalid 'requerAdmin'"), @('d8', "invalid 'custo'"), @('d9', "invalid 'severidadeSeFalhar'"))) {
+            $rx = 'AVISO diagnostico\.json: item "' + [regex]::Escape($pair[0]) + '" ignorado \(.*' + [regex]::Escape($pair[1])
+            @($script:Lines | Where-Object { $_ -match $rx }).Count | Should -Be 1 -Because $pair[0]
+        }
+    }
+
     It 'logs the summary and the hidden count' {
         @($script:Lines | Where-Object { $_ -match 'INFO  Manifesto carregado: 8 tweaks, 4 apps, 1 perfil\(is\) \.nip, 1 scripts' }).Count | Should -Be 1
         @($script:Lines | Where-Object { $_ -match 'INFO  1 tweak oculto' }).Count | Should -Be 1
@@ -186,7 +217,7 @@ Describe 'Import-AkariManifest with broken or missing files' {
         $m = Import-AkariManifest
         $m.Tweaks.Count | Should -Be 0
         $m.Categorias.Count | Should -Be 0
-        @($m.Avisos | Where-Object { $_ -match 'file not found' }).Count | Should -Be 6
+        @($m.Avisos | Where-Object { $_ -match 'file not found' }).Count | Should -Be 7
     }
 
     It 'ignores files that are unreadable or have another versao' {

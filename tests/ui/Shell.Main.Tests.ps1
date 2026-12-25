@@ -125,9 +125,9 @@ Describe 'src/main.ps1' {
     It 'dot-sources an explicit list, never a glob (22.1)' {
         $script:Text | Should -Not -Match 'Get-ChildItem'
         $script:Text | Should -Not -Match '\*\.ps1'
-        $script:Text | Should -Match "@\('Native', 'Settings', 'Log', 'I18n', 'Manifest', 'Backup', 'Engine', 'Async', 'Net', 'Stats', 'Winget', 'Nvidia', 'Backdrop'\)"
+        $script:Text | Should -Match "@\('Native', 'Settings', 'Log', 'I18n', 'Manifest', 'Backup', 'Engine', 'Async', 'Net', 'Stats', 'Winget', 'Nvidia', 'Diagnostico', 'Backdrop'\)"
         $script:Text | Should -Match "@\('ui\\Shell.ps1', 'ui\\dialogs\\Dialogs.ps1', 'ui\\Flows.ps1'\)"
-        $script:Text | Should -Match "@\('Painel', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config'\)"
+        $script:Text | Should -Match "@\('Painel', 'Diagnostico', 'Tweaks', 'Apps', 'Gpu', 'Scripts', 'Backup', 'Log', 'Config'\)"
         $script:Text | Should -Match "if \(\`$module -ne 'Backdrop'\) \{ \`$workerModules.Add"
     }
 
@@ -138,6 +138,18 @@ Describe 'src/main.ps1' {
         $script:Text | Should -Not -Match '-FilePath powershell'
         @([regex]::Matches($script:Text, '-PassThru -Wait -NoNewWindow')).Count | Should -Be 2
         @([regex]::Matches($script:Text, '-Verb RunAs -WindowStyle Hidden')).Count | Should -Be 2
+    }
+
+    It 'takes modules only from Windows and Program Files, before any command' {
+        $m = Get-TestOffset '(?m)^\$env:PSModulePath = '
+        $m | Should -BeGreaterThan 0
+        $m | Should -BeLessThan (Get-TestOffset '(?m)^function ')
+        $script:Text | Should -Match "Combine\(\`$PSHOME, 'Modules'\)"
+    }
+
+    It 'ends the process for good only when it was opened just for the app' {
+        # A check stuck in a driver must not hold the process; a console of the user must not close
+        $script:Text | Should -Match "(?s)'-File', '-EncodedCommand' \}\)\.Count -gt 0\) \{ \[Environment\]::Exit\(0\) \}\r?\nexit 0\s*$"
     }
 
     It 'uses only ASCII fixed texts before the i18n' {

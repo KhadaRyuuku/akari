@@ -1,0 +1,429 @@
+<!--
+  Akari Optimizer v5 - pages/Diagnostico.xaml (dono: UI-Pages)
+  Diagnostico do PC: cabecalho com Analisar agora, chips por grupo, achados em linhas de 54 px
+  (mesmo padrao da linha de tweak), guias em cards de passos e rodape com os ajustes prontos.
+  So layout e bindings: textos com numero, estados e eventos ficam em pages/Diagnostico.ps1.
+  Acoes dentro dos templates declaram Uid (grupo, expandir, corrigir, abrir1, abrir2, guia) e um
+  unico AddHandler na lista trata o clique (ARCHITECTURE 22.6).
+-->
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Diagnostico_Root"
+             FontFamily="{StaticResource F.Text}" FontSize="13" Foreground="{StaticResource B.Text}">
+  <UserControl.Resources>
+    <!-- Botao (i) 28x28 da linha, igual ao da pagina Tweaks -->
+    <Style x:Key="Diagnostico.InfoButton" TargetType="Button">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="FontFamily" Value="{StaticResource F.Icons}"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextMuted}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.BorderSubtle}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="1" CornerRadius="6" SnapsToDevicePixels="True">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.NeutralBg}"/>
+          <Setter Property="Foreground" Value="{StaticResource B.Text}"/>
+        </Trigger>
+        <DataTrigger Binding="{Binding [Expandido]}" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.Border}"/>
+          <Setter Property="BorderBrush" Value="{StaticResource B.BorderHover}"/>
+        </DataTrigger>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Cabecalho de grupo (36 px): recolhe e abre o grupo -->
+    <Style x:Key="Diagnostico.GroupButton" TargetType="Button">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Background" Value="{StaticResource B.CardSubtle}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.Divider}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="0,0,0,1" Padding="16,0,12,0">
+              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.ChipBg}"/>
+        </Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="{StaticResource B.Accent}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <!-- Contagem do grupo: a cor de severidade usa so os tons de Badge.High e Badge.Medium -->
+    <Style x:Key="Diagnostico.GroupBadge" TargetType="Border" BasedOn="{StaticResource Badge}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Grupo]}" Value="atencao">
+          <Setter Property="Background" Value="{StaticResource B.RiskHighBg}"/>
+          <Setter Property="TextElement.Foreground" Value="{StaticResource B.RiskHighFg}"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding [Grupo]}" Value="conferir">
+          <Setter Property="Background" Value="{StaticResource B.RiskMedBg}"/>
+          <Setter Property="TextElement.Foreground" Value="{StaticResource B.RiskMedFg}"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Diagnostico.Row" TargetType="Border">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.Divider}"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding [Expandido]}" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.CardSubtle}"/>
+        </DataTrigger>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource B.ChipBg}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Diagnostico.DetailHeader" TargetType="TextBlock" BasedOn="{StaticResource T.Caption}">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
+    <Style x:Key="Diagnostico.DetailText" TargetType="TextBlock" BasedOn="{StaticResource T.Label}">
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextMuted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    <Style x:Key="Diagnostico.DetailMono" TargetType="TextBlock" BasedOn="{StaticResource T.Mono}">
+      <Setter Property="LineHeight" Value="18"/>
+      <Setter Property="Foreground" Value="{StaticResource B.TextMuted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Diagnostico.SmallButton" TargetType="Button" BasedOn="{StaticResource Btn.Secondary}">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
+    </Style>
+    <Style x:Key="Diagnostico.SmallPrimary" TargetType="Button" BasedOn="{StaticResource Btn.Primary}">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
+    </Style>
+    <Style x:Key="Diagnostico.SkeletonRow" TargetType="Border">
+      <Setter Property="Height" Value="54"/>
+      <Setter Property="BorderBrush" Value="{StaticResource B.Divider}"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="Padding" Value="16,0"/>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="60"/>
+    </Grid.RowDefinitions>
+
+    <!-- ============ LEITURA (padding 18 24 14, gap 12) ============ -->
+    <Grid x:Name="Diagnostico_Conteudo" Grid.Row="0" Margin="24,18,24,14">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- Titulo + acoes -->
+      <Grid Grid.Row="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" VerticalAlignment="Bottom">
+          <TextBlock Style="{StaticResource T.PageTitle}" Text="{DynamicResource diag.titulo}"/>
+          <TextBlock x:Name="Diagnostico_Subtitulo" Style="{StaticResource T.Subtitle}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="16,0,0,0">
+          <Button x:Name="Diagnostico_Relatorio" Style="{StaticResource Btn.Secondary}" Content="{DynamicResource diag.acao.relatorio}"
+                  ToolTip="{DynamicResource diag.acao.relatorio.dica}"/>
+          <Button x:Name="Diagnostico_Analisar" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0" Content="{DynamicResource diag.acao.analisar}"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- Primeira leitura -->
+      <Border x:Name="Diagnostico_Primeira" Grid.Row="1" Style="{StaticResource Glass.Flat}" Margin="0,12,0,0" Padding="16,12" Visibility="Collapsed">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Grid.Column="0" Style="{StaticResource T.Icon}" FontSize="20" Margin="0,0,14,0" Text="&#xE9D9;"/>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Style="{StaticResource T.CardTitle}" LineHeight="18" Text="{DynamicResource diag.primeira.titulo}"/>
+            <TextBlock x:Name="Diagnostico_PrimeiraTexto" Style="{StaticResource T.Label}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+          <Button x:Name="Diagnostico_PrimeiraFechar" Grid.Column="2" Style="{StaticResource Btn.Icon}" Margin="12,0,0,0" Content="&#xE711;"
+                  ToolTip="{DynamicResource comum.fechar}" AutomationProperties.Name="{DynamicResource comum.fechar}"/>
+        </Grid>
+      </Border>
+
+      <!-- Chips de grupo + verificacao profunda -->
+      <Grid Grid.Row="2" Margin="0,12,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal" AutomationProperties.Name="{DynamicResource diag.filtro.rotulo}">
+          <RadioButton x:Name="Diagnostico_ChipTodos" Uid="todos" GroupName="diagGrupo" Style="{StaticResource Chip.Count}" Margin="0,0,6,0"
+                       IsChecked="True" Tag="0" Content="{DynamicResource diag.filtro.todos}"/>
+          <RadioButton x:Name="Diagnostico_ChipAtencao" Uid="atencao" GroupName="diagGrupo" Style="{StaticResource Chip.Count}" Margin="0,0,6,0"
+                       Tag="0" Content="{DynamicResource diag.grupo.atencao}"/>
+          <RadioButton x:Name="Diagnostico_ChipConferir" Uid="conferir" GroupName="diagGrupo" Style="{StaticResource Chip.Count}" Margin="0,0,6,0"
+                       Tag="0" Content="{DynamicResource diag.grupo.conferir}"/>
+          <RadioButton x:Name="Diagnostico_ChipOk" Uid="ok" GroupName="diagGrupo" Style="{StaticResource Chip.Count}" Margin="0,0,6,0"
+                       Tag="0" Content="{DynamicResource diag.grupo.ok}"/>
+        </StackPanel>
+        <Button x:Name="Diagnostico_Profunda" Grid.Column="1" Style="{StaticResource Btn.Ghost}" Height="30" Padding="12,0" FontSize="12"
+                Content="{DynamicResource diag.acao.profunda}" ToolTip="{DynamicResource diag.acao.profunda.dica}" ToolTipService.ShowDuration="20000"/>
+      </Grid>
+
+      <!-- Progresso da leitura -->
+      <Grid x:Name="Diagnostico_Progresso" Grid.Row="3" Margin="0,12,0,0" Visibility="Collapsed">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="Diagnostico_ProgressoTexto" Grid.Column="0" Style="{StaticResource T.Label}" MinWidth="130" VerticalAlignment="Center"
+                   Typography.NumeralAlignment="Tabular"/>
+        <ProgressBar x:Name="Diagnostico_ProgressoBarra" Grid.Column="1" Style="{StaticResource Progress}" Margin="12,0" VerticalAlignment="Center"
+                     Minimum="0" Maximum="1" Value="0" AutomationProperties.Name="{DynamicResource diag.progresso.rotulo}"/>
+        <Button x:Name="Diagnostico_Cancelar" Grid.Column="2" Style="{StaticResource Btn.Ghost}" Height="26" Padding="10,0" FontSize="12"
+                Content="{DynamicResource comum.cancelar}"/>
+      </Grid>
+
+      <!-- Achados por grupo (vidro sem sombra, padding 0) -->
+      <Border Grid.Row="4" Margin="0,12,0,0" Style="{StaticResource Glass.Flat}" Padding="0" ClipToBounds="True">
+        <Grid>
+          <ScrollViewer x:Name="Diagnostico_Rolagem" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,0,2,0">
+            <ItemsControl x:Name="Diagnostico_Lista" Focusable="False" AutomationProperties.Name="{DynamicResource diag.lista.rotulo}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel>
+                    <!-- Grupo -->
+                    <Button Uid="grupo" Style="{StaticResource Diagnostico.GroupButton}" AutomationProperties.Name="{Binding [Rotulo]}"
+                            Visibility="{Binding [EhGrupo], Converter={StaticResource Cv.BoolToVisibility}}">
+                      <DockPanel LastChildFill="False">
+                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.CardTitle}" VerticalAlignment="Center" Text="{Binding [Nome]}"/>
+                        <Border DockPanel.Dock="Left" Style="{StaticResource Diagnostico.GroupBadge}" Margin="10,0,0,0">
+                          <TextBlock VerticalAlignment="Center" Text="{Binding [Contagem]}"/>
+                        </Border>
+                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource T.Label}" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding [Nota]}"/>
+                        <TextBlock DockPanel.Dock="Right" FontSize="12" Width="28" TextAlignment="Center" Foreground="{StaticResource B.TextSecondary}">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource T.Icon}">
+                              <Setter Property="Text" Value="&#xE70D;"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding [Expandido]}" Value="True">
+                                  <Setter Property="Text" Value="&#xE70E;"/>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </DockPanel>
+                    </Button>
+
+                    <!-- Achado -->
+                    <Border Style="{StaticResource Diagnostico.Row}" Visibility="{Binding [EhLinha], Converter={StaticResource Cv.BoolToVisibility}}">
+                      <StackPanel>
+                        <Grid Height="54" Margin="16,0,12,0">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Grid.Column="0" Style="{StaticResource T.Icon}" Width="20" Margin="0,0,14,0" TextAlignment="Center"
+                                     Foreground="{StaticResource B.TextSecondary}" Text="{Binding [Icone]}"/>
+                          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock Style="{StaticResource T.CardTitle}" LineHeight="18" TextTrimming="CharacterEllipsis" Text="{Binding [Nome]}"/>
+                            <TextBlock Style="{StaticResource T.Label}" TextTrimming="CharacterEllipsis" Text="{Binding [Evidencia]}" ToolTip="{Binding [Evidencia]}"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Style="{StaticResource Badge}" Margin="0,0,8,0" Visibility="{Binding [TemMudanca], Converter={StaticResource Cv.BoolToVisibility}}"
+                                    TextElement.Foreground="{StaticResource B.Text}">
+                              <TextBlock VerticalAlignment="Center" Text="{Binding [MudancaRotulo]}"/>
+                            </Border>
+                            <Border Style="{StaticResource Badge}" Margin="0,0,8,0" ToolTip="{DynamicResource diag.selo.provavel.dica}"
+                                    Visibility="{Binding [Provavel], Converter={StaticResource Cv.BoolToVisibility}}">
+                              <TextBlock VerticalAlignment="Center" Text="{DynamicResource diag.selo.provavel}"/>
+                            </Border>
+                            <Border Style="{StaticResource Badge}">
+                              <TextBlock VerticalAlignment="Center" Text="{Binding [CategoriaNome]}"/>
+                            </Border>
+                          </StackPanel>
+                          <Button Grid.Column="3" Uid="expandir" Style="{StaticResource Diagnostico.InfoButton}" Margin="14,0,0,0" Content="&#xE946;"
+                                  ToolTip="{DynamicResource diag.linha.detalhes}" AutomationProperties.Name="{Binding [DetalhesRotulo]}"/>
+                        </Grid>
+
+                        <Grid Margin="50,2,16,8" Visibility="{Binding [Expandido], Converter={StaticResource Cv.BoolToVisibility}}">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource Diagnostico.DetailHeader}" Text="{DynamicResource diag.detalhe.encontramos}"/>
+                            <TextBlock Style="{StaticResource Diagnostico.DetailText}" Text="{Binding [Evidencia]}"/>
+                            <StackPanel Margin="0,0,0,12" Visibility="{Binding [TemNomes], Converter={StaticResource Cv.BoolToVisibility}}">
+                              <TextBlock Style="{StaticResource Diagnostico.DetailMono}" Text="{Binding [Nomes]}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,12" Visibility="{Binding [TemValores], Converter={StaticResource Cv.BoolToVisibility}}">
+                              <TextBlock Style="{StaticResource Diagnostico.DetailHeader}" Text="{Binding [ValoresTitulo]}"/>
+                              <TextBlock Style="{StaticResource Diagnostico.DetailMono}" Text="{Binding [Valores]}"/>
+                            </StackPanel>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource Diagnostico.DetailHeader}" Text="{DynamicResource diag.detalhe.porque}"/>
+                            <TextBlock Style="{StaticResource Diagnostico.DetailText}" Text="{Binding [PorQue]}"/>
+                            <StackPanel Visibility="{Binding [Problema], Converter={StaticResource Cv.BoolToVisibility}}">
+                              <TextBlock Style="{StaticResource Diagnostico.DetailHeader}" Text="{DynamicResource diag.detalhe.resolver}"/>
+                              <TextBlock Style="{StaticResource Diagnostico.DetailText}" Text="{Binding [Resolver]}"/>
+                              <WrapPanel>
+                                <Button Uid="corrigir" Style="{StaticResource Diagnostico.SmallPrimary}" Content="{Binding [CorrigirRotulo]}"
+                                        Visibility="{Binding [TemCorrigir], Converter={StaticResource Cv.BoolToVisibility}}"/>
+                                <Button Uid="guia" Style="{StaticResource Diagnostico.SmallButton}" Content="{DynamicResource diag.abrir.guia}"
+                                        Visibility="{Binding [TemGuia], Converter={StaticResource Cv.BoolToVisibility}}"/>
+                                <Button Uid="abrir1" Style="{StaticResource Diagnostico.SmallButton}" Content="{Binding [Abrir1Rotulo]}"
+                                        Visibility="{Binding [TemAbrir1], Converter={StaticResource Cv.BoolToVisibility}}"/>
+                                <Button Uid="abrir2" Style="{StaticResource Diagnostico.SmallButton}" Content="{Binding [Abrir2Rotulo]}"
+                                        Visibility="{Binding [TemAbrir2], Converter={StaticResource Cv.BoolToVisibility}}"/>
+                              </WrapPanel>
+                            </StackPanel>
+                          </StackPanel>
+                        </Grid>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- Primeira leitura em andamento -->
+          <StackPanel x:Name="Diagnostico_Skeleton" Visibility="Collapsed">
+            <Border Style="{StaticResource Diagnostico.SkeletonRow}">
+              <StackPanel VerticalAlignment="Center"><Border Style="{StaticResource Skeleton}" Width="190" HorizontalAlignment="Left"/><Border Style="{StaticResource Skeleton}" Width="330" Margin="0,8,0,0" HorizontalAlignment="Left"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Diagnostico.SkeletonRow}">
+              <StackPanel VerticalAlignment="Center"><Border Style="{StaticResource Skeleton}" Width="230" HorizontalAlignment="Left"/><Border Style="{StaticResource Skeleton}" Width="280" Margin="0,8,0,0" HorizontalAlignment="Left"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Diagnostico.SkeletonRow}">
+              <StackPanel VerticalAlignment="Center"><Border Style="{StaticResource Skeleton}" Width="160" HorizontalAlignment="Left"/><Border Style="{StaticResource Skeleton}" Width="360" Margin="0,8,0,0" HorizontalAlignment="Left"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Diagnostico.SkeletonRow}">
+              <StackPanel VerticalAlignment="Center"><Border Style="{StaticResource Skeleton}" Width="210" HorizontalAlignment="Left"/><Border Style="{StaticResource Skeleton}" Width="300" Margin="0,8,0,0" HorizontalAlignment="Left"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Diagnostico.SkeletonRow}">
+              <StackPanel VerticalAlignment="Center"><Border Style="{StaticResource Skeleton}" Width="180" HorizontalAlignment="Left"/><Border Style="{StaticResource Skeleton}" Width="340" Margin="0,8,0,0" HorizontalAlignment="Left"/></StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Sem leitura ou grupo vazio -->
+          <StackPanel x:Name="Diagnostico_Vazio" Margin="24,48,24,24" HorizontalAlignment="Center" VerticalAlignment="Top" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource T.Icon}" FontSize="28" HorizontalAlignment="Center" Foreground="{StaticResource B.TextSecondary}" Text="&#xE9D9;"/>
+            <TextBlock x:Name="Diagnostico_VazioTitulo" Margin="0,8,0,0" Style="{StaticResource T.Base}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="Diagnostico_VazioTexto" Margin="0,8,0,0" Style="{StaticResource T.Label}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============ GUIA / O QUE MUDA (cards de passos) ============ -->
+    <Grid x:Name="Diagnostico_Guia" Grid.Row="0" Margin="24,18,24,14" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Grid Grid.Row="0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+          <TextBlock x:Name="Diagnostico_GuiaTitulo" Style="{StaticResource T.PageTitle}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="Diagnostico_GuiaIntro" Style="{StaticResource T.Subtitle}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Button x:Name="Diagnostico_GuiaVoltar" Grid.Column="1" Style="{StaticResource Btn.Secondary}" Margin="16,0,0,0" VerticalAlignment="Top"
+                AutomationProperties.Name="{DynamicResource comum.voltar}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource T.Icon}" FontSize="13" Text="&#xE72B;"/>
+            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource comum.voltar}"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+      <ScrollViewer x:Name="Diagnostico_GuiaRolagem" Grid.Row="1" Margin="0,14,0,0" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="Diagnostico_GuiaPassos" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Glass.Flat}" Padding="16,14" Margin="0,0,0,10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Grid.Column="0" Width="28" Height="28" CornerRadius="14" Margin="0,0,14,0" VerticalAlignment="Top" Background="{StaticResource B.NeutralBg}">
+                    <TextBlock Style="{StaticResource T.CardTitle}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding [Numero]}"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource T.CardTitle}" LineHeight="18" TextWrapping="Wrap" Text="{Binding [Titulo]}"/>
+                    <TextBlock Style="{StaticResource T.Label}" Margin="0,4,0,0" LineHeight="18" TextWrapping="Wrap" Foreground="{StaticResource B.TextMuted}" Text="{Binding [Texto]}"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- ============ RODAPE (60 px) ============ -->
+    <Border Grid.Row="1" Background="{StaticResource B.Footer}" BorderBrush="{StaticResource B.Divider}" BorderThickness="0,1,0,0" Padding="24,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock x:Name="Diagnostico_RodapeTitulo" Style="{StaticResource T.CardTitle}" LineHeight="18" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="Diagnostico_RodapeTexto" Style="{StaticResource T.Label}" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="Diagnostico_VerMuda" Style="{StaticResource Btn.Secondary}" Content="{DynamicResource diag.acao.verMuda}"/>
+          <Button x:Name="Diagnostico_Ativar" Style="{StaticResource Btn.Primary}" Margin="8,0,0,0" Content="{DynamicResource diag.acao.ativar}"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

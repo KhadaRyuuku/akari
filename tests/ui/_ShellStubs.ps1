@@ -85,7 +85,7 @@ function ConvertTo-AkariBindableItem {
 }
 function Get-AkariPath {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][ValidateSet('AppRoot', 'Src', 'Config', 'Schema', 'I18n', 'Assets', 'DataRoot', 'Settings', 'Stats', 'History', 'Backups', 'Logs', 'App', 'Tools', 'Cache')][string]$Name)
+    param([Parameter(Mandatory)][ValidateSet('AppRoot', 'Src', 'Config', 'Schema', 'I18n', 'Assets', 'DataRoot', 'Settings', 'Stats', 'History', 'Backups', 'Diagnosticos', 'Logs', 'App', 'Tools', 'Cache')][string]$Name)
     switch ($Name) {
         'Src' { return (Join-Path $script:StubRepoRoot 'src') }
         'AppRoot' { return $script:StubRepoRoot }
@@ -221,7 +221,7 @@ function Invoke-AkariTweakBatch {
         [switch]$CreateRestorePoint,
         [switch]$RequireNewRestorePoint,
         [ValidateSet('seguro', 'gamer', 'extremo')][string]$Preset,
-        [ValidateSet('painel', 'tweaks', 'backup', 'gpu')][string]$Origem,
+        [ValidateSet('painel', 'tweaks', 'backup', 'gpu', 'diagnostico')][string]$Origem,
         [object]$Job
     )
     if (-not $PSCmdlet.ShouldProcess('batch')) { return }

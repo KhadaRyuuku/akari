@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/KhadaRyuuku/akari/config/schema/diagnostico.schema.json",
+  "title": "Akari Optimizer v5 - config/diagnostico.json",
+  "description": "Checagens da página Diagnóstico. A checagem de id X está em src/core/checks/X.ps1 e só lê o PC. O arquivo liga o achado aos ajustes, atalhos e guias que resolvem; nada é corrigido sozinho.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "checagens"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "versao": { "const": 1 },
+    "checagens": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/checagem" }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "i18nKey": {
+      "type": "string",
+      "pattern": "^diag\\.[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+$",
+      "maxLength": 120
+    },
+    "abrir": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tipo", "alvo"],
+      "properties": {
+        "tipo": { "enum": ["atalho", "pagina"] },
+        "alvo": { "type": "string", "minLength": 1, "maxLength": 64 }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "atalho" } } },
+          "then": { "properties": { "alvo": { "$ref": "#/definitions/id" } } }
+        },
+        {
+          "if": { "required": ["tipo"], "properties": { "tipo": { "const": "pagina" } } },
+          "then": { "properties": { "alvo": { "enum": ["Tweaks", "Apps", "Gpu", "Scripts"] } } }
+        }
+      ]
+    },
+    "checagem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "categoria", "titulo", "porQueImporta", "comoResolver", "severidadeSeFalhar", "tweaks", "abrir", "guia", "custo", "requerAdmin"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "categoria": { "enum": ["estabilidade", "hardware", "jogo", "atualizacoes"] },
+        "titulo": { "$ref": "#/definitions/i18nKey" },
+        "porQueImporta": { "$ref": "#/definitions/i18nKey" },
+        "comoResolver": { "$ref": "#/definitions/i18nKey" },
+        "severidadeSeFalhar": { "enum": ["atencao", "conferir"] },
+        "tweaks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/id" } },
+        "abrir": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/definitions/abrir" } }
+          ]
+        },
+        "guia": { "anyOf": [{ "type": "null" }, { "$ref": "#/definitions/id" }] },
+        "custo": { "enum": ["rapido", "profundo"] },
+        "requerAdmin": { "type": "boolean" },
+        "timeoutSeg": { "type": "integer", "minimum": 1, "maximum": 600 }
+      }
+    }
+  }
+}

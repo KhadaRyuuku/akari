@@ -42,7 +42,7 @@
           "enum": ["aplicar", "desfazer", "restaurar", "apps-instalar", "apps-atualizar", "apps-desinstalar", "script", "gpu-importar"]
         },
         "preset": { "enum": ["seguro", "gamer", "extremo", null] },
-        "origem": { "enum": ["painel", "tweaks", "apps", "gpu", "scripts", "backup"] },
+        "origem": { "enum": ["painel", "tweaks", "apps", "gpu", "scripts", "backup", "diagnostico"] },
         "status": { "enum": ["sucesso", "parcial", "erro", "cancelado"] },
         "itens": {
           "type": "array",
